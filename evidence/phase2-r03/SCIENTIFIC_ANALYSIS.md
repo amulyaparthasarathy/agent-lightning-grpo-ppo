@@ -72,7 +72,7 @@ Qualification is separate: seed 9101 GRPO 27/64 → 27/64, PPO-MC 27/64 → 30/6
 
 ## Training signal and critic behavior
 
-| Algorithm | Seed | Mean sampled reward | Mean informative groups | Zero actor-gradient steps | Max |PG loss| | Mean actor preclip norm | Actor norm min–max |
+| Algorithm | Seed | Mean sampled reward | Mean informative groups | Zero actor-gradient steps | Max \|PG loss\| | Mean actor preclip norm | Actor norm min–max |
 |---|---|---|---|---|---|---|---|
 | GRPO | 2001 | 0.135937 | 2.00 / 8 | 3 | 1.34e-08 | 4.0819 | 0.0000–13.3219 |
 | PPO-MC | 2001 | 0.085938 | 1.20 / 8 | 0 | 0.424 | 11.2352 | 5.4623–26.9453 |
