@@ -1,6 +1,6 @@
 # Project plan: training language models for agent use
 
-**Version 1.3, November 27, 2026 UTC.** This is the shared implementation plan for the owner, ChatGPT, Codex, and other contributing agents. [Current continuation](PROJECT_CONTINUATION.md) records progress and the next action. [Agent instructions](../AGENTS.md) provide the session entry point.
+**Version 1.4, December 7, 2026 UTC.** This is the shared implementation plan for the owner, ChatGPT, Codex, and other contributing agents. [Current continuation](PROJECT_CONTINUATION.md) records progress and the next action. [Agent instructions](../AGENTS.md) provide the session entry point.
 
 ## 1. Goal and completion standard
 
@@ -335,6 +335,12 @@ Acceptance: the Section 6 gates are met or the failure is documented with the ad
 Walk through the learner path using the public documentation and the changed offline examples. Verify local links, relevant pinned source references, rendered diagrams/math, prerequisites, and expected outputs. Review technical correctness and beginner readability separately. Keep historical provenance accessible without making it the opening narrative.
 
 Acceptance: the Section 1 completion standard is met; the continuation records the final documentation commit/PR, actual checks and material limitations, and the disposition of recovery PPO-MC. No generic release audit, new model campaign, framework migration, or final-panel run is required. A real first-time reader trial is useful if available; do not claim one occurred merely because an agent reviewed the prose.
+
+### Post-closeout reader workshop
+
+After M7 and the reader onboarding integrated in PR #27, the owner identified a remaining problem for first-time readers: it was difficult to see what to enter, which component acted, and what output justified continuing. The [reader workshop](READER_TRAINING.md) owns the operational sequence. Its nine steps follow one calculator allocation from a clean checkout through a practice plan, provider setup, preparation, preflight, six-stage launch, independent reload and retention. The existing chapters own the conceptual explanations. The 41-field profile and fixed training recipe remain complete references.
+
+Acceptance for this revision is an offline walkthrough from a committed full clone, both task plans with matching validation hashes, the workload prediction, local task alteration, fresh-shell recovery and navigation checks. The assignment ends at one documentation PR for review. It provides no cloud execution authority. PRs #14 and #22 and recovery M5/M6 retain their deferred dispositions.
 
 ## 6. Bounded recovery PPO-MC qualification
 

@@ -1,0 +1,33 @@
+# Workshop 7 · Launch and monitor the six-stage workflow
+
+Use the same local Bash terminal at the checkout root, `reader` client and asset-bound `train_plan`. Confirm the passing preflight from Workshop 6 and the funding for the entire allocation. If the terminal changed, [restore the session](09-recover-and-retain.md#restore-the-local-session). This is the GPU spending boundary. One launch submits **both algorithms and all six stages** to a detached supervisor, the process that schedules workers and records their outcomes.
+
+## 1. Submit the workflow once
+
+```bash
+reader launch --plan "$train_plan" --out "$reader_dir/training-submission.json"
+```
+
+Launch checks the durable preflight, reserves `qualification-allocation` in the registry and submits the supervisor. Keep the client open through image resolution and submission. Expect `status: submitted`, a provider-assigned `call_id` and the plan hash in the receipt. If acknowledgment is missing or the reservation already exists, keep that receipt, inspect status and reconcile owned calls. Changing `experiment` or `attempt` cannot release the reservation. [Owned cancellation](09-recover-and-retain.md#stop-an-owned-operation)
+
+## 2. Follow one job through its three workers
+
+```bash
+reader status --plan "$train_plan"
+```
+
+Read `operations.launch.submission` for the submission acknowledgment and call ID. Read `index.status` for the supervisor’s reported workflow state and `index.jobs` for the per-job stage records. `operations.launch.result` is not populated by this workflow, so a null value there is expected. Poll with the same query. Each job follows the sequence below. The supervisor uses one GPU lane across both jobs, even with concurrent-file support on Volume v2.
+
+| Stage for each algorithm | Look for this evidence | If it is missing |
+|---|---|---|
+| Baseline | 64 scored episodes from the base actor, zero optimizer calls. A live chain links a model action to the tool, the observation in a subsequent model call and a delivered reward. | A completed baseline lacking a chain causes training and reload for that algorithm to be skipped with `baseline_integration_unqualified`. |
+| Training | Two collections of 8 questions × 4 complete attempts. Two actor optimizer calls, also two critic calls for PPO-MC. Serving refresh at steps 0, 1 and 2. Native step-two checkpoint with hashes for each role. | A missing reward or missing generated tokens invalidates the collection. Keep the failure. Four confirmed zero rewards in one group are valid data. |
+| Checkpoint evaluation | A different worker verifies and loads the checkpoint, refreshes at step 2 and evaluates all 64 cases with zero optimizer calls. | Check the matched checkpoint digest, distinct call/container identities and complete evaluation receipt. A directory name alone cannot establish reload. |
+
+For the calculator, the harness asks the model for an action, runs the tool, feeds its observation into the next request and verifies the final answer. In training, the gateway samples at temperature 1.0. Baseline and reload request greedy answers at 0.0. The controller can run up to eight episodes inside a worker. vLLM serves the actor with a 4,096-token context and a 0.5 GPU memory fraction. These fixed settings govern traffic and memory inside one stage. [Serving settings](training-settings.md#where-the-recipe-runs)
+
+At each update, the trainer masks tool observations and gives each of the 32 attempts the same total loss weight. It processes one fragment row per GPU microbatch and accumulates before calling each trained role's optimizer. The actor learning rate is `1e-6`, the PPO-MC critic rate is `1e-5`. The fixed clipping, KL and entropy settings and their effects are in the [update table](training-settings.md#how-a-collection-changes-the-weights). [Token masks](../learning/03-trajectories-tokens-and-fragments.md) · [One complete update](../learning/06-one-complete-training-update.md)
+
+**Ready to collect** when the supervisor reports a terminal outcome, including failure. If all stages completed, expect 384 episodes across the two jobs. Exit 2 with JSON can also mean pending, skipped or failed stages. Read the index and receipts before deciding what happened. If a call is unknown, reconcile it in Workshop 9. Partial evidence can be collected while investigating.
+
+[Previous](06-bind-and-preflight.md) · [Workshop index](../READER_TRAINING.md) · [Next](08-collect-and-verify.md)
