@@ -16,7 +16,7 @@ Launch checks the durable preflight, reserves `qualification-allocation` in the 
 reader status --plan "$train_plan"
 ```
 
-Read `operations.launch` for submission and result, then `index.jobs` for the supervisor's stage records. Poll with this same query. Each job follows the sequence below. The supervisor uses one GPU lane across both jobs, even with concurrent-file support on Volume v2.
+Read `operations.launch.submission` for the submission acknowledgment and call ID. Read `index.status` for the supervisor’s reported workflow state and `index.jobs` for the per-job stage records. `operations.launch.result` is not populated by this workflow, so a null value there is expected. Poll with the same query. Each job follows the sequence below. The supervisor uses one GPU lane across both jobs, even with concurrent-file support on Volume v2.
 
 | Stage for each algorithm | Look for this evidence | If it is missing |
 |---|---|---|

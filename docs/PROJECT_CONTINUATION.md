@@ -6,9 +6,9 @@ Read [AGENTS.md](../AGENTS.md), then the [project plan](PROJECT_PLAN.md). This f
 
 ## Resume here
 
-**Workshop ready for review.** The owner identified a first-reader sequencing and explanation gap after the onboarding accepted in [PR #27](https://github.com/amulyaparthasarathy/agent-lightning-grpo-ppo/pull/27). Public main is `328299966be31c6317185093ad062ff8d7ba706c`, including its later scientific-analysis table correction. [PR #28](https://github.com/amulyaparthasarathy/agent-lightning-grpo-ppo/pull/28) follows the calculator from a clean workspace through offline planning, optional reader-funded execution, independent checkpoint reload and retention. Begin at the [workshop index](READER_TRAINING.md). Validated learner commit `e991e3c1021d277ffe1943492e48d137bd5ad88a`. The subsequent PR head adds only this handoff.
+**Workshop accepted for integration.** Begin at the [workshop index](READER_TRAINING.md). The independent review accepted the structure, configuration references and offline paths at `2010371e5059b5156d53d073c6b761d5ff27ce5c`. The owner authorized the [Workshop 7 monitoring correction](workshop/07-launch-and-monitor.md#2-follow-one-job-through-its-three-workers), bounded verification and ordinary merge of [PR #28](https://github.com/amulyaparthasarathy/agent-lightning-grpo-ppo/pull/28). The merge commit records the final PR head and its two offline practice-plan hashes.
 
-**Next action.** Owner reviews PR #28, starting with Workshops 1–2 and the manifest-to-preflight transition in Workshop 6. This assignment stops at review. No offline blocker remains.
+**Next action.** After integration, the owner selects the next assignment. Further cloud dispatch authority is zero.
 
 **M7 integration.** [PR #25](https://github.com/amulyaparthasarathy/agent-lightning-grpo-ppo/pull/25) merged at `306dd429231ff7ac1aab1d5365dc46161844f441`. Its parents are the M4 merge `4d24d99cab74088fa9bf05b14d18bc7bfd758ae2` and the independently reviewed M7 head `957370525abe4924f96b448f621e779023a3f7df`. The merge and reviewed head share tree `2dacb11be0049a745359655ee7ff6c00c900634c`. Only the continuation changed between validated learner commit `17123c154f9de323396fb1853bfe21140e23749b` and the reviewed head.
 
@@ -102,7 +102,7 @@ Key public execution identities: reader calculator `5daff64cefd348fb731094cf465b
 
 ## Authority, cost, and retention
 
-PR #27 integration closed the earlier assignment. The new assignment authorizes a documentation PR and offline validation through review. Live Volume v2 qualification requires separate authorization. ChatGPT retains its read-only review role. PR #22 remains open and paused with its proposed $0.02 execution unauthorized. PR #14 remains open, draft and deferred. M5 preparation, M6 execution, additional recovery seeds, the full recovery study and final-panel evaluation are deferred.
+PR #27 integration closed the earlier assignment. The workshop assignment closes with the ordinary merge of PR #28 and verification of its parents and tree. Live Volume v2 qualification requires separate authorization. ChatGPT retains its read-only review role. PR #22 remains open and paused with its proposed $0.02 execution unauthorized. PR #14 remains open, draft and deferred. M5 preparation, M6 execution, additional recovery seeds, the full recovery study and final-panel evaluation are deferred.
 
 **New paid dispatch authority: zero.** Historical ceilings, financial holds and reported credits provide no spending authority.
 
@@ -125,6 +125,12 @@ The unencumbered balance does not fund a new run. PR #14's proposed $25 and the 
 The retained private pilot continuation is `.local/phase4c-functional-pilot/CONTINUE.md` in the operator's existing environment. Its exact resource inventory is not part of this public handoff and was not inspected during plan authoring. The current documentation work does not need it.
 
 ## Latest work and validation
+
+### Workshop integration review · December 8, 2026 UTC
+
+The independent reviewer reproduced both practice plans and workload predictions at `2010371e5059b5156d53d073c6b761d5ff27ce5c`, fresh-shell recovery of practice and advanced plans, both fictitious preparation profiles and binding of the published a07 asset manifest. The review also reproduced the local tool probes and scripted reward alteration and checked all 41 profile fields and 26 compatibility heading targets. The original learner walkthrough at `e991e3c1021d277ffe1943492e48d137bd5ad88a` is recorded below. Both are agent reviews. First-time human usability remains unmeasured.
+
+The integration check traced the status reader, CPU result writer, supervisor index persistence and workflow state calculation. Workshop 7 now directs readers to the launch submission for the call ID and to the supervisor index for workflow state and stage records. A null launch result is expected. The accepted PR #27 runtime review and prior PR #28 walkthrough cover the unchanged implementation and exercises.
 
 ### Workshop PR #28 · December 7, 2026 UTC
 
