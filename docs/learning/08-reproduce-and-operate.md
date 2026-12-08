@@ -1,6 +1,6 @@
 # 8. Run and adapt an agent-training workflow
 
-You have seen how one calculator episode reaches an optimizer. Suppose you want to check the arithmetic, find out what happened in a real experiment, or train a model to use a different tool. Each question has a different starting point.
+**Start the [reader workshop](../READER_TRAINING.md) for hands-on operation.** Its first two steps take you from a clean checkout to a saved calculator plan and a prediction you can check offline. This chapter connects those operations to the mechanics and historical results you already studied.
 
 | Reader path | Start here | What you take away |
 |---|---|---|
@@ -59,7 +59,7 @@ flowchart TD
     R --> L["Client collects receipts and checks the stage identities"]
 ```
 
-The offline practice plan ends on your computer. Once your accounts, project and Secret are ready, [reader setup](../READER_TRAINING.md#create-storage-and-prepare-the-model-and-data) creates the storage and registry used by later workers. The diagram follows one algorithm through the qualification. Your local terminal sends the requests and reads the evidence. On Modal the harness builds prompts, executes tools and posts rewards. Agent Lightning connects the interaction to the trainer, VERL updates the trainable weights, and vLLM serves the refreshed actor. The two algorithms share this route. PPO-MC also trains and saves a critic. The fresh-worker evaluation receipt ties a complete panel to the saved checkpoint and a different worker. Its optimizer count should be zero. [Chapter 6 reload exercise](06-one-complete-training-update.md#check-that-the-saved-actor-served-the-independent-evaluation)
+The offline practice plan ends on your computer. Once your accounts, project and Secret are ready, [reader setup](../workshop/05-prepare-assets.md) creates the storage and registry used by later workers. The diagram follows one algorithm through the qualification. Your local terminal sends the requests and reads the evidence. On Modal the harness builds prompts, executes tools and posts rewards. Agent Lightning connects the interaction to the trainer, VERL updates the trainable weights, and vLLM serves the refreshed actor. The two algorithms share this route. PPO-MC also trains and saves a critic. The fresh-worker evaluation receipt ties a complete panel to the saved checkpoint and a different worker. Its optimizer count should be zero. [Chapter 6 reload exercise](06-one-complete-training-update.md#check-that-the-saved-actor-served-the-independent-evaluation)
 
 Follow the [reader procedure](../READER_TRAINING.md) for the commands, receipts and stop conditions. The recorded short calculator workflow completed both algorithms. GRPO had zero informative groups in sixteen, so every group lacked the reward contrast that supplies its task-directed gradient. The independently reloaded PPO-MC actor scored 28/64 after a 27/64 baseline. These observations establish that the workflow ran on the recorded configuration. They leave the effect of training on fresh questions open. [Calculator qualification](../READER_QUALIFICATION_2026-11-19.md#live-gpu-outcomes)
 

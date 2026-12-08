@@ -1,19 +1,12 @@
 # Agent Lightning: GRPO and PPO-MC
 
-**Start with [Chapter 1 · Why train through the agent harness?](docs/learning/01-agent-training-and-frameworks.md)**
+**Start hands-on with the [reader workshop](docs/READER_TRAINING.md).** Make a calculator training plan on your computer, inspect its two jobs and predict how much work they would do. You can finish the exercise without provider accounts or a GPU. The same workshop continues into an optional reader-funded run.
 
-If you can read basic Python, you can follow a calculator request from the model's first choice to the reward for its final answer. In [Chapter 2](docs/learning/02-follow-one-calculator-task.md) you'll predict the score, check it locally and identify which parts of the exchange can train the model.
-
-Continue through the chapters in order. The [learning index](docs/learning/README.md) maps the rest of the route from recorded actions to a model update, then to interpreting a real experiment. This independent lab compares two reinforcement learning methods, group relative policy optimization (GRPO) and a Monte Carlo configuration of proximal policy optimization (PPO-MC).
+For the concepts behind the procedure, [Chapter 1](docs/learning/01-agent-training-and-frameworks.md) introduces the model and harness. The [eight-chapter guide](docs/learning/README.md) follows one calculator answer through verification, training and independent evaluation. This lab compares group relative policy optimization (GRPO) and a Monte Carlo configuration of proximal policy optimization (PPO-MC).
 
 ## Credential-free offline quick start
 
-For the exercises, use a terminal and Python 3.12. If you need a checkout, run these two lines once in a directory where you keep projects. The lesson commands run from the resulting repository root, the directory containing `experiment/` and `scripts/`.
-
-```bash
-git clone https://github.com/amulyaparthasarathy/agent-lightning-grpo-ppo.git
-cd agent-lightning-grpo-ppo
-```
+Use the [workshop workspace instructions](docs/workshop/01-local-workspace.md) for the full clone, checkout root and Python client. The following exercises use that checkout.
 
 | Activity | What you do | What you learn |
 |---|---|---|

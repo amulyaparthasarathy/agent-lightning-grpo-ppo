@@ -2,6 +2,8 @@
 
 For the calculator, the model chooses an expression and uses the result to answer a numerical question. For asset status, it chooses an asset ID, reads a tool observation and reports two facts as JSON. In both jobs the trainer receives the model's sampled actions and one verified outcome per complete attempt. Walk through the contract below, then try giving the right tool result and the wrong final answer.
 
+**Local workshop extension.** Read the mapping below and complete the three CPU exercises. Stop at the return link after changing one answer field.
+
 ## The two workflows
 
 | Component | Calculator (default) | Asset status |
@@ -9,7 +11,7 @@ For the calculator, the model chooses an expression and uses the result to answe
 | Task ID | `calculator-v1` | `asset-status-v1` |
 | Data | Existing acquired Calc-X selection, unchanged | Versioned deterministic synthetic registry, 256 train / 64 heldout / 8 smoke assets |
 | Harness | [Calculator agent](../experiment/observed_calc_agent.py) builds the calculator request and observes calls | [Asset agent](../experiment/asset_agent.py) advertises the lookup, passes the observation to the next model call and records termination |
-| Request | Existing question and `### ANSWER` instructions | Asset request and strict JSON instructions |
+| Prompt | Existing question and `### ANSWER` instructions | Asset request and strict JSON instructions |
 | Tool (Model Context Protocol, MCP) | `mcp_server_calculator`, `calculate(expression)` | Local `asset_server.py`, `lookup_asset(asset_id)` |
 | Final parser | Text inside the first answer marker, otherwise the stripped final response | Entire response must be one JSON object |
 | Verifier | Exact string match or numerical comparison with relative tolerance 0.01 | Exact field equality against independently regenerated trusted facts |
@@ -100,6 +102,12 @@ PY
 The first JSON parses, names the right asset and still disagrees with the verifier's trusted record. Its confirmed zero is an outcome the trainer can use. For the second attempt the harness cannot establish a terminal answer. Filling in zero would invent an outcome and admitting the other three siblings would change the training group. One incomplete attempt rejects its collection. The receipt above comes from the [scripted fixture](../tests/asset_harness_support.py). The [parser and verifier](../experiment/asset_task.py) and [harness](../experiment/asset_agent.py) are the production implementations.
 
 **Optional alteration.** In the Python block change only `"backup_health": "healthy"` to `"backup_health": "failed"`. The first reward list becomes `[1.0]`, and the second remains empty. A correct answer string supplied to the fixture cannot repair a missing continuation.
+
+**Local finish.** You have the verified data, two tool probes and one scripted chain. You can distinguish a completed wrong answer (`[0.0]`), a missing continuation (`[]`) and a corrected completed answer (`[1.0]`). If your results differ, check the tool and episode statuses before interpreting reward. [Return to the workshop](READER_TRAINING.md) or [finish the offline plan](workshop/02-practice-plan.md).
+
+## Advanced routes
+
+The rest is reference material for changing a task. Use the [data and answer contracts](#asset-data-tool-and-answer-contracts) and [episode semantics](#episode-outcomes-asset-episode-v2) to study the existing implementation. The [collection-only variant](#greedy-evaluation-does-not-test-sampled-training) changes the schedule and requires separate funding. The [fork rules](#a-reader-owned-fork-and-a-source-bound-plan) and [new-task implementation](#common-failures-and-a-new-task) apply when changing committed source.
 
 ## Asset data, tool and answer contracts
 
@@ -303,7 +311,7 @@ adapter checks rewards, context, token conservation, fragmentation and all eight
 four-member groups, then stops before advantages or any optimizer call. Completion
 requires no optimizer, gradient or checkpoint event and only the step-zero refresh.
 
-Use the [reader procedure](READER_TRAINING.md#configure-a-reader-owned-allocation) with the asset template and this purpose in your own funded allocation. It supplies the same plan, setup, prepare, asset binding, preflight, launch, status, collect and stop commands. For this variant, expect **two training-stage collections of 32 attempts, one per algorithm** in place of the six-stage qualification table. Keep the client running through image resolution and submission. An unknown submission needs reconciliation. A complete collection-only result qualifies the sampled episode boundary and supplies no learning or checkpoint evidence.
+Use the [reader procedure](workshop/03-provider-accounts.md) with the asset template and this purpose in your own funded allocation. It supplies the same plan, setup, prepare, asset binding, preflight, launch, status, collect and stop commands. For this variant, expect **two training-stage collections of 32 attempts, one per algorithm** in place of the six-stage qualification table. Keep the client running through image resolution and submission. An unknown submission needs reconciliation. A complete collection-only result qualifies the sampled episode boundary and supplies no learning or checkpoint evidence.
 
 Accept development only after reviewing every attempted rollout: complete and
 incomplete counts, format compliance, rewards, policy errors, recovery, terminal
@@ -390,7 +398,7 @@ settings disable their generation. Installed third-party packages remain a separ
 inventory guarded by existing source/dependency checks. The historical builder path
 is retained; the reader path no longer recursively uploads arbitrary files.
 
-Try the [practice plan and asset-template alteration](READER_TRAINING.md#try-a-plan-without-an-account). The same procedure binds a real source and returned manifest for reader-owned execution. A source or configuration change requires fresh plans and attempt identities.
+Try the [practice plan and asset-template alteration](workshop/02-practice-plan.md). The same procedure binds a real source and returned manifest for reader-owned execution. A source or configuration change requires fresh plans and attempt identities.
 
 ## Execution and evidence
 
