@@ -1,6 +1,8 @@
 # Workshop 5 · Create storage and prepare model and data
 
-Use your funded allocation, clean checkout and local Bash client from Workshop 4. You need the selected `MODAL_PROFILE`, `reader_profile`, `reader_dir` and `prep_plan`. If the terminal changed, [restore the session](09-recover-and-retain.md#restore-the-local-session). The **Volume** is persistent storage shared by the workers. The **registry** is a Modal Dict, a key/value store for reservations, call identities and progress.
+Use your funded allocation, clean checkout and local Bash client from Workshop 4. You need the selected `MODAL_PROFILE`, `reader_profile`, `reader_dir` and `prep_plan`. If the terminal changed, [restore the session](09-recover-and-retain.md#restore-the-local-session). By the end, your own Volume will hold the pinned model and fixed task files, and you will have inspected a local manifest that identifies them.
+
+The **Volume** is persistent storage shared by the workers. The **registry** is a Modal Dict, a key/value store for reservations, call identities and progress. All commands on this page run in your local terminal. The `prepare` command submits the download and preparation work to Modal.
 
 ## 1. Create the two resources once
 
@@ -38,6 +40,42 @@ Repeat that read-only provider query until `operations.prepare.result.status` is
 reader collect --plan "$prep_plan" --out "$reader_dir/prepared"
 ```
 
-**Ready to bind** when `prepared/prepare/assets.json` exists under your printed session path and `prepared/collection.json` has an empty `collection_errors` list. Expect exit 2 here too. Open the manifest and locate the model revision, file hashes and data inventory. The bounded download brings back that description. Weights and staging stay on the Volume for verification. Preserve a partial download and use a different destination if collection needs repeating.
+Expect exit 2 here too. Check that `prepared/prepare/assets.json` exists under your printed session path and `prepared/collection.json` has an empty `collection_errors` list. The bounded download brings back the manifest and logs. Weights and staging stay on the Volume for verification. Preserve a partial download and use a different destination if collection needs repeating.
+
+## 4. Inspect the inputs you prepared
+
+Print the important identities and panel sizes from your downloaded manifest. This command reads local JSON only:
+
+```bash
+.venv/bin/python - "$reader_dir/prepared/prepare/assets.json" <<'PY'
+import json
+import sys
+from pathlib import Path
+
+assets = json.loads(Path(sys.argv[1]).read_text())
+model = assets["model"]
+print("model:", model["id"])
+print("revision:", model["revision"])
+print("tool parser:", model["parser"])
+print("template SHA-256:", model["manifest"]["template_sha256"])
+for name in ("train_main.parquet", "train_smoke.parquet",
+             "eval_main.parquet", "eval_smoke.parquet"):
+    panel = assets["data"]["files"][name]
+    print(f"{name}: {panel['rows']} rows; SHA-256 {panel['sha256']}")
+PY
+```
+
+Expect `meta-llama/Llama-3.2-3B-Instruct`, revision `0cb88a4f764b7a12671c53f0838cd831a0843b95`, and parser `llama3_json`. The template hash identifies the actual formatting the harness and serving model will use. The same model can behave differently if that formatting changes. [Model verification](../../experiment/reader_assets.py)
+
+| Prepared panel | Rows | Use in this workshop |
+|---|---:|---|
+| `train_main.parquet` | 256 | Pool from which each training update selects eight questions, with four attempts per question |
+| `train_smoke.parquet` | 16 | Nested training subset retained in the prepared assets; the matched reader training stages use the main pool |
+| `eval_main.parquet` | 64 | The fixed baseline and checkpoint-evaluation cases for both algorithms |
+| `eval_smoke.parquet` | 8 | Separate small evaluation panel retained in the assets; this six-stage workflow evaluates the 64-case panel |
+
+In the manifest, each panel also has ordered `case_ids`. Preparation checks the split boundaries and the JSONL/Parquet copies. For the calculator, the agent sees `question`; the expected `result` stays with the verifier. A local manifest is a description of prepared inputs. The next workshop rechecks the actual bytes on the Volume before admitting training.
+
+**Ready to bind** when preparation completed, collection has no download errors, and the manifest's model identity and four panel counts match these expectations. Keep the manifest, prepared files and source revision together through the remaining workshops.
 
 [Previous](04-profile-and-allocation.md) · [Workshop index](../READER_TRAINING.md) · [Next](06-bind-and-preflight.md)

@@ -1,18 +1,26 @@
 # Agent Lightning: GRPO and PPO-MC
 
-**Start hands-on with the [reader workshop](docs/READER_TRAINING.md).** Make a calculator training plan on your computer, inspect its two jobs and predict how much work they would do. You can finish the exercise without provider accounts or a GPU. The same workshop continues into an optional reader-funded run.
+**Recreate the experiment with the [reader-owned cloud workshop](docs/READER_TRAINING.md).** Use your existing Linux, WSL2 or Unix Workbench terminal to configure your own Modal resources, prepare the model and calculator tasks, evaluate a baseline, train with GRPO and PPO-MC, and evaluate each saved checkpoint on a fresh worker. You will inspect the actual tool interactions, rewards, updates and results at each stage.
 
 For the concepts behind the procedure, [Chapter 1](docs/learning/01-agent-training-and-frameworks.md) introduces the model and harness. The [eight-chapter guide](docs/learning/README.md) follows one calculator answer through verification, training and independent evaluation. This lab compares group relative policy optimization (GRPO) and a Monte Carlo configuration of proximal policy optimization (PPO-MC).
 
+## Run the workshop in your own environment
+
+Begin with [Workshop 1: Prepare the local workspace](docs/workshop/01-local-workspace.md), then follow Workshops **3–9** through account setup, preparation, preflight, launch, evidence collection and retention. Workshop 2 is an optional local rehearsal. The main cloud path includes its own session setup and does not require that exercise.
+
+The supported reference recipe uses pinned **Llama 3.2 3B Instruct**, one H100 stage at a time, and two training updates per algorithm. Each algorithm has a 64-case baseline, training, and a separate 64-case checkpoint evaluation. The local client and remote CUDA environment are separate, so you do not need a local GPU. [Recipe and resource settings](docs/workshop/training-settings.md)
+
+Each workshop page tells you where to run a command, what it does, which result to inspect, what that result establishes, and when to continue. Bring your own Modal, Hugging Face and W&B access and review the allocation before paid work. The [reference calculator workflow](docs/READER_QUALIFICATION_2026-11-19.md) has historical live execution evidence. That evidence does not qualify every fresh account, cold build or the current Volume v2 provisioning path. The [qualification reference](docs/workshop/evidence-reference.md) identifies those boundaries.
+
 ## Credential-free offline quick start
 
-Use the [workshop workspace instructions](docs/workshop/01-local-workspace.md) for the full clone, checkout root and Python client. The following exercises use that checkout.
+These optional exercises support the cloud workshop and the learning chapters. Use the [workshop workspace instructions](docs/workshop/01-local-workspace.md) for the full clone, checkout root and Python client. They are not prerequisites for launching your own experiment.
 
 | Activity | What you do | What you learn |
 |---|---|---|
 | Synthetic mechanics | Work through the [calculator trajectory](docs/learning/02-follow-one-calculator-task.md). Then [change the answer after a successful asset lookup](docs/TASK_ADAPTATION.md#a-successful-lookup-and-two-different-outcomes) in the local CPU harness. | Which choices belong to the model, how the verifier scores an attempt, and how training keeps track of that attempt. |
 | Committed experimental evidence | Check the [six calculator runs and their baselines](docs/learning/07-read-the-experiment-results.md#preserve-every-baseline-and-paired-outcome). Plot the [recovery results by actual class](docs/learning/07-read-the-experiment-results.md#recovery-readiness-on-the-same-24-cases). | How a higher score on a development panel can hide the loss of every success on one class of cases. |
-| New model execution | Use the [reader training procedure](docs/READER_TRAINING.md) for offline practice, first-time Modal, Hugging Face and W&B setup, and a separately funded run. | A new run produces its own measurements. Both offline activities above work without accounts, model weights or GPUs. |
+| Local rehearsal before cloud work | Make and inspect the [optional practice plan](docs/workshop/02-practice-plan.md). | Predict the proposed episodes and updates before using your own allocation. The plan itself executes no model. |
 
 ## What happened on the recovery task?
 

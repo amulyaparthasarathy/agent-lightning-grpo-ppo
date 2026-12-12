@@ -1,12 +1,12 @@
 # 8. Run and adapt an agent-training workflow
 
-**Start the [reader workshop](../READER_TRAINING.md) for hands-on operation.** Its first two steps take you from a clean checkout to a saved calculator plan and a prediction you can check offline. This chapter connects those operations to the mechanics and historical results you already studied.
+**Start the [reader-owned cloud workshop](../READER_TRAINING.md) for hands-on operation.** It takes you from a clean checkout and your own accounts through model preparation, baseline evaluation, training, fresh-worker checkpoint evaluation and evidence collection. Workshop 2 is an optional local rehearsal. This chapter connects those operations to the mechanics and historical results you already studied.
 
 | Reader path | Start here | What you take away |
 |---|---|---|
+| Run your own experiment | Follow the [reader training procedure](../READER_TRAINING.md) from a clean clone through account setup and your funded allocation. | Collect new episodes, train, save a checkpoint and evaluate that checkpoint on a fresh worker. |
 | Learn the mechanics | Run the synthetic example below, then try the [asset harness exercise](../TASK_ADAPTATION.md#run-the-local-checks). | Explain why a split episode keeps its weight and how a tool observation becomes part of the next model input. |
 | Inspect a completed experiment | Run the second check below and read the [six measured runs](07-read-the-experiment-results.md#preserve-every-baseline-and-paired-outcome). | Reproduce the published calculation from files in your checkout. |
-| Run your own experiment | Follow the [reader training procedure](../READER_TRAINING.md) from a clean clone through offline practice, first-time account setup and a separately funded run. | Collect new episodes, train, save a checkpoint and evaluate that checkpoint on a fresh worker. |
 
 ## Two credential-free checks
 
@@ -59,7 +59,7 @@ flowchart TD
     R --> L["Client collects receipts and checks the stage identities"]
 ```
 
-The offline practice plan ends on your computer. Once your accounts, project and Secret are ready, [reader setup](../workshop/05-prepare-assets.md) creates the storage and registry used by later workers. The diagram follows one algorithm through the qualification. Your local terminal sends the requests and reads the evidence. On Modal the harness builds prompts, executes tools and posts rewards. Agent Lightning connects the interaction to the trainer, VERL updates the trainable weights, and vLLM serves the refreshed actor. The two algorithms share this route. PPO-MC also trains and saves a critic. The fresh-worker evaluation receipt ties a complete panel to the saved checkpoint and a different worker. Its optimizer count should be zero. [Chapter 6 reload exercise](06-one-complete-training-update.md#check-that-the-saved-actor-served-the-independent-evaluation)
+Once your accounts, project and Secret are ready, [reader setup](../workshop/05-prepare-assets.md) creates the storage and registry used by later workers. The optional practice plan stays on your computer and is not required for that setup. The diagram follows one algorithm through the qualification. Your local terminal sends the requests and reads the evidence. On Modal the harness builds prompts, executes tools and posts rewards. Agent Lightning connects the interaction to the trainer, VERL updates the trainable weights, and vLLM serves the refreshed actor. The two algorithms share this route. PPO-MC also trains and saves a critic. The fresh-worker evaluation receipt ties a complete panel to the saved checkpoint and a different worker. Its optimizer count should be zero. [Chapter 6 reload exercise](06-one-complete-training-update.md#check-that-the-saved-actor-served-the-independent-evaluation)
 
 Follow the [reader procedure](../READER_TRAINING.md) for the commands, receipts and stop conditions. The recorded short calculator workflow completed both algorithms. GRPO had zero informative groups in sixteen, so every group lacked the reward contrast that supplies its task-directed gradient. The independently reloaded PPO-MC actor scored 28/64 after a 27/64 baseline. These observations establish that the workflow ran on the recorded configuration. They leave the effect of training on fresh questions open. [Calculator qualification](../READER_QUALIFICATION_2026-11-19.md#live-gpu-outcomes)
 

@@ -4,7 +4,7 @@ Use this page when a shell closes, a submission is ambiguous, or the allocation 
 
 ## Restore the local session
 
-Open a fresh Bash terminal at the **same clean checkout root and commit**. Paste the directory printed in Workshop 2, for example `.local/reader-Ab12Cd`. This block restores local names for the existing files. It makes no new plan or submission.
+Open a fresh Bash terminal at the **same clean checkout root and commit**. Paste the directory printed in Workshop 1, for example `.local/reader-Ab12Cd`. This block restores local names for the existing files. It makes no new plan or submission. It also works before your first plan, including when you skipped the optional Workshop 2 exercise.
 
 ```bash
 read -r -p 'Existing reader session directory: ' reader_dir
@@ -19,19 +19,21 @@ if test -f "$reader_dir/profile.json"; then
 fi
 ```
 
-Before any online action, validate the appropriate saved plan locally. This picks the most advanced plan you have. If you were still filling out the real profile and only the practice plan exists, the subshell validates the saved fixture copy.
+Before any online action, validate the appropriate saved plan locally. This picks the most advanced plan you have. If only the optional practice plan exists, the subshell validates the saved fixture copy. If there is no saved plan yet, return to account/profile setup before any provider operation.
 
 ```bash
 if test -f "$train_plan"; then
     reader validate --plan "$train_plan"
 elif test -f "$prep_plan"; then
     reader validate --plan "$prep_plan"
-else
+elif test -f "$reader_dir/practice-plan.json"; then
     (reader_profile="$reader_dir/practice-profile.json"; reader validate --plan "$reader_dir/practice-plan.json")
+else
+    printf 'No saved plan yet. Continue account/profile setup in Workshops 3–4.\n'
 fi
 ```
 
-Expect the original matching hash. If a profile is unreadable, or validation fails, check the directory, revision and profile against the original inputs. Resume at the first unfinished step. For an online allocation, recheck the [Modal context](03-provider-accounts.md#1-select-a-modal-workspace-and-environment) before using the saved plan. For practice alone you can finish here.
+For a saved plan, expect its original matching hash. For a new session, expect the no-plan message instead. If a profile is unreadable, or validation fails, check the directory, revision and profile against the original inputs. Resume at the first unfinished step. For an online allocation, recheck the [Modal context](03-provider-accounts.md#1-select-a-modal-workspace-and-environment) before using the saved plan. For practice alone you can finish here.
 
 ## Stop an owned operation
 

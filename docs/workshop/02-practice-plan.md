@@ -1,19 +1,13 @@
-# Workshop 2 · Make and inspect an offline practice plan
+# Optional Workshop 2 · Make and inspect an offline practice plan
 
-Use the same local Bash terminal, repository root and `.venv/bin/python` from Workshop 1. This exercise runs without accounts, downloads or a GPU. A **profile** supplies values to the client. A **plan** is the client's saved description of the proposed work. Predict whether a plan with example identities and no prepared files can start training.
+Use the same local Bash terminal, repository root and reader session from [Workshop 1](01-local-workspace.md#3-create-the-local-reader-session). This optional exercise runs without accounts, downloads or a GPU. You can skip it and continue directly to [Workshop 3](03-provider-accounts.md) for cloud execution. A **profile** supplies values to the client. A **plan** is the client's saved description of the proposed work. Predict whether a plan with example identities and no prepared files can start training.
 
 ## 1. Save a plan for the calculator
 
-Keep the directory printed below, for example `.local/reader-Ab12Cd`. The random suffix belongs to your session. The saved practice profile is a copy of the committed calculator template. The `reader` function always passes the currently selected profile to the client.
+Use the directory printed in Workshop 1, for example `.local/reader-Ab12Cd`. Its saved practice profile is a copy of the committed calculator template. The `reader` function always passes the currently selected profile to the client. Select the fixture copy explicitly so this rehearsal does not change your real allocation if you return later.
 
 ```bash
-mkdir -p .local
-reader_dir=$(mktemp -d .local/reader-XXXXXX)
-echo "$reader_dir"
-reader_template=examples/reader-profile.synthetic.json
 reader_profile="$reader_dir/practice-profile.json"
-cp "$reader_template" "$reader_profile"
-reader() { .venv/bin/python scripts/reader_training.py "$@" --profile "$reader_profile"; }
 reader plan --out "$reader_dir/practice-plan.json"
 reader validate --plan "$reader_dir/practice-plan.json"
 ```
@@ -54,7 +48,7 @@ ppo-mc-matched-v2 episodes 192 actor 2 critic 2
 
 Each algorithm accounts for 64 + 2 × 8 × 4 + 64 = 192 episodes. Both train the actor (the policy that chooses actions). Only PPO-MC also trains a critic to predict returns. These counts assume all six stages complete. The plan itself has run zero episodes. [GRPO groups](../learning/04-grpo-step-by-step.md) · [PPO-MC critic](../learning/05-ppo-mc-step-by-step.md)
 
-**Try the second task.** Repeat steps 1–3 in a new session directory by changing just the template assignment to `reader_template=examples/reader-profile.asset.synthetic.json`. Expect `asset-status-v1` and `lookup_asset` in the task identity, the same printed counts and a matching pair of hashes for that task. To continue with the calculator, restore its printed session directory.
+**Try the second task.** Create a separate session using [Workshop 1's session block](01-local-workspace.md#3-create-the-local-reader-session), changing just its template assignment to `reader_template=examples/reader-profile.asset.synthetic.json`. Then repeat steps 1–3 here. Expect `asset-status-v1` and `lookup_asset` in the task identity, the same printed counts and a matching pair of hashes for that task. To continue with the calculator, [restore its printed session directory](09-recover-and-retain.md#restore-the-local-session).
 
 **Offline finish.** You can stop with the saved plan, its matching validation hash and your prediction. For a local change to the calculator example, try the [scripted asset exercise](../TASK_ADAPTATION.md#run-the-local-checks). Continue to Workshop 3 only to set up a reader-funded allocation.
 

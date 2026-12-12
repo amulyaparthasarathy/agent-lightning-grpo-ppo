@@ -1,10 +1,12 @@
 # Project plan: training language models for agent use
 
-**Version 1.4, December 7, 2026 UTC.** This is the shared implementation plan for the owner, ChatGPT, Codex, and other contributing agents. [Current continuation](PROJECT_CONTINUATION.md) records progress and the next action. [Agent instructions](../AGENTS.md) provide the session entry point.
+**Version 1.5, December 12, 2026 UTC.** This is the shared implementation plan for the owner, ChatGPT, Codex, and other contributing agents. [Current continuation](PROJECT_CONTINUATION.md) records progress and the next action. [Agent instructions](../AGENTS.md) provide the session entry point.
 
 ## 1. Goal and completion standard
 
-Build a rigorous, readable, step-by-step guide that explains how a language model becomes better at operating inside an agent harness. A first-year CS student who can read basic Python should be able to follow the main narrative, run the credential-free exercises, understand what the lab actually demonstrated, and find a supported procedure for their own separately funded experiment.
+Build a rigorous, readable, step-by-step guide that explains how a language model becomes better at operating inside an agent harness. A first-year CS student who can read basic Python should be able to follow the main narrative, recreate the supported experiment in their own separately funded environment, and understand what the lab actually demonstrated. Keep the credential-free exercises available for readers who want to practice or study the mechanics before using cloud resources.
+
+The owner's December 12 direction makes the public repository's reader-owned cloud workshop the primary execution path. Readers should be able to proceed from local setup directly to their own accounts, allocation, preparation, training, and evidence inspection. Offline practice is optional. Use the existing public matched GRPO/PPO-MC reader workflow and its current evidence boundaries.
 
 The guide's central question is:
 
@@ -32,6 +34,7 @@ The repository is already public. This is an educational revision of that public
 | Decision | Implementation consequence |
 |---|---|
 | Documentation quality is the highest priority | Deliver finished learner-facing lessons before more experiment planning. |
+| Recreate the public workshop in the reader's own environment | Lead with the cloud itinerary and its inspection checkpoints. Put shared session setup before the optional practice exercise so cloud execution does not depend on that exercise. |
 | The subject is training models for agents | Keep generic pretraining, transformer architecture, and general ML background brief and optional. |
 | Foundations should establish a useful contrast | Compare conventional response/chat SFT and RL with agent SFT and RL, then move into harness-aware training. |
 | Preserve technical depth | Retain the correct mathematics, exact code references, and implementation-specific qualifications already in the guide. Improve their teaching sequence. |
@@ -143,7 +146,7 @@ This is the core of the guide. Deep explanations belong here, tied to the real i
 
 - Question: What can I check locally, and what does a separately funded model run require?
 - Reuse: [current Chapter 8](learning/08-reproduce-and-operate.md), the [reader procedure](READER_TRAINING.md), and its [live qualification](READER_QUALIFICATION_2026-11-19.md).
-- Begin with the two existing credential-free commands. Then guide the reader through local client setup, their own resources, plan/prepare/preflight/launch/status/collect/stop, baseline, training, and independent reload.
+- Begin with local client and session setup. Guide the reader directly through their own resources, plan/prepare/preflight/launch/status/collect/stop, baseline, training, and independent reload. Offer the existing credential-free practice commands as an optional branch.
 - For each command, state where it runs, its inputs, expected evidence, and the specific failure that stops progression. Keep local Python/client dependencies separate from remote CUDA/training dependencies.
 - Learner outcome: understand and reproduce the supported workflow within their own authorization. Do not make private operator artifacts a prerequisite.
 
@@ -183,11 +186,11 @@ Diagrams should explain ownership, event order, or tensor relationships. Keep la
 
 | Path | Reader activity | Requirements | Evidence produced |
 |---|---|---|---|
+| Run a new experiment | Follow the supported baseline, training, checkpoint, and reload workflow | Separately authorized model access, compute, and budget | A new run with its own evidence |
 | Understand the mechanics | Run synthetic reward, mask, advantage, and weighting examples | Python; no model or account | Checked arithmetic and implementation invariants |
 | Analyze completed experiments | Reproduce tables/figures and inspect public paired cases | Committed evidence and the documented plotting environment | Derived analysis of existing execution |
-| Run a new experiment | Follow the supported baseline, training, checkpoint, and reload workflow | Separately authorized model access, compute, and budget | A new run with its own evidence |
 
-The first two paths should provide a complete learning experience. Do not make a GPU run or an account a requirement for understanding the core material. Keep raw-evidence replay, public derived-data checks, and new execution distinct.
+The cloud workshop is the primary execution path. The mechanics and recorded-evidence paths should still provide a complete learning experience without requiring a GPU or account. Keep raw-evidence replay, public derived-data checks, and new execution distinct.
 
 ### Practical lesson contract
 
@@ -341,6 +344,14 @@ Acceptance: the Section 1 completion standard is met; the continuation records t
 After M7 and the reader onboarding integrated in PR #27, the owner identified a remaining problem for first-time readers: it was difficult to see what to enter, which component acted, and what output justified continuing. The [reader workshop](READER_TRAINING.md) owns the operational sequence. Its nine steps follow one calculator allocation from a clean checkout through a practice plan, provider setup, preparation, preflight, six-stage launch, independent reload and retention. The existing chapters own the conceptual explanations. The 41-field profile and fixed training recipe remain complete references.
 
 Acceptance for this revision is an offline walkthrough from a committed full clone, both task plans with matching validation hashes, the workload prediction, local task alteration, fresh-shell recovery and navigation checks. The assignment ends at one documentation PR for review. It provides no cloud execution authority. PRs #14 and #22 and recovery M5/M6 retain their deferred dispositions.
+
+### Public cloud-workshop refinement
+
+The owner's December 12 assignment identifies the public repository as the delivery target and prioritizes readers recreating the experiment in their own environment. Improve the existing workshop in place: local workspace/session setup, provider accounts, explicit allocation, fresh storage and prepared inputs, preflight, the six-stage matched launch, collection and inspection, then recovery and retention. Workshop 2 remains optional practice. Preserve existing lesson paths and compatibility anchors.
+
+Each live step should state where the command runs, what it starts, which receipt or result to inspect, the expected fields, what those fields establish, and the checkpoint for continuing. Connect an actual collected agent trace to tool observations, reward delivery, optimization records, and independent checkpoint reload. Separate technical completion from behavioral improvement; constant-reward GRPO groups can meet the existing execution contract without supplying useful policy-gradient signal.
+
+Acceptance is a documented path that works without first executing the optional practice lesson, a checked recovery path for an interrupted session, source-bound plan/validation pairs for both supported tasks, and local command/link checks appropriate to the changed documentation. Historical runtime qualification remains attached to its recorded source. This editorial refinement does not qualify new Volume v2 provisioning, fresh-account execution, or independent cold builds and grants no cloud dispatch authority. The continuation records the tested revision, actual checks, and the next bounded review action.
 
 ## 6. Bounded recovery PPO-MC qualification
 

@@ -1,38 +1,51 @@
-# Reader-owned reference training
+# Run agent training in your own Modal environment
 
-**Start with [Workshop 1 · Prepare the local workspace](workshop/01-local-workspace.md).** If you can read basic Python, you can plan an experiment in which a model learns from attempts to use a calculator. In Workshops 1–2 you will inspect the proposed work and predict its size without running a model. You can finish there.
+**Start with [Workshop 1 · Prepare the local workspace](workshop/01-local-workspace.md), then follow Workshops 3–9.** You will create your own training allocation, prepare a model and calculator tasks, measure a baseline, train, and inspect an independent evaluation of the saved weights. The instructions assume basic Python and a Unix terminal, with the reinforcement-learning explanations linked when they become useful.
 
-With your own funded accounts, Workshops 3–9 take the same calculator recipe through preparation, two short training jobs and independent evaluation of the saved weights. The recipe pairs group relative policy optimization (GRPO) and a Monte Carlo form of proximal policy optimization (PPO-MC) using the same pinned Llama 3.2 3B Instruct model. The workshop numbers describe operations. The [eight chapters](learning/README.md) explain the mechanics and measured results.
+The recipe pairs group relative policy optimization (GRPO) and a Monte Carlo form of proximal policy optimization (PPO-MC) using the same pinned Llama 3.2 3B Instruct model. Each algorithm gets a 64-case baseline, two training updates and a separate 64-case checkpoint evaluation. A supervisor schedules the six stages on one GPU lane. You will use the existing public reader client throughout. The [eight chapters](learning/README.md) explain the mechanics and measured results.
+
+**Workshop 2 is optional.** It lets you inspect a local practice plan and predict the workload before using accounts. The cloud path includes the session setup it needs in Workshop 1 and works without completing that exercise.
+
+## What a completed workshop gives you
+
+You should be able to point to a real calculator interaction, explain how its answer earned a reward, identify the recorded training updates, and show that another worker loaded the checkpoint for evaluation. You will also have case-level baseline/reload results and know which cases improved or regressed. A completed workflow is an operational result; improved model quality is a separate experimental outcome.
+
+The [historical calculator qualification](READER_QUALIFICATION_2026-11-19.md) and [asset-status qualification](PHASE3_QUALIFICATION_2026-11-24.md) establish earlier live runs of the public reader workflow. New allocations use the current Volume v2 setup. Fresh-account access, cold builds and live v2 provisioning still require execution evidence for the environment being used. Keep the [qualification and build boundaries](workshop/evidence-reference.md) with your results.
 
 ## Where the work happens
 
 | Where | What happens there | What crosses the boundary |
 |---|---|---|
-| Your computer | Bash and the Python client make plans and read evidence. An optional, separate CPU harness can run a scripted tool interaction. | Offline practice stays here. The funded route sends plans and saves submission receipts. |
+| Your computer | Bash and the Python client make plans, submit actions and read evidence. An optional, separate CPU harness can run a scripted tool interaction. | The client sends plans and saves submission receipts. A local plan alone submits no worker. |
 | Provider accounts | Your Modal workspace owns the workers and storage. Hugging Face supplies approved model files. Weights & Biases (W&B) receives stage metrics. | The worker receives private credentials through a named Modal Secret. The profile contains names and paths. |
 | Modal CPU → GPU → local client | CPU workers prepare and verify inputs. A supervisor schedules one GPU stage at a time. Each algorithm evaluates, trains, then reloads on a fresh worker. | A persistent Volume holds inputs and checkpoint tensors. The client collects bounded evidence for inspection. |
 
 ## What you need
 
-For the offline route, bring Bash on Linux or WSL2 (an existing Unix Workbench works), Git, uv, an editor, and network access for the initial clone and uncached packages or Python 3.12. After installation, the practice plan and workload exercise run without network access. The optional [asset exercise](TASK_ADAPTATION.md#run-the-local-checks) installs a separate locked CPU environment and uses local sockets.
+Bring Bash on Linux or WSL2 (an existing Unix Workbench works), Git, uv, an editor, and network access for the initial clone and uncached packages or Python 3.12. A local GPU is not required. The client setup stays separate from the remote CUDA/training stack.
 
-The funded route additionally requires a Modal workspace with GPU access, individual access to the gated Hugging Face model, a writable W&B project, and a budget covering compute, builds, collection and retention. The example $148 allocation is a planning worksheet. It grants no spending authority and sets no provider cap.
+For cloud execution, you also need a Modal workspace with GPU access, individual access to the gated Hugging Face model, a writable W&B project, and a budget covering compute, builds, collection and retention. The example $148 allocation is a planning worksheet. It grants no spending authority and sets no provider cap. Workshops 3–4 connect your account names and resource choices to that allocation before setup creates anything.
+
+After client installation, the optional practice plan runs without network access. The separate [asset exercise](TASK_ADAPTATION.md#run-the-local-checks) installs a locked CPU environment and uses local sockets. Neither is a requirement for the cloud route.
 
 ## Itinerary
 
-| Workshop | Leave with |
-|---|---|
-| <a name="client-and-source"></a>[1 · Prepare the local workspace](workshop/01-local-workspace.md) | Clean full checkout, commit ID and locked client |
-| <a name="try-a-plan-without-an-account"></a>[2 · Make and inspect an offline practice plan](workshop/02-practice-plan.md) | Validated practice plan and predicted episode/update counts |
-| <a name="configure-a-reader-owned-allocation"></a>[3 · Configure Modal, Hugging Face and W&B](workshop/03-provider-accounts.md) | Verified account names and a named two-key Modal Secret |
-| <a name="5-fill-in-the-reader-json"></a>[4 · Complete the reader profile and review the allocation](workshop/04-profile-and-allocation.md) | Private profile, reviewed bounds and a preparation plan |
-| <a name="create-storage-and-prepare-the-model-and-data"></a>[5 · Create storage and prepare model and data](workshop/05-prepare-assets.md) | Fresh Volume and registry, preparation receipt and downloaded asset manifest |
-| <a name="bind-actual-inputs-preflight-then-launch"></a>[6 · Bind the asset manifest and pass preflight](workshop/06-bind-and-preflight.md) | Asset-bound training plan and passing CPU preflight receipt |
-| [7 · Launch and monitor the six-stage workflow](workshop/07-launch-and-monitor.md) | One submission receipt and a supervisor index for both jobs |
-| <a name="find-your-outputs-and-interpret-the-result"></a>[8 · Collect evidence and verify independent reload](workshop/08-collect-and-verify.md) | Bounded evidence directory and a training/reload identity comparison |
-| <a name="stop-and-recover-within-ownership"></a>[9 · Recover your terminal, stop owned work and retain evidence](workshop/09-recover-and-retain.md) | Recovered shell, retained receipts and a storage review decision |
+Follow the cloud route in this order. Run one operation, inspect its outcome and continue at the page's completion checkpoint. `submitted` means the provider accepted work, not that it finished.
 
-**The credential-free route ends after Workshop 2.** Keep your plan and compare the two algorithm predictions. You may also try the [local calculator-to-asset extension](TASK_ADAPTATION.md#run-the-local-checks) or inspect [historical calculator evidence](READER_QUALIFICATION_2026-11-19.md#live-gpu-outcomes). Start Workshop 3 only if you choose the reader-funded route.
+| Workshop | What you do | What you inspect before continuing |
+|---|---|---|
+| <a name="client-and-source"></a>[1 · Prepare the local workspace](workshop/01-local-workspace.md) | Open a full checkout, install the client and create a local session | Clean commit identity, working client help and saved session directory |
+| <a name="configure-a-reader-owned-allocation"></a>[3 · Configure Modal, Hugging Face and W&B](workshop/03-provider-accounts.md) | Select your accounts, project and Secret | Effective Modal workspace/environment, model access and exact project names |
+| <a name="5-fill-in-the-reader-json"></a>[4 · Complete the reader profile and review the allocation](workshop/04-profile-and-allocation.md) | Fill in your configuration and validate the preparation plan | Matching plan hashes, selected resources and reviewed bounds |
+| <a name="create-storage-and-prepare-the-model-and-data"></a>[5 · Create storage and prepare model and data](workshop/05-prepare-assets.md) | Create fresh storage and submit CPU preparation | Completed preparation and the returned model/data manifest |
+| <a name="bind-actual-inputs-preflight-then-launch"></a>[6 · Bind the asset manifest and pass preflight](workshop/06-bind-and-preflight.md) | Bind the actual files and verify them remotely | New plan identity, training admission and passing preflight receipt |
+| [7 · Launch and monitor the six-stage workflow](workshop/07-launch-and-monitor.md) | Submit both algorithms and follow baseline, training and reload | Supervisor progress, actual stage outcomes and recorded work |
+| <a name="find-your-outputs-and-interpret-the-result"></a>[8 · Collect evidence and verify independent reload](workshop/08-collect-and-verify.md) | Download evidence and inspect interactions, updates and outcomes | Complete evidence, a real tool chain, checkpoint identity and fresh-worker evaluation |
+| <a name="stop-and-recover-within-ownership"></a>[9 · Recover your terminal, stop owned work and retain evidence](workshop/09-recover-and-retain.md) | Reconcile calls and retain results and model state | Last established state, finished compute and a storage review decision |
+
+### Optional local rehearsal
+
+<a name="try-a-plan-without-an-account"></a>[Workshop 2 · Make and inspect an offline practice plan](workshop/02-practice-plan.md) uses the local session from Workshop 1. It produces a validated fixture plan and predicted episode/update counts without contacting a provider. You can finish with that exercise or continue to Workshop 3. The [local calculator-to-asset extension](TASK_ADAPTATION.md#run-the-local-checks) is another optional way to explore the harness before model execution.
 
 ## Configuration and evidence references
 
