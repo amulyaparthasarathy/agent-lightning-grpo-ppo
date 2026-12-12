@@ -1,6 +1,6 @@
 # Workshop 3 · Configure Modal, Hugging Face and W&B
 
-Start here only for the optional funded route. Use a provider browser for account actions and the local Bash terminal at the checkout root for the locked Modal client. You will select or create provider identities and a W&B project and create a Secret. This page submits no worker. Fresh-account access, capacity and charges depend on your providers. The steps below follow their published documentation. Keep the printed practice directory for Workshop 4. If you changed terminals, [restore the local session](09-recover-and-retain.md#restore-the-local-session).
+Continue here from [Workshop 1](01-local-workspace.md) to run the experiment in your own environment. Workshop 2 is an optional rehearsal. Use a provider browser for account actions and the local Bash terminal at the checkout root for the locked Modal client. You will select or create provider identities and a W&B project and configure a Secret. This page submits no worker. Fresh-account access, capacity and charges depend on your providers. The steps below follow their published documentation. Keep the session directory printed in Workshop 1 for Workshop 4. If you changed terminals, [restore the local session](09-recover-and-retain.md#restore-the-local-session).
 
 A Modal **workspace** is the account space that owns and pays for resources. An **environment** is a named namespace inside it. A **Secret** is a named set of private key/value pairs that Modal can inject into a worker. Keep these three destinations straight.
 
@@ -49,7 +49,7 @@ Use an identity that can read the project and create, log to and finish runs the
 
 ## 4. Create the Secret in the exact Modal environment
 
-In the Modal dashboard, switch to the workspace and environment from step 1. Open **Secrets**, create a custom Secret with a fresh permitted name (for example `reader-lab-credentials`), and add **both** `HF_TOKEN` and `WANDB_API_KEY` with their respective private values. Save it and put only its name in `modal.secret`. The earlier operator instructions refer to the protected `agent-lightning-credentials` Secret. Leave that historical resource alone. [Modal Secrets](https://modal.com/docs/guide/secrets)
+In the Modal dashboard, switch to the workspace and environment from step 1. Open **Secrets**, create a custom Secret with a permitted name (for example `reader-lab-credentials`), and add **both** `HF_TOKEN` and `WANDB_API_KEY` with their respective private values. You can reuse an existing compatible Secret you own if it already supplies the intended access. Save it and put only its name in `modal.secret`. The earlier operator instructions refer to the protected `agent-lightning-credentials` Secret. Leave that historical resource alone. [Modal Secrets](https://modal.com/docs/guide/secrets)
 
 List Secret metadata in the selected environment (replace `main` if needed). Look for your exact name. This confirms visibility there. The remote workers will exercise the values.
 
@@ -59,4 +59,4 @@ List Secret metadata in the selected environment (replace `main` if needed). Loo
 
 **Ready to fill in the profile** when the CLI reports the intended workspace, your Secret is visible in its environment, the token owner has model access and you know the existing W&B entity and project. For example, a project URL ending in `my-wandb-team/agent-rl-lab` supplies those two names. If a name is missing, check the selected account and environment before proceeding. Only later preflight and execution exercise the workers' read and write permissions.
 
-[Previous](02-practice-plan.md) · [Workshop index](../READER_TRAINING.md) · [Next](04-profile-and-allocation.md)
+[Previous](01-local-workspace.md) · [Optional practice](02-practice-plan.md) · [Workshop index](../READER_TRAINING.md) · [Next](04-profile-and-allocation.md)

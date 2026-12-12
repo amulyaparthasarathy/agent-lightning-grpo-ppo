@@ -6,9 +6,13 @@ Read [AGENTS.md](../AGENTS.md), then the [project plan](PROJECT_PLAN.md). This f
 
 ## Resume here
 
-**Workshop accepted for integration.** Begin at the [workshop index](READER_TRAINING.md). The independent review accepted the structure, configuration references and offline paths at `2010371e5059b5156d53d073c6b761d5ff27ce5c`. The owner authorized the [Workshop 7 monitoring correction](workshop/07-launch-and-monitor.md#2-follow-one-job-through-its-three-workers), bounded verification and ordinary merge of [PR #28](https://github.com/amulyaparthasarathy/agent-lightning-grpo-ppo/pull/28). The merge commit records the final PR head and its two offline practice-plan hashes.
+**Public cloud-workshop refinement.** The owner assigned a December 12 update to this public repository so a reader can recreate the experiment in their own environment with clear commands and inspection checkpoints. Begin at the [workshop index](READER_TRAINING.md). The main route goes from Workshop 1 directly to Workshops 3–9; Workshop 2 is optional local practice. Shared session setup and recovery support either route.
 
-**Next action.** After integration, the owner selects the next assignment. Further cloud dispatch authority is zero.
+**Implementation scope.** Improve the existing public matched reader workflow in place. Its launcher is `scripts/reader_training.py`. The calculator allocation runs six stages across GRPO and PPO-MC, including a baseline, two-update training, and fresh-worker reload for each. The older private repository's separate Phase 1 workshop and spending proposals do not define this public allocation.
+
+**Next action.** Review and integrate the documentation refinement after its source-bound local walkthrough. Any subsequent fresh-account/Volume v2 execution needs an exact proposal for this public reader contract and separate paid authorization. Further cloud dispatch authority is zero.
+
+**Previous workshop integration.** [PR #28](https://github.com/amulyaparthasarathy/agent-lightning-grpo-ppo/pull/28) merged at `975fb1eaac662aa3b5524f2d5d30dfde04e0fb4d`. Its merge record identifies the final head `82d6aab7a98047432122e5656e7ab78ed04aa147` and two checked practice-plan hashes. The prior independent review and its monitoring correction remain recorded below.
 
 **M7 integration.** [PR #25](https://github.com/amulyaparthasarathy/agent-lightning-grpo-ppo/pull/25) merged at `306dd429231ff7ac1aab1d5365dc46161844f441`. Its parents are the M4 merge `4d24d99cab74088fa9bf05b14d18bc7bfd758ae2` and the independently reviewed M7 head `957370525abe4924f96b448f621e779023a3f7df`. The merge and reviewed head share tree `2dacb11be0049a745359655ee7ff6c00c900634c`. Only the continuation changed between validated learner commit `17123c154f9de323396fb1853bfe21140e23749b` and the reviewed head.
 
@@ -33,6 +37,8 @@ Preserve `hosted-tinker-grpo` in [PR #22](https://github.com/amulyaparthasarathy
 | Item | Verified state |
 |---|---|
 | Canonical public repository | `amulyaparthasarathy/agent-lightning-grpo-ppo` |
+| Public cloud-workshop baseline | `975fb1eaac662aa3b5524f2d5d30dfde04e0fb4d`, inspected December 12, 2026 |
+| Public cloud-workshop working branch | `docs/cloud-first-public-workshop`; documentation-only refinement of the existing reader implementation |
 | Planning baseline (preserved) | `e463dc146db3a4be7e156a06109a749db5f8649e` |
 | PR #15 reviewed head | `bab5688141ec5df8bbbfd83006731b2122ea0f1d` |
 | Plan integration commit, verified on main | `44fc49d93563d7048c73ffc18e87a18f6d1d89ac` |
@@ -67,6 +73,7 @@ Preserve `hosted-tinker-grpo` in [PR #22](https://github.com/amulyaparthasarathy
 6. A functional pipeline is not a promise of useful learning, fresh-holdout generalization, or arbitrary-seed reproducibility.
 7. Provide a complete copyable reference path and optional challenges; reproduce figures from existing public evidence. A notebook, if added, shares the command-line calculations.
 8. The owner selects the next experimental objective. Hosted Tinker and recovery PPO-MC remain deferred.
+9. The public cloud workshop is the primary execution path. Local rehearsal remains optional; required session setup and recovery must work without a practice plan.
 
 ## Milestone ledger
 
@@ -102,7 +109,7 @@ Key public execution identities: reader calculator `5daff64cefd348fb731094cf465b
 
 ## Authority, cost, and retention
 
-PR #27 integration closed the earlier assignment. The workshop assignment closes with the ordinary merge of PR #28 and verification of its parents and tree. Live Volume v2 qualification requires separate authorization. ChatGPT retains its read-only review role. PR #22 remains open and paused with its proposed $0.02 execution unauthorized. PR #14 remains open, draft and deferred. M5 preparation, M6 execution, additional recovery seeds, the full recovery study and final-panel evaluation are deferred.
+PR #27 and PR #28 integration closed their earlier assignments. The owner's December 12 request authorizes the public workshop documentation refinement, its local verification, and a reviewable GitHub change. This is a new implementation assignment for that surface. Live Volume v2 qualification requires separate authorization. No cloud execution, resource changes, or budget is inherited from the older private-workshop proposal. PR #22 remains open and paused with its proposed $0.02 execution unauthorized. PR #14 remains open, draft and deferred. M5 preparation, M6 execution, additional recovery seeds, the full recovery study and final-panel evaluation are deferred.
 
 **New paid dispatch authority: zero.** Historical ceilings, financial holds and reported credits provide no spending authority.
 
@@ -125,6 +132,14 @@ The unencumbered balance does not fund a new run. PR #14's proposed $25 and the 
 The retained private pilot continuation is `.local/phase4c-functional-pilot/CONTINUE.md` in the operator's existing environment. Its exact resource inventory is not part of this public handoff and was not inspected during plan authoring. The current documentation work does not need it.
 
 ## Latest work and validation
+
+### Public cloud-workshop refinement · December 12, 2026
+
+The public repository already contains an independently evolved reader-owned matched GRPO/PPO-MC implementation and historical live qualification. The owner identified the remaining learner-facing gap: the public entry path still made an offline practice session the apparent prerequisite for running in one's own environment. This slice makes the cloud itinerary primary, moves shared setup before the optional practice branch, and strengthens stage, trace, optimization, and reload inspection within the existing workshop. It does not add a second launcher or change the model, training recipe, source-admission rules, or historical evidence.
+
+The existing focused reader gate passed **28 tests, no skips**, in 0.463 seconds under the network-denying Python guard with cleared provider credentials. The documented locked client sync used Python 3.12.16, uv 0.13.13, and Modal 1.6.3 without changing the lockfile. The source-bound walkthrough and final editorial checks will be recorded after committing the proposed documentation.
+
+No provider authentication, image build, model download, GPU run, billing query, or storage mutation was performed. Historical calculator and asset-status execution keep their original source identities. Fresh-account execution, current Volume v2 creation, independent cold builds, and first-time human usability remain unmeasured by this documentation work.
 
 ### Workshop integration review · December 8, 2026 UTC
 
