@@ -1,25 +1,26 @@
 # Agent Lightning: GRPO and PPO-MC
 
-**Start with [Chapter 1 · Why train through the agent harness?](docs/learning/01-agent-training-and-frameworks.md)**
+**Recreate the experiment with the [reader-owned cloud workshop](docs/READER_TRAINING.md).** Use your existing Linux, WSL2 or Unix Workbench terminal to configure your own Modal resources, prepare the model and calculator tasks, evaluate a baseline, train with GRPO and PPO-MC, and evaluate each saved checkpoint on a fresh worker. You will inspect the actual tool interactions, rewards, updates and results at each stage.
 
-If you can read basic Python, you can follow a calculator request from the model's first choice to the reward for its final answer. In [Chapter 2](docs/learning/02-follow-one-calculator-task.md) you'll predict the score, check it locally and identify which parts of the exchange can train the model.
+For the concepts behind the procedure, [Chapter 1](docs/learning/01-agent-training-and-frameworks.md) introduces the model and harness. The [eight-chapter guide](docs/learning/README.md) follows one calculator answer through verification, training and independent evaluation. This lab compares group relative policy optimization (GRPO) and a Monte Carlo configuration of proximal policy optimization (PPO-MC).
 
-Continue through the chapters in order. The [learning index](docs/learning/README.md) maps the rest of the route from recorded actions to a model update, then to interpreting a real experiment. This independent lab compares two reinforcement learning methods, group relative policy optimization (GRPO) and a Monte Carlo configuration of proximal policy optimization (PPO-MC).
+## Run the workshop in your own environment
+
+Begin with [Workshop 1: Prepare the local workspace](docs/workshop/01-local-workspace.md), then follow Workshops **3–9** through account setup, preparation, preflight, launch, evidence collection and retention. Workshop 2 is an optional local rehearsal. The main cloud path includes its own session setup and does not require that exercise.
+
+The supported reference recipe uses pinned **Llama 3.2 3B Instruct**, one H100 stage at a time, and two training updates per algorithm. Each algorithm has a 64-case baseline, training, and a separate 64-case checkpoint evaluation. The local client and remote CUDA environment are separate, so you do not need a local GPU. [Recipe and resource settings](docs/workshop/training-settings.md)
+
+Each workshop page tells you where to run a command, what it does, which result to inspect, what that result establishes, and when to continue. Bring your own Modal, Hugging Face and W&B access and review the allocation before paid work. The [reference calculator workflow](docs/READER_QUALIFICATION_2026-11-19.md) has historical live execution evidence. That evidence does not qualify every fresh account, cold build or the current Volume v2 provisioning path. The [qualification reference](docs/workshop/evidence-reference.md) identifies those boundaries.
 
 ## Credential-free offline quick start
 
-For the exercises, use a terminal and Python 3.12. If you need a checkout, run these two lines once in a directory where you keep projects. The lesson commands run from the resulting repository root, the directory containing `experiment/` and `scripts/`.
-
-```bash
-git clone https://github.com/amulyaparthasarathy/agent-lightning-grpo-ppo.git
-cd agent-lightning-grpo-ppo
-```
+These optional exercises support the cloud workshop and the learning chapters. Use the [workshop workspace instructions](docs/workshop/01-local-workspace.md) for the full clone, checkout root and Python client. They are not prerequisites for launching your own experiment.
 
 | Activity | What you do | What you learn |
 |---|---|---|
-| Synthetic mechanics | Work through the [calculator trajectory](docs/learning/02-follow-one-calculator-task.md). Use Python's standard library to check a made-up example. | Which choices belong to the model, how the verifier scores an attempt, and how training keeps track of that attempt. |
-| Committed experimental evidence | Read the [six-run comparison](docs/learning/07-read-the-experiment-results.md). Run `python3 scripts/check_phase2_results.py` from the root to check 12 artifact hashes, 24 stage summaries, six study runs and three paired contrasts. | What the measured scores support on the reused development questions. The checker reads published files locally. |
-| New model execution | The [reader procedure](docs/READER_TRAINING.md) covers collecting new answers, training and reloading with separately authorized model access, compute and budget. | A new run produces its own measurements. Both offline activities above work without accounts, model weights or GPUs. |
+| Synthetic mechanics | Work through the [calculator trajectory](docs/learning/02-follow-one-calculator-task.md). Then [change the answer after a successful asset lookup](docs/TASK_ADAPTATION.md#a-successful-lookup-and-two-different-outcomes) in the local CPU harness. | Which choices belong to the model, how the verifier scores an attempt, and how training keeps track of that attempt. |
+| Committed experimental evidence | Check the [six calculator runs and their baselines](docs/learning/07-read-the-experiment-results.md#preserve-every-baseline-and-paired-outcome). Plot the [recovery results by actual class](docs/learning/07-read-the-experiment-results.md#recovery-readiness-on-the-same-24-cases). | How a higher score on a development panel can hide the loss of every success on one class of cases. |
+| Local rehearsal before cloud work | Make and inspect the [optional practice plan](docs/workshop/02-practice-plan.md). | Predict the proposed episodes and updates before using your own allocation. The plan itself executes no model. |
 
 ## What happened on the recovery task?
 
@@ -57,7 +58,7 @@ This short reference run established procedural execution, not reliable learning
 
 ## Historical operations and retained records
 
-The notes below are retained historical records from the private original. Their private-state statements, PR links and external artifact locators are dated provenance, not public reader dependencies. Public code equivalents are in the source map. They preserve earlier scientific assertions, useful links and operational context. They are not part of the offline quick start. Commands involving cloud services require separate authorization and may incur costs. The matched-study portability limits above take precedence over any generic client-setup wording below.
+The notes below are retained historical records from the private original. Their private-state statements, PR links and external artifact locators are dated provenance, not public reader dependencies. Public code equivalents are in the source map. They preserve earlier scientific assertions, useful links and operational context. They are not part of the offline quick start. Commands involving cloud services require separate authorization and may incur costs. The Secret name `agent-lightning-credentials` below belongs to that historical workflow. For your own run, follow the [reader account and Secret setup](docs/READER_TRAINING.md#configure-a-reader-owned-allocation).
 
 <details>
 <summary>Expand historical results, client setup, runtime and preservation notes</summary>

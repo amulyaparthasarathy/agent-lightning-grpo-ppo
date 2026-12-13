@@ -1,10 +1,12 @@
 # Project plan: training language models for agent use
 
-**Version 1.2, November 27, 2026 UTC.** This is the shared implementation plan for the owner, ChatGPT, Codex, and other contributing agents. [Current continuation](PROJECT_CONTINUATION.md) records progress and the next action. [Agent instructions](../AGENTS.md) provide the session entry point.
+**Version 1.5, December 12, 2026 UTC.** This is the shared implementation plan for the owner, ChatGPT, Codex, and other contributing agents. [Current continuation](PROJECT_CONTINUATION.md) records progress and the next action. [Agent instructions](../AGENTS.md) provide the session entry point.
 
 ## 1. Goal and completion standard
 
-Build a rigorous, readable, step-by-step guide that explains how a language model becomes better at operating inside an agent harness. A first-year CS student who can read basic Python should be able to follow the main narrative, run the credential-free exercises, understand what the lab actually demonstrated, and find a supported procedure for their own separately funded experiment.
+Build a rigorous, readable, step-by-step guide that explains how a language model becomes better at operating inside an agent harness. A first-year CS student who can read basic Python should be able to follow the main narrative, recreate the supported experiment in their own separately funded environment, and understand what the lab actually demonstrated. Keep the credential-free exercises available for readers who want to practice or study the mechanics before using cloud resources.
+
+The owner's December 12 direction makes the public repository's reader-owned cloud workshop the primary execution path. Readers should be able to proceed from local setup directly to their own accounts, allocation, preparation, training, and evidence inspection. Offline practice is optional. Use the existing public matched GRPO/PPO-MC reader workflow and its current evidence boundaries.
 
 The guide's central question is:
 
@@ -32,16 +34,17 @@ The repository is already public. This is an educational revision of that public
 | Decision | Implementation consequence |
 |---|---|
 | Documentation quality is the highest priority | Deliver finished learner-facing lessons before more experiment planning. |
+| Recreate the public workshop in the reader's own environment | Lead with the cloud itinerary and its inspection checkpoints. Put shared session setup before the optional practice exercise so cloud execution does not depend on that exercise. |
 | The subject is training models for agents | Keep generic pretraining, transformer architecture, and general ML background brief and optional. |
 | Foundations should establish a useful contrast | Compare conventional response/chat SFT and RL with agent SFT and RL, then move into harness-aware training. |
 | Preserve technical depth | Retain the correct mathematics, exact code references, and implementation-specific qualifications already in the guide. Improve their teaching sequence. |
 | Reuse completed experiments | Treat the evidence map in Section 4 as source material, not work to rerun. |
-| Add task-specific breadth through recovery PPO-MC | Prepare one small existing-route qualification after the documentation work. Do not rebuild PPO. |
+| Add task-specific breadth through recovery PPO-MC | M5 preparation is deferred until separately assigned by the owner. M6 execution requires separate authorization of the resulting proposal. |
 | Defer the proposed SFT experiment | PR #14 stays a separate optional intervention. Its proposed budget and CPU results are not full-size execution authority or evidence. |
 | Keep new execution bounded | No automatic extra seeds, longer runs, final-panel evaluation, retries, or changes to the learning algorithm. |
 | Maintain durable continuity | Keep stable direction here and mutable progress in `PROJECT_CONTINUATION.md`. Update both only when their respective content changes. |
 | Adopt CMU-inspired practical teaching | Supply complete runnable examples, expected outputs, reproducible figures, and interpretation exercises within the existing structure. |
-| Prepare one hosted-Tinker companion in parallel | The documentation path stays first. A separate track builds one small GRPO companion offline and returns runnable code, local validation and one exact execution proposal. [Scope and decision](#parallel-hosted-tinker-companion) |
+| Keep one active implementation workstream | The owner selects the next experimental objective after core guide closeout. Preserve the implemented, locally tested hosted-Tinker companion in PR #22 pending that decision. [Scope and decision](#hosted-tinker-companion) |
 
 The owner authorized creation, revision, and merge of PR #15 after final review. It does not turn every future milestone into an unrestricted implementation or spending mandate. An agent continues the work assigned by the owner and preserves any applicable standing authorization.
 
@@ -143,7 +146,7 @@ This is the core of the guide. Deep explanations belong here, tied to the real i
 
 - Question: What can I check locally, and what does a separately funded model run require?
 - Reuse: [current Chapter 8](learning/08-reproduce-and-operate.md), the [reader procedure](READER_TRAINING.md), and its [live qualification](READER_QUALIFICATION_2026-11-19.md).
-- Begin with the two existing credential-free commands. Then guide the reader through local client setup, their own resources, plan/prepare/preflight/launch/status/collect/stop, baseline, training, and independent reload.
+- Begin with local client and session setup. Guide the reader directly through their own resources, plan/prepare/preflight/launch/status/collect/stop, baseline, training, and independent reload. Offer the existing credential-free practice commands as an optional branch.
 - For each command, state where it runs, its inputs, expected evidence, and the specific failure that stops progression. Keep local Python/client dependencies separate from remote CUDA/training dependencies.
 - Learner outcome: understand and reproduce the supported workflow within their own authorization. Do not make private operator artifacts a prerequisite.
 
@@ -183,11 +186,11 @@ Diagrams should explain ownership, event order, or tensor relationships. Keep la
 
 | Path | Reader activity | Requirements | Evidence produced |
 |---|---|---|---|
+| Run a new experiment | Follow the supported baseline, training, checkpoint, and reload workflow | Separately authorized model access, compute, and budget | A new run with its own evidence |
 | Understand the mechanics | Run synthetic reward, mask, advantage, and weighting examples | Python; no model or account | Checked arithmetic and implementation invariants |
 | Analyze completed experiments | Reproduce tables/figures and inspect public paired cases | Committed evidence and the documented plotting environment | Derived analysis of existing execution |
-| Run a new experiment | Follow the supported baseline, training, checkpoint, and reload workflow | Separately authorized model access, compute, and budget | A new run with its own evidence |
 
-The first two paths should provide a complete learning experience. Do not make a GPU run or an account a requirement for understanding the core material. Keep raw-evidence replay, public derived-data checks, and new execution distinct.
+The cloud workshop is the primary execution path. The mechanics and recorded-evidence paths should still provide a complete learning experience without requiring a GPU or account. Keep raw-evidence replay, public derived-data checks, and new execution distinct.
 
 ### Practical lesson contract
 
@@ -236,19 +239,19 @@ Introduce the following ownership comparison in Modules 3/9, and link the [seque
 |---|---|---|---|
 | Existing lab | Harness, Agent Lightning adapters, matched GRPO/PPO-MC | VERL and vLLM | Modal |
 | CMU assignment | scottyrl harness and student training/data code | Tinker-compatible API, SkyRL, Megatron, vLLM | Modal |
-| Hosted-Tinker companion (planned) | Our adapted harness, verifier, advantages, loss, and evaluation | Thinking Machines' service through the Tinker API | Managed by Thinking Machines |
+| Hosted-Tinker companion (locally tested) | Our adapted harness, verifier, advantages, loss, and evaluation | Thinking Machines' service through the Tinker API | Managed by Thinking Machines |
 
-CMU's [deployment guide](https://github.com/cmu-agents/assignment-3/blob/88d1b1fa2aea58938d6d251847ce5559c4ac6558/skyrl_tinker_modal/README.md) uses Tinker-compatible APIs on Modal. These are different layers, not interchangeable providers. Hosted Tinker's [current overview](https://tinker-docs.thinkingmachines.ai/tinker/) describes LoRA training; its [model catalog](https://tinker-docs.thinkingmachines.ai/tinker/models.json) did not establish support for this lab's exact pinned Llama checkpoint at the November 26 review. Recheck model availability when preparing the companion proposal.
+CMU's [deployment guide](https://github.com/cmu-agents/assignment-3/blob/88d1b1fa2aea58938d6d251847ce5559c4ac6558/skyrl_tinker_modal/README.md) uses Tinker-compatible APIs on Modal. These are different layers, not interchangeable providers. Hosted Tinker's [current overview](https://tinker-docs.thinkingmachines.ai/tinker/) describes LoRA training; its [model catalog](https://tinker-docs.thinkingmachines.ai/tinker/models.json) did not establish support for this lab's exact pinned Llama checkpoint at the November 26 review. The companion proposal records its own model selection.
 
 A loss named `ppo` is an actor surrogate, not proof that this lab's learned-critic PPO-MC has been ported. A sampling client reload does not by itself prove the distinct physical worker/container identity measured on Modal. Compare the supported model/revision, parameterization, objective, masks, weighting, checkpoint guarantees, and all relevant costs before making parity claims. Hosted token-based charges and Modal resource-time charges require different accounting. No lower-cost outcome is established here.
 
-### Parallel hosted-Tinker companion
+<a id="parallel-hosted-tinker-companion"></a>
+
+### Hosted-Tinker companion
 
 The owner reports a $250 credit grant that may expire December 15, 2026. The remaining balance, exact expiry and grant-specific eligibility are unverified. Published prices can support a cost estimate. Only account-specific evidence can establish available credit and applicable terms.
 
-Prepare one small hosted-Tinker GRPO companion alongside the guide. Deliver a runnable implementation, local credential-free validation of its data and update inputs, and one exact proposed run. Identify the source revision, command, model, task, sampling and update counts, token limits, expected evidence, maximum exposure and stop condition. Separate local results from any behavior that requires the hosted service. The owner decides on credit-consuming execution after reviewing those deliverables and the grant terms. Offline preparation has zero dispatch authority.
-
-The documentation workstream maintains the shared plan and continuation and records the companion branch/PR when known. The core chapters and planned recovery PPO-MC qualification proceed independently. Use the completed studies as teaching evidence.
+The original parallel preparation produced a runnable GRPO companion and one bounded proposal. The owner now prefers sequential execution. Preserve `hosted-tinker-grpo` in [PR #22](https://github.com/amulyaparthasarathy/agent-lightning-grpo-ppo/pull/22) until the owner selects and authorizes further work. The companion reports local tests, including mocked sampling and optimization. Hosted behavior remains unqualified and the proposed $0.02 gross maximum is unauthorized. The [continuation](PROJECT_CONTINUATION.md) records its executable source and review head. Keep the recovery PPO-MC goal independent of the companion.
 
 ## 4. Existing experiments to teach from
 
@@ -308,7 +311,7 @@ Acceptance: examples and formulas match the actual masks, normalization, advanta
 
 ### M3. Make execution and task adaptation teachable
 
-Develop Modules 9–10 from the existing reader and adaptation procedures. Keep the canonical commands in one maintained procedure and link from the narrative instead of creating conflicting copies. Show the three reader paths explicitly, and explain backend ownership. Keep companion implementation in its parallel track.
+Develop Modules 9–10 from the existing reader and adaptation procedures. Keep the canonical commands in one maintained procedure and link from the narrative instead of creating conflicting copies. Show the three reader paths explicitly, and explain backend ownership. The hosted companion stays paused during this work.
 
 Acceptance: steps identify the terminal/environment, prerequisites, exact input, expected output/evidence, cost boundary, and relevant failure diagnosis. Public readers can complete the offline route without private resources. Paid commands are explained and locally checked where applicable; running them is not a documentation acceptance gate. The local client and remote GPU dependencies remain separate.
 
@@ -320,7 +323,7 @@ Acceptance: results have source, task, algorithm, denominator, panel, and execut
 
 ### M5. Prepare the bounded recovery PPO-MC qualification
 
-After the main educational content is in place, reuse the existing recovery-learning route and prepare the exact proposal in Section 6. Inspect implementation changes since the last qualified source. Run only the relevant local contract/admission/numerical checks needed by that proposal. Do not reopen a broad readiness review or rebuild the framework.
+If the owner assigns M5, reuse the existing recovery-learning route and prepare the exact proposal in Section 6. Inspect implementation changes since the last qualified source. Run only the relevant local contract/admission/numerical checks needed by that proposal. Do not reopen a broad readiness review or rebuild the framework.
 
 Acceptance: a reviewable source/profile and exact four-stage plan exist; expected evidence, capacity assumptions, current prices, maximum exposure, retention horizon, and replacement policy are explicit. Distinguish historical measurements from new estimates and identify any unmeasured recovery-PPO fit. The agent completes this preparation before requesting the separate paid authorization.
 
@@ -335,6 +338,20 @@ Acceptance: the Section 6 gates are met or the failure is documented with the ad
 Walk through the learner path using the public documentation and the changed offline examples. Verify local links, relevant pinned source references, rendered diagrams/math, prerequisites, and expected outputs. Review technical correctness and beginner readability separately. Keep historical provenance accessible without making it the opening narrative.
 
 Acceptance: the Section 1 completion standard is met; the continuation records the final documentation commit/PR, actual checks and material limitations, and the disposition of recovery PPO-MC. No generic release audit, new model campaign, framework migration, or final-panel run is required. A real first-time reader trial is useful if available; do not claim one occurred merely because an agent reviewed the prose.
+
+### Post-closeout reader workshop
+
+After M7 and the reader onboarding integrated in PR #27, the owner identified a remaining problem for first-time readers: it was difficult to see what to enter, which component acted, and what output justified continuing. The [reader workshop](READER_TRAINING.md) owns the operational sequence. Its nine steps follow one calculator allocation from a clean checkout through a practice plan, provider setup, preparation, preflight, six-stage launch, independent reload and retention. The existing chapters own the conceptual explanations. The 41-field profile and fixed training recipe remain complete references.
+
+Acceptance for this revision is an offline walkthrough from a committed full clone, both task plans with matching validation hashes, the workload prediction, local task alteration, fresh-shell recovery and navigation checks. The assignment ends at one documentation PR for review. It provides no cloud execution authority. PRs #14 and #22 and recovery M5/M6 retain their deferred dispositions.
+
+### Public cloud-workshop refinement
+
+The owner's December 12 assignment identifies the public repository as the delivery target and prioritizes readers recreating the experiment in their own environment. Improve the existing workshop in place: local workspace/session setup, provider accounts, explicit allocation, fresh storage and prepared inputs, preflight, the six-stage matched launch, collection and inspection, then recovery and retention. Workshop 2 remains optional practice. Preserve existing lesson paths and compatibility anchors.
+
+Each live step should state where the command runs, what it starts, which receipt or result to inspect, the expected fields, what those fields establish, and the checkpoint for continuing. Connect an actual collected agent trace to tool observations, reward delivery, optimization records, and independent checkpoint reload. Separate technical completion from behavioral improvement; constant-reward GRPO groups can meet the existing execution contract without supplying useful policy-gradient signal.
+
+Acceptance is a documented path that works without first executing the optional practice lesson, a checked recovery path for an interrupted session, source-bound plan/validation pairs for both supported tasks, and local command/link checks appropriate to the changed documentation. Historical runtime qualification remains attached to its recorded source. This editorial refinement does not qualify new Volume v2 provisioning, fresh-account execution, or independent cold builds and grants no cloud dispatch authority. The continuation records the tested revision, actual checks, and the next bounded review action.
 
 ## 6. Bounded recovery PPO-MC qualification
 
@@ -429,11 +446,9 @@ The plan owns intent and acceptance criteria. The continuation owns present prog
 ```text
 Continue amulyaparthasarathy/agent-lightning-grpo-ppo using AGENTS.md,
 docs/PROJECT_PLAN.md, and docs/PROJECT_CONTINUATION.md.
-Inspect live GitHub and local changes first, then implement the next unfinished
-milestone within my current authorization. Reuse the completed experiments and
-existing chapters. Do not restart planning or repeat old runs. Preserve the
-documentation priority, parallel offline Tinker scope, planned recovery PPO-MC
-qualification and all deferred-work boundaries.
+Inspect live GitHub and local changes first. The core guide is complete.
+The owner selects the next experimental objective. Keep Tinker, recovery
+PPO-MC and other deferred work paused pending a specific assignment.
 Update the continuation with actual work, checks, authority, and one next action.
 ```
 
@@ -441,7 +456,7 @@ That instruction points an agent to the plan. It does not itself authorize paid 
 
 ## 9. Deferred work and reopening conditions
 
-Witness SFT execution or merge, additional recovery GRPO seeds, the full recovery study, extended PPO studies, final-panel model evaluation, other alternative backends, resumed-training qualification and new deployment or export campaigns remain deferred. The [bounded hosted-Tinker companion](#parallel-hosted-tinker-companion) has a parallel offline implementation track. Hosted execution requires a separate owner decision on its exact proposal.
+Witness SFT execution or merge, additional recovery GRPO seeds, the full recovery study, extended PPO studies, final-panel model evaluation, other alternative backends, resumed-training qualification and new deployment or export campaigns remain deferred. The [bounded hosted-Tinker companion](#hosted-tinker-companion) remains paused in PR #22 pending an owner decision. Hosted execution requires a separate owner decision on its exact proposal.
 
 Do not keep these as mandatory unfinished tasks in the educational release. Mention them as possible future work with their uncertainties. Reopen one only when its learning or engineering value justifies the time/cost and the owner selects it.
 

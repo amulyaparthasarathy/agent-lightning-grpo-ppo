@@ -2,25 +2,49 @@
 
 Read [AGENTS.md](../AGENTS.md), then the [project plan](PROJECT_PLAN.md). This file is the mutable handoff for ChatGPT, Codex, and other agents. Update it with each completed implementation slice. Historical execution handoffs retain their original scopes.
 
-**Verified baseline, November 27, 2026 UTC.** Main merged the reviewed Chapter 4 head `7ed7e9f26a63ddc1d7c66c307cf4895bb00a0ec4` onto the PR #19 merge `cbd4fabdb1b49133ee63c43843f25f86cda060b9`. The fetched two-parent merge `c74d0f971bfed408d5e7bfc2509a73f0fe93344b` preserves the Chapter 4 and continuation blobs from #18 and the dependency and lockfile blobs from #19. Both parent identities and all four blobs were checked.
+**Core guide complete.** The [eight-chapter learning guide](learning/README.md) meets the [documentation completion standard](PROJECT_PLAN.md#1-goal-and-completion-standard). M0, M1, M2, M3, M4 and M7 are complete and integrated on main. After closeout, the owner reopened reader onboarding, including the effective training recipe and the storage backend for new allocations.
 
 ## Resume here
 
-**Next action.** Review [Chapter 5 in PR #20](https://github.com/amulyaparthasarathy/agent-lightning-grpo-ppo/pull/20). Follow D's first answer token from its pre-action value of 0.4 to a realized return of 1, a raw advantage of +0.6 and a whitened advantage of +1.064054. Run the [four-attempt CPU calculation](learning/05-ppo-mc-step-by-step.md#check-the-two-losses-on-a-cpu) and its optional all-failure alteration. The lesson ends by asking whether the measured critic predicts better than an earlier-data constant.
+**Public cloud-workshop refinement.** [PR #29](https://github.com/amulyaparthasarathy/agent-lightning-grpo-ppo/pull/29) implements the owner's December 12 assignment to make this public repository the place a reader recreates the experiment in their own environment. Begin at the [workshop index](READER_TRAINING.md). The main route goes from Workshop 1 directly to Workshops 3–9; Workshop 2 is optional local practice. Shared session setup and recovery support either route. The learner content and local walkthrough were validated at `108a6fdb44b575ed1cadb68d5abd83e33f5340cc`; the subsequent continuation-only commit records those results.
 
-Chapters 3 and 4 are on main. Chapter 5 stays at the review boundary. The subsequent M2 slice is [Chapter 6](learning/06-one-complete-training-update.md), following a complete collection through actor and critic updates, inference refresh, checkpoint and independent reload.
+**Implementation scope.** Improve the existing public matched reader workflow in place. Its launcher is `scripts/reader_training.py`. The calculator allocation runs six stages across GRPO and PPO-MC, including a baseline, two-update training, and fresh-worker reload for each. The older private repository's separate Phase 1 workshop and spending proposals do not define this public allocation.
 
-### Parallel hosted-Tinker track
+**December 13 calculator qualification complete.** [PR #31](https://github.com/amulyaparthasarathy/agent-lightning-grpo-ppo/pull/31) preserves the failed dependency preflight at `2cc133a` and the [successful execution source](https://github.com/amulyaparthasarathy/agent-lightning-grpo-ppo/commit/26b91c36d491ac0ad3964d01e57b534113ad727b). The public reader acquired fresh inputs on provider-confirmed Volume v2 and completed all six stages and 384 episodes. The fixed-panel scores were 27→25 for GRPO and 27→30 for PPO-MC, out of 64 each. The independent audit reproduced the six model/tool integration reports, optimizer counts, refresh steps, native checkpoint identities and six finished W&B histories. The final collection contained 714 files without download errors. Fifty-one focused public tests passed. [Dated qualification report](READER_QUALIFICATION_2026-12-13.md) · [Measurements and checkpoint inventories](../evidence/reader-qualification-20261213.json)
 
-Documentation remains the highest priority. The owner reports a $250 credit grant that may expire December 15, 2026. Its remaining balance, exact expiry and grant-specific eligibility are unverified. Public prices can inform a proposal but cannot confirm an account balance. The companion workstream prepares one runnable hosted-Tinker GRPO implementation, local validation and one exact execution proposal. Hosted execution awaits a separate decision. [Track scope](PROJECT_PLAN.md#parallel-hosted-tinker-companion)
+**Independent merge review.** Review of head `ecd4e0884b34612aedb262425c61eb03c18e870d` found no blocker. The reader overlay matches the successful execution source. Forty-three reader contract/evidence tests and twenty-two dependency/readback tests passed with network transport denied. The real-wheel fixture regression was skipped because its local fixtures were unavailable. The provenance test initially rejected the review's shallow clone, then passed after the canonical history was fetched. All 93 local file links in changed Markdown resolved, and `git diff --check` passed. Aggregate episode counts, paired outcomes, hosted metric counts, checkpoint byte totals and cost arithmetic reconciled. GitHub reported no attached CI checks. This review did not requery Modal or W&B, inspect the private raw trace collection, or launch compute.
 
-**Companion implementation pending.** [PR #19](https://github.com/amulyaparthasarathy/agent-lightning-grpo-ppo/pull/19) added and locked Tinker SDK 0.40.1 in the optional `tinker` dependency group. Select it with uv's `--group tinker` option. The dependency branch was `chore/tinker-sdk`, implementation `c3197ca34b24ae7452113d2cec6e69252ef77ca3`. The owner confirmed that the separate hosted-Tinker companion has no visible implementation branch or PR yet and will share them when available. That session owns the runnable implementation, local validation and exact execution proposal. This documentation workstream owns the shared handoff and will integrate the companion into the guide after implementation and validation. CMU's separate SkyRL deployment uses Tinker-compatible APIs on Modal. [Provider comparison](PROJECT_PLAN.md#cmu-and-tinker-references)
+**Closeout and next action.** All five owned apps stopped. Gross posted usage for both attempts was $5.74908409 at 04:14 UTC. Accounting holds for delayed billing, one-day storage and collection total $2.82. The $40 Modal assignment is closed to dispatch. Review retained checkpoints, failed-attempt evidence and charges by **December 14 at 01:47 UTC**. The next research action is to review the exact hosted-Tinker proposal in PR #22 for a separate paid decision. The companion passed nine local tests in its own worktree. PR #30 continues to track multi-seed and parallel execution.
+
+**Previous workshop integration.** [PR #28](https://github.com/amulyaparthasarathy/agent-lightning-grpo-ppo/pull/28) merged at `975fb1eaac662aa3b5524f2d5d30dfde04e0fb4d`. Its merge record identifies the final head `82d6aab7a98047432122e5656e7ab78ed04aa147` and two checked practice-plan hashes. The prior independent review and its monitoring correction remain recorded below.
+
+**M7 integration.** [PR #25](https://github.com/amulyaparthasarathy/agent-lightning-grpo-ppo/pull/25) merged at `306dd429231ff7ac1aab1d5365dc46161844f441`. Its parents are the M4 merge `4d24d99cab74088fa9bf05b14d18bc7bfd758ae2` and the independently reviewed M7 head `957370525abe4924f96b448f621e779023a3f7df`. The merge and reviewed head share tree `2dacb11be0049a745359655ee7ff6c00c900634c`. Only the continuation changed between validated learner commit `17123c154f9de323396fb1853bfe21140e23749b` and the reviewed head.
+
+### Completed core guide
+
+| Reader question | Where the walkthrough answers it |
+|---|---|
+| Who acts and who supplies the score? | Chapters 1–2 follow the synthetic calculator request, tool observation, final answer and terminal verifier reward. The reader can change the answer while holding the observation fixed. |
+| What reaches the optimizer? | Chapters 3–5 trace the first answer token through its exact context, generated-target mask and fragments. Four attempts give GRPO its comparison group. Within one PPO-MC attempt the terminal return is shared, old critic predictions vary, and whitening uses the collection’s generated tokens. |
+| When does a new policy answer? | Chapter 6 follows the cached advantages, equal-rollout loss, accumulated backward passes, critic then actor step, serving refresh and terminal save. A receipt exercise identifies the reloaded actor and zero evaluation updates. |
+| What did the agent learn and what did the run use? | Chapter 7 pairs baselines and reloads, splits recovery outcomes by actual class, and works out study worker time and role-file bytes. The dated app charges have no measured per-seed split. |
+| What can a reader reproduce or adapt? | Chapter 8 links to the public arithmetic, asset harness and fixture plan. The first online setup is marked in the workflow and the [reader procedure](READER_TRAINING.md) owns the operational commands. Its locked client is separate from the CPU harness and remote GPU stack. |
+
+The earlier M7 walkthrough found no blocking documentation gap at that time. First-time human usability remains unmeasured. Recovery PPO-MC remains an explicitly deferred capability.
+
+### Hosted-Tinker companion prepared locally
+
+Preserve `hosted-tinker-grpo` in [PR #22](https://github.com/amulyaparthasarathy/agent-lightning-grpo-ppo/pull/22). Executable source `111ed8518ce28a26bf641376e09ab343b6aa17ce`, PR head `7ef13551d27b66a75310a3dc35ae5476406ee919`. The companion reports nine local tests with real tokenizer/SDK inputs and mocked service operations. It has no hosted execution. Its proposed $0.02 gross maximum is unauthorized. The reported grant balance, expiry and eligibility remain unverified. The optional Tinker SDK 0.40.1 is on main through PR #19. CMU’s SkyRL deployment on Modal uses Tinker-compatible APIs. [Companion scope and provider comparison](PROJECT_PLAN.md#cmu-and-tinker-references)
 
 ## Repository snapshot and delivery
 
 | Item | Verified state |
 |---|---|
 | Canonical public repository | `amulyaparthasarathy/agent-lightning-grpo-ppo` |
+| Current Modal qualification | `qualification/calculator-v2-review`, [PR #31](https://github.com/amulyaparthasarathy/agent-lightning-grpo-ppo/pull/31), based on public main `2cc133a4926d7d6b9aef83dce4c401703d93fa7e` |
+| Prior public cloud-workshop baseline | `975fb1eaac662aa3b5524f2d5d30dfde04e0fb4d`, inspected December 12, 2026 |
+| Public cloud-workshop working branch | `docs/cloud-first-public-workshop`; documentation-only refinement of the existing reader implementation |
+| Public cloud-workshop delivery | [PR #29](https://github.com/amulyaparthasarathy/agent-lightning-grpo-ppo/pull/29); learner source and walkthrough `108a6fdb44b575ed1cadb68d5abd83e33f5340cc` |
 | Planning baseline (preserved) | `e463dc146db3a4be7e156a06109a749db5f8649e` |
 | PR #15 reviewed head | `bab5688141ec5df8bbbfd83006731b2122ea0f1d` |
 | Plan integration commit, verified on main | `44fc49d93563d7048c73ffc18e87a18f6d1d89ac` |
@@ -40,31 +64,35 @@ Documentation remains the highest priority. The owner reports a $250 credit gran
 | PR #17 merge and Chapter 4 base | `acc4a50c4691efb57c726d61a44e4c6167abfe82`. Both trees are `6063636db998ae6ed3ef3fb1fe043575030f1e84`. |
 | M2 Chapter 4 | [PR #18](https://github.com/amulyaparthasarathy/agent-lightning-grpo-ppo/pull/18) merged after final review. The lesson blob at the merge is `5bc7ca70b10a3083024ab452598fe337353da9a6` and its handoff blob is `3cd5ca623613cbef5eeb4c6f3ccea9f136cfce94`. |
 | SDK files at the Chapter 4 merge | `pyproject.toml` blob `ca4728cbbea44d1c4e29f532c7c914452702535b` and `uv.lock` blob `49cbb72cfb9918d7073bd45ba3cdfbc2c9cc8985`. All previously locked package/version pairs were present after #19. |
-| M2 Chapter 5 | `m2-ppo-mc-calculator-lesson`, [PR #20](https://github.com/amulyaparthasarathy/agent-lightning-grpo-ppo/pull/20). Validated learner content and source map at `217c201eaa2b7cb4493c81bd86b30501cf69346e`. |
+| M2 Chapter 5 | `m2-ppo-mc-calculator-lesson`, [PR #20](https://github.com/amulyaparthasarathy/agent-lightning-grpo-ppo/pull/20). Merged reviewed head `a94597e845e2c7a45358dc89d940fb1bd59a87d4`. Validated content `217c201eaa2b7cb4493c81bd86b30501cf69346e`. |
+| M2 Chapter 6 | `m2-complete-training-update`, [PR #21](https://github.com/amulyaparthasarathy/agent-lightning-grpo-ppo/pull/21). Merged at `3aacc79610be9a6557af9f664b702f4367d859c8`. Validated learner content and source map at `d97e6cea6bb513a7da9ac9c4d3a6af29ee96ae13`. |
+| M3 run and adapt | [PR #23](https://github.com/amulyaparthasarathy/agent-lightning-grpo-ppo/pull/23) merged at `cdaac834255e951d8199c2c478588a329d4d4717`. Both parents and the merged tree were verified at integration. |
+| M4 experimental results | [PR #24](https://github.com/amulyaparthasarathy/agent-lightning-grpo-ppo/pull/24) merged at `4d24d99cab74088fa9bf05b14d18bc7bfd758ae2`. Learner content and figures at `bb01858257f1b47a3bd72fd41a7f001bd22cac27`. |
 
 ## Decisions to preserve
 
 1. Documentation quality comes first, for a first-year CS/basic-Python audience.
 2. Foundations are a short bridge to **training models for agent use**, not a generic LLM training course.
 3. The twelve logical modules reuse the existing eight chapters, exact mathematics, code, and completed experiments. M1 retains their existing paths.
-4. The bounded recovery-specific PPO-MC qualification remains planned after the main documentation work.
+4. The bounded recovery-specific PPO-MC proposal (M5) and its execution (M6) are deferred. Each needs a separate owner decision.
 5. Witness SFT PR #14, additional recovery GRPO seeds, long studies, and final-panel model evaluation are deferred.
 6. A functional pipeline is not a promise of useful learning, fresh-holdout generalization, or arbitrary-seed reproducibility.
 7. Provide a complete copyable reference path and optional challenges; reproduce figures from existing public evidence. A notebook, if added, shares the command-line calculations.
-8. Prepare the bounded hosted-Tinker companion offline in parallel. The guide and recovery PPO-MC remain independent of its execution decision.
+8. Hosted Tinker is the next research priority. Paid execution awaits a separate mandate. Recovery-specific PPO-MC remains deferred.
+9. The public cloud workshop is the primary execution path. Local rehearsal remains optional; required session setup and recovery must work without a practice plan.
 
 ## Milestone ledger
 
-| ID | Status at this handoff | Next acceptance evidence |
+| ID | Status at this handoff | Acceptance evidence or remaining gate |
 |---|---|---|
 | M0: Shared plan and continuation | Complete; plan v1.1 merged through PR #15 | Reviewed head and merged tree verified |
 | M1: Entry and representative lesson | Complete and merged in PR #16 | Independently reviewed head integrated, with matching trees |
-| M2: Deep training mechanics | Chapters 3 and 4 merged. Chapter 5 ready for review in PR #20 | Check the two loss calculations and the critic evidence. Chapter 6 follows review |
-| M3: Execution and adaptation | Planned | Supported procedure explained step by step with expected evidence and cost boundary |
-| M4: Experimental teaching | Planned | Reproducible evidence figures, expected counts, and interpretation exercises for calculator/recovery |
-| M5: Recovery PPO-MC preparation | Planned; no new reservation proposed | Exact four-stage plan, relevant local gates, capacity/cost/retention proposal |
-| M6: Recovery PPO-MC execution | Conditional; not authorized | Actual qualification or documented failure and complete closeout |
-| M7: Reader walkthrough and closeout | Planned; can finish without funded M6 | Checked learner path and an honest disposition of remaining capability work |
+| M2: Deep training mechanics | Complete. Chapters 3–6 merged in PRs #17, #18, #20 and #21 | Reviewed Chapter 6 tree verified on main |
+| M3: Execution and adaptation | Complete and merged in PR #23 | Reviewed M3 tree verified on main |
+| M4: Experimental teaching | Complete and merged in PR #24 | Reviewed M4 tree verified on main |
+| M5: Recovery PPO-MC preparation | Deferred pending separate preparation authority | Exact four-stage plan, relevant local gates, capacity/cost/retention proposal |
+| M6: Recovery PPO-MC execution | Deferred pending an exact M5 proposal and separate execution authority | Actual qualification or documented failure and complete closeout |
+| M7: Reader walkthrough and closeout | Complete and integrated in PR #25 | Reviewed tree verified on main, including the walkthrough, calculator resource exercise and deferred capability disposition |
 
 ## PR #14 disposition
 
@@ -83,13 +111,13 @@ Use the [plan's evidence reuse table](PROJECT_PLAN.md#4-existing-experiments-to-
 - Recovery GRPO P02: 24 baseline + 512 training + 24 reload, all 560 admitted/reward-confirmed, sixteen actor updates, fresh-worker step-16 reload.
 - P02 diagnosis: all 24 terminal greedy decisions were `not_ready`; strict 9/24 to 12/24 did not establish improved decision accuracy. P01 is separate partial evidence.
 
-Key public execution identities: reader calculator `5daff64cefd348fb731094cf465b223ddceb5fb2`; asset-status `7f1e13d7bacb477c9e5e95a16868a2b0f2484ee6`; A03 `7fdb2b1e0ce2a05f03980cfd3a1e07a31937ca6a`; P02 `17889f37651d57653cfc0dbe12d06304ac27371a`. Historical calculator source/publication mapping remains in the [source map](learning/source-map.md#public-source-representations).
+The December V2 calculator ran at `26b91c36d491ac0ad3964d01e57b534113ad727b`. Earlier public execution identities: reader calculator `5daff64cefd348fb731094cf465b223ddceb5fb2`; asset-status `7f1e13d7bacb477c9e5e95a16868a2b0f2484ee6`; A03 `7fdb2b1e0ce2a05f03980cfd3a1e07a31937ca6a`; P02 `17889f37651d57653cfc0dbe12d06304ac27371a`. Historical calculator source/publication mapping remains in the [source map](learning/source-map.md#public-source-representations).
 
 ## Authority, cost, and retention
 
-The owner authorized the ordinary merge of the reviewed Chapter 4 head and Chapter 5 delivery for review. Chapter 5 merge awaits a separate decision. The owner coordinates the separate offline companion session. PR #14 remains open, draft and deferred.
+The December documentation assignment ended with PR #29. The subsequent personal-workspace Modal assignment authorized $40 gross for the public calculator workshop. The [December 13 closeout](READER_QUALIFICATION_2026-12-13.md#evidence-and-resource-closeout) covers both allocations. PR #22 is locally prepared and awaits an explicit paid Tinker budget. PR #14, recovery M5/M6, additional seeds and the final-panel evaluation remain deferred.
 
-**New paid dispatch authority: zero.** The recovery PPO preference selects a direction, not a numeric budget. M5 must produce the concrete proposal before the execution decision. Do not ask for that decision during the documentation work.
+**New paid dispatch authority: zero.** Historical ceilings, financial holds and reported credits provide no spending authority.
 
 The closed pilot's recorded accounting is historical, not a new billing query:
 
@@ -111,16 +139,95 @@ The retained private pilot continuation is `.local/phase4c-functional-pilot/CONT
 
 ## Latest work and validation
 
-| Check performed | Observed result |
-|---|---|
-| Final review of [PR #18](https://github.com/amulyaparthasarathy/agent-lightning-grpo-ppo/pull/18) | The reviewed head matched. The PR was clean and mergeable with no outstanding checks, reviews or threads. Reproduced the Chapter 4 commands, all-success alteration, native clipping cases and slope −0.5 at zero scalar loss. Verified the reported GRPO counts against the committed analysis. |
-| Ran both Chapter 5 Python shell blocks and the all-failure alteration | D's four raw advantages were +0.9, +0.8, +0.6 and +0.2, each with return 1. Over 11 valid tokens the sample variance was 0.228909. At old probabilities and values the actor loss was 0.203073 and critic loss 0.088021. Changing D's reward to zero gave actor loss −0.069516. |
-| Fed the same histories, masks, old values and returns to the matched runtime on CPU | Checked the masked targets, whitening, and weight 0.25 per attempt. With D in one or two fragments, pinned actor loss, packed response slicing and matched value loss agreed with the lesson in both reward configurations. Changing C's last prediction from 0.6 to 0 gave the clipped contribution 0.000625. |
-| Ran focused existing CPU tests | All three passed: `PinnedTrainingTests.test_actual_pinned_gae_mc_whitening_matches_and_targets_unchanged`, `EstimatorTests.test_ev_constant_wrong_predictor_is_invalid_despite_raw_one` and `EstimatorTests.test_prediction_baseline_and_unbounded_values`. The pinned fixture exercises merged and split rows. |
-| Checked the [r03 critic comparison](../evidence/phase2-r03/SCIENTIFIC_ANALYSIS.md#training-signal-and-critic-behavior) and ran `python3 scripts/check_phase2_results.py` | Verified each seed's first/last MSE and update counts, all 51 defined EV values negative, nine undefined and zero wins on 57 earlier-constant comparisons. The existing checker passed 12 artifact hashes, 24 stage summaries, six runs and three contrasts. |
-| Checked documentation | Verified local links and heading targets, Chapter 4–6 navigation and `git diff --check`. In GitHub-rendered Chapter 5, all 36 math expressions and four command/output blocks matched source, and all four tables had the expected dimensions. |
+### Public cloud-workshop refinement · December 12, 2026
 
-The exercises used synthetic values and CPU tensors. The recorded results come from the existing study. No models ran, no experiments were repeated, and no cloud resources, credits, historical evidence or retention records were touched. The [Chapter 4 handoff](https://github.com/amulyaparthasarathy/agent-lightning-grpo-ppo/blob/7ed7e9f26a63ddc1d7c66c307cf4895bb00a0ec4/docs/PROJECT_CONTINUATION.md#latest-work-and-validation) retains the earlier GRPO validation.
+The public repository already contains an independently evolved reader-owned matched GRPO/PPO-MC implementation and historical live qualification. The owner identified the remaining learner-facing gap: the public entry path still made an offline practice session the apparent prerequisite for running in one's own environment. This slice makes the cloud itinerary primary, moves shared setup before the optional practice branch, and strengthens stage, trace, optimization, and reload inspection within the existing workshop. It does not add a second launcher or change the model, training recipe, source-admission rules, or historical evidence.
+
+The existing focused reader gate passed **28 tests, no skips**, in 0.463 seconds under the network-denying Python guard with cleared provider credentials. The documented locked client sync used Python 3.12.16, uv 0.13.13, and Modal 1.6.3 without changing the lockfile. The following walkthrough used a clean full public clone at learner source `108a6fdb44b575ed1cadb68d5abd83e33f5340cc`, with provider transport denied.
+
+| Executed check | Observed result |
+|---|---|
+| Direct setup without Workshop 2, both calculator and asset tasks | Executed the documented session/profile blocks with fictitious provider identities. Preparation plan/validation fingerprints matched and training admission was false. No practice plan was needed. |
+| Optional practice, both tasks | Plan/validation fingerprints matched. Workload prediction remained 192 episodes and two actor calls per algorithm, with two critic calls only for PPO-MC. Calculator practice hash `005105cc71b0f4eaf56f337eae52b79ea40ef4bc0b49f72e82cb57017a92cb48`; asset practice hash `51247534307e610fad83ca2939aa03b72455476e1f153c74acb6dc6e747e8448`. These hashes belong to these fixture profiles and this tested source. |
+| Fresh-shell recovery | Passed before any plan existed, after each preparation/practice plan, and after the advanced asset-bound plan. Recovery selected the existing state without creating a new plan or submission. |
+| Local asset binding | Bound the retained public a07 manifest, matched its new plan/validation hash, and observed true local training admission. This exercised manifest binding only; provider ownership and actual remote bytes remained unverified. |
+| Four new evidence inspectors | Manifest and panel inspector used the retained public a07 asset manifest. Stage, audit and trace inspectors used explicitly synthetic plan/audit/trace fixtures. Verified actual output fields, posted-zero-reward handling, and the missing-audit, missing-chain and altered-hash error paths. |
+| Documentation and command checks | Checked 311 local file/heading links, 32 Bash blocks, six inline Python blocks and one JSON excerpt across the 16 changed Markdown files. Parsed 18 reader examples; ten online examples reached an explicit mock only. All existing reader-index compatibility anchors remained. `git diff --check` passed. |
+| Independent review | Technical and novice-reader reviews found no concrete blocker. Runtime, locks, profile templates, model/data pins, experimental contracts and historical evidence were unchanged. There are no GitHub Actions workflows; these are executed local checks. |
+
+The evidence summary added after that walkthrough changes only this continuation. A new checkout must generate its own plans at its own clean revision, since tracked Markdown participates in the source identity. No new training qualification follows from these local results.
+
+No provider authentication, image build, model download, GPU run, billing query, or storage mutation was performed. Historical calculator and asset-status execution keep their original source identities. Fresh-account execution, current Volume v2 creation, independent cold builds, and first-time human usability remain unmeasured by this documentation work.
+
+### Workshop integration review · December 8, 2026 UTC
+
+The independent reviewer reproduced both practice plans and workload predictions at `2010371e5059b5156d53d073c6b761d5ff27ce5c`, fresh-shell recovery of practice and advanced plans, both fictitious preparation profiles and binding of the published a07 asset manifest. The review also reproduced the local tool probes and scripted reward alteration and checked all 41 profile fields and 26 compatibility heading targets. The original learner walkthrough at `e991e3c1021d277ffe1943492e48d137bd5ad88a` is recorded below. Both are agent reviews. First-time human usability remains unmeasured.
+
+The integration check traced the status reader, CPU result writer, supervisor index persistence and workflow state calculation. Workshop 7 now directs readers to the launch submission for the call ID and to the supervisor index for workflow state and stage records. A null launch result is expected. The accepted PR #27 runtime review and prior PR #28 walkthrough cover the unchanged implementation and exercises.
+
+### Workshop PR #28 · December 7, 2026 UTC
+
+The [nine-page itinerary](READER_TRAINING.md#itinerary) now owns the command sequence. README, the learning index and Chapter 8 lead to the same starting page. The [profile reference](workshop/reader-profile.md) retains the 41 fields and the [training settings](workshop/training-settings.md) connect plan keys to launcher overrides, trainer configuration and runtime evidence. The [local asset extension](TASK_ADAPTATION.md#run-the-local-checks) has a completion condition and return path before the advanced material.
+
+| Checked at learner commit `e991e3c1021d277ffe1943492e48d137bd5ad88a` | Observed |
+|---|---|
+| Full public Git clone, learner commit checked out, clean before and after | Followed the documented Bash blocks. Synced the locked client and separate CPU harness from the existing uv cache. Practice plans and counts ran under the repository’s network-denying Python guard. CPU fixtures used local sockets with empty provider credentials. Initial acquisition of the checkout and uncached dependencies needs network access. |
+| Both templates, counting and session recovery | Each practice plan and its validation returned the same hash. Calculator `e135d1592363` and asset `bf9cf77a67b9` are hash prefixes at this revision. Each predicted 192 episodes and two actor calls per algorithm, with two critic calls only for PPO-MC. Fresh Bash processes reconstructed the session and validated the same saved files. |
+| Fictitious owned profiles and historical manifest | Both local preparation plan/validation pairs matched and had false training admission. Locally binding the published a07 asset manifest produced a new matching pair with true admission. Verified saved preparation and asset-bound plan recovery. The historic manifest exercised local binding only. |
+| Scripted CPU adaptation | Verified panel sizes 256/16/64/8. Calculator and asset probes and the scripted chain passed. A successful lookup followed by a completed wrong answer delivered `[0.0]`. A missing continuation delivered `[]`. Correcting backup health delivered `[1.0]` for the completed case and left the missing case empty. |
+| Command and configuration review | Compared the documented operations with the reader client, plan builder, worker, supervisor, launcher and evidence validator. Checked all 41 profile fields against both templates, 19 rejected variations, five Modal 1.6.3 CLI help invocations and ten online reader invocations with the boundary mocked. Incomplete status/collect returned 2. The 28 focused contract, ownership, completion, loss and integration tests passed offline. Reused PR #27’s pinned trainer composition and runtime review. |
+| Rendering and navigation | Checked local file/heading destinations, all 26 former reader heading targets, Previous/index/Next links, table structure, fenced blocks and Bash syntax. Checked GitHub’s rendering of the workshop tables and custom anchors. Rendered the settings diagram and Chapter 8 workflow with Mermaid in Chromium. Checked the five AWS workshop pages and linked Terraform guide for structure, and public Modal, HF and W&B/Forge guides for provider setup. |
+
+This is an agent walkthrough. First-time human usability, fresh-account execution, live v2 provisioning, cold builds and charges remain unmeasured. No provider authentication, resource operations, billing queries, weight downloads or model execution took place. Historical evidence, retention and paid authority remain unchanged. PR #22 stays paused, PR #14 stays draft, and recovery PPO-MC preparation and execution remain deferred.
+
+### PR #27 acceptance and integration
+
+The bounded independent review accepted head `b58625df10726b552429ddcb5b405cc76f6e1a60` against main `2288facdcf6340865f303b7f6fe7a4f7a1e0e508`. Only this continuation changed after the validated learner, code and test commit [`f83145e`](https://github.com/amulyaparthasarathy/agent-lightning-grpo-ppo/commit/f83145e2a99c4e642cd6c9db9d1acfdda4de7ca6). The final integration handoff also changes only this file.
+
+The independent reviewer passed 28 focused offline tests, regenerated and validated the calculator and asset-status practice plans with matching hashes, reproduced the counting exercise for both tasks, checked all 18 Bash blocks for syntax, and verified the source diff. The review accepted the distinction between requested and observed storage versions and the mocked v1 inspection, collection and cancellation checks. The 12 pinned trainer configurations and rendering checks below are Codex-executed evidence. Live v2 behavior and first-time human usability remain unmeasured.
+
+The [effective recipe](READER_TRAINING.md#read-the-effective-recipe) traces the source-bound plan through the launcher and composed trainer config to the runtime and collected evidence. The [setup call](../scripts/reader_training.py) requests v2 for a fresh Volume. The schedule, numerical implementation, dependency lock, existing-resource lookups and historical admission protocols are unchanged.
+
+| Checks Codex executed for the reviewed revision | Result |
+|---|---|
+| Reader planning and counting | From a clean clone at the committed revision, ran the locked client sync from cache and generated fresh practice and fictitious preparation plans for both tasks. All plan/validate hashes matched. Checked the asset-bound case with the public a07 manifest and revalidated saved plans in a fresh shell. The new exercise printed 192 episodes and two actor calls per algorithm, with zero GRPO and two PPO-MC critic calls. |
+| Configuration and evidence | Ran the existing pinned Hydra reader test across both tasks, both algorithms and all three stages. It verified the released VERL wheel and 371 Python/YAML files, composed 12 configurations and instantiated native role configs with CPU test substitutes. Separately checked 51 table settings in all 12 compositions, plus stage/role selection, question-order seed and the separate gateway and controller arguments. Read the six public a07 stage summaries to compare the exercise with their recorded counts. |
+| Setup and compatibility | 28 focused contract, ownership, completion, loss and integration tests passed under the network-denying guard. Setup mocks checked ownership and Secret hydration before creating a v2 Volume in the configured environment, both fresh-name flags and Volume collision failure. Mocked v2 launch recorded the observed backend in the receipt. Mocked v1 status, collection and owned cancellation used lookup without creation or a version filter. |
+| Commands and rendering | Checked all 41 profile fields, 19 rejected variants, ten online CLI invocations with the boundary mocked, and syntax for all 18 Bash blocks. Rendered the procedure (12 tables and 20 fenced blocks) and checked local file and heading links, incoming reader anchors and `git diff --check`. |
+
+**Source review and limits.** Inspected the locked Modal 1.6.3 creation API and the provider’s [Volumes guide](https://modal.com/docs/guide/volumes), the shared and matched launchers, task harnesses, runtime weighting, checkpoint and audit writers. The prior a07 counts are historical evidence. The revision adds no live v2 observation, GPU result, fresh-account usability measurement or billing evidence. No training-provider authentication, resource operation, model run or spend was authorized or performed. No blocker was found in the offline checks. PR #22 stays paused, PR #14 and recovery M5/M6 stay deferred.
+
+### Earlier onboarding validation at the reviewed head
+
+**Reader onboarding after core-guide closeout.** GitHub main was `2288facdcf6340865f303b7f6fe7a4f7a1e0e508`. [PR #26](https://github.com/amulyaparthasarathy/agent-lightning-grpo-ppo/pull/26) integrated the administrative closeout after M7. Only #14 and #22 were open before this slice. Neither adds this onboarding. Branch `docs/first-reader-account-setup`, validated learner commit `8cd864f804f62793521a2f6d132446e8ce354562`. The [reader procedure](READER_TRAINING.md) now takes a new reader from a full clone through account, credential and resource selection, local validation, the funded command sequence, evidence interpretation and terminal recovery. README and Chapter 8 direct readers there.
+
+| Checks executed for this slice | Result |
+|---|---|
+| Clean clone and offline planning | Cloned public main with history, checked out the learner commit, and synced its Python 3.12 client from the uv cache with the documented locked/inexact command. Ran the shell blocks for fixture and fictitious owned preparation plans for both tasks. Each plan/validate pair had matching hashes, unverified ownership/availability and false training admission. An offline asset plan bound the committed a07 manifest and returned true admission. Restored the shell variables and function in a new Bash process and revalidated the saved plans. |
+| Profile and command contract | Extracted the guide’s calculator JSON, checked all 41 leaf fields against the template and labeled reference, and exercised the example against the validator. All 19 invalid variations were rejected, including valid-looking provider names outside the lab grammar, protected names, overlaps, changed model/GPU and insufficient bounds. Parsed all ten online reader CLI invocations at a mocked online boundary. Incomplete status and collection returned 2. Verified Modal 1.6.3 version and help/options for the five provider CLI commands. |
+| Focused offline tests | 26 passed under the repository’s network-denying guard with empty provider credentials. Ran `ContractTests`, `OwnershipTests` and `CompletionTests` in `test_reader_training`, plus `LossTests` and `IntegrationTests` in `test_reader_evidence`. These include mocked admission/submission, unknown acknowledgments, cancellation, checkpoint identity, missing evidence and reward/integration distinctions. |
+| Navigation and rendering | Checked Bash syntax for all 17 procedure blocks. Rendered the changed Markdown locally, checked table and fence structure (eight tables and 18 fences in the procedure), relative paths and heading anchors, including incoming reader links. Ran `git diff --check`. |
+
+**Source and provider review.** Read source admission, template/contract limits, Modal CLI credential selection, worker Secret bindings, preparation/preflight, allocation reservations, launch/configuration, collection and stage evidence. Checked the linked official uv, Modal, HF and Forge documentation for first-time setup, including the current project and API-key locations. This review used public documentation and installed CLI source.
+
+**Evidence boundary.** The a07 manifest is historical metadata used to exercise local binding. The recorded calculator and asset GPU results belong to their original executions. Fresh-account usability, cold builds, capacity, provider run-write access and charges were unmeasured here. No runtime change was required by the offline checks. This assignment grants zero dispatch authority and does not change retention or the deferred experiments.
+
+### Inherited M7 closeout
+
+The closeout checked the current main and PR head, the 13-file Markdown diff, the continuation-only handoff, applicable branch rules, checks, reviews and threads. GitHub reported a clean, mergeable head with no outstanding requirements. After the ordinary merge, both parents and the complete tree matched expectation.
+
+ChatGPT’s bounded independent review verified the preceding M4 integration, M7 scope, episode versus token-time rewards, PPO-MC’s four unit returns and raw advantages (0.9, 0.8, 0.6, 0.2), and pinned trainer ordering through validation-only reload. It reconciled all six resource totals against 18 stage receipts and checked the historical app-charge sum. It relied on the M7 author’s checks below for the full set of shell blocks, environment setup, asset exercises and rendering. Administrative closeout reused those checks and the earlier milestone reviews.
+
+| M7 author validation at the learner commit | Result |
+|---|---|
+| Beginner walkthrough | Read the introduction, index and Chapters 1–8 in order. Added definitions at first use, clarified what the two four-reward lists index, matched notation to the mask and return examples, and connected the four-attempt loss shares to the 32-attempt update. Chapter 8 now ends by asking what evidence answers a behavioral question. |
+| Technical walkthrough | Resolved 31 distinct line anchors across 16 pinned files used by the chapters. Traced prefix matching and mask gaps, next-token alignment, matched weights, GRPO and PPO-MC calculations, old value/advantage storage, role ordering, backward accumulation, serving refresh, terminal save and validation-only reload. Checked source and numerical claims separately from the readability pass. |
+| Public chapter exercises | Ran 15 shell blocks in chapter order with Python 3.12, plus the Chapter 7 training-only alteration. Checked the synthetic 36/1 endpoint, target pairs, 5 → 3.5 row mean versus 5 → 5 rollout mean, centered GRPO loss and slope, PPO-MC return/whitening/loss outputs, the 32-attempt/33-row example and independent step-20 receipt. The existing calculator checker passed 12 hashes, 24 summaries, six runs and three contrasts. The unchanged P02 plot commands are covered by the [M4 validation record](https://github.com/amulyaparthasarathy/agent-lightning-grpo-ppo/blob/f4022e5e55257ba1bd0388b74a07de3434401b0d/docs/PROJECT_CONTINUATION.md#latest-work-and-validation). |
+| Resource and charge interpretation | The new CSV exercise gave 19,120.608 total worker-seconds, 14,064.047 for training stages and 356,589,684,584 checkpoint role-file bytes (332.100 GiB). Cross-checked against the 18 study receipt rows. Checked the two historical app charges sum to USD 40.10359572 and the supervisor wall time against the published resource analysis. |
+| Operational and adaptation branches | With cached packages and uv offline, ran the reader procedure’s client sync/help and fixture plan/validate in the existing environment. Calculator and asset templates each returned matching plan hashes, unverified ownership/availability and false training admission. Ran the adaptation guide’s CPU sync, data generate/verify (256/16/64/8), both probes and one scripted chain. The wrong-answer and missing-answer exercise produced `[0.0]` and `[]`. The corrected alteration produced `[1.0]` and `[]`. |
+| Navigation and rendering | Checked relative files and heading links on the reading path and incoming links to edited headings. GitHub-rendered Chapters 1–8 matched all 32 fenced blocks, 100 math expressions and 25 table structures. Rendered and visually inspected the changed Chapter 8 workflow. Ran `git diff --check` and confirmed a Markdown-only diff. |
+
+This validation used public derived evidence and local scripted responses. The measurements still belong to their historical execution sources. The agent walkthrough adds no private replay, new model result, cold-build qualification, provider or billing check, or evidence of useful learning on fresh cases. The historical holds, retention inventory and execution authority are unchanged.
 
 ## Handoff update template
 
