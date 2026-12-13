@@ -104,7 +104,7 @@ The learning-study W&B uploader has passed local service-double tests. A live pi
 
 Asset-status and recovery have separate historical Modal evidence and limitations. The earlier Tinker asset companion is a small diagnostic with a different interaction protocol, not a second complete Tinker task workshop. Start with calculator before using the [task adaptation guide](../TASK_ADAPTATION.md).
 
-**Choose a study length after choosing a provider.** On Tinker, the qualified workshop runs two actor steps. The [learning-study route](tinker-learning-study.md) adds a guided 20-update seed and a serial three-seed proposal with a separately frozen final panel. Both methods use the same question schedule within a seed. Its longer hosted runs await separate authorization.
+**Choose a study length after choosing a provider.** On Tinker, the qualified workshop runs two actor steps. The [learning-study route](tinker-learning-study.md) adds a guided 20-update seed and a serial three-seed proposal with a separately frozen final panel. Both methods use the same question schedule within a seed. The original account’s [seed-101 diagnostic](../TINKER_DIAGNOSTIC_2026-12-13.md) has conditional execution authority and awaits a verified checkpoint-operation price. The replicated designs await a separate owner decision.
 
 ## Evidence and next reading
 
