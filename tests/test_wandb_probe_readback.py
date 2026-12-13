@@ -1,3 +1,4 @@
+import signal
 import unittest
 from types import SimpleNamespace
 from unittest.mock import Mock, patch
@@ -52,6 +53,14 @@ class ReadbackTests(unittest.TestCase):
             self.read()
         self.assertEqual(self.record["readback"], "HTTP 503")
         self.assertNotIn("private", str(self.record))
+
+    def test_sdk_call_interrupted_at_hard_deadline(self):
+        original = signal.getsignal(signal.SIGALRM)
+        self.api.run.side_effect = lambda _path: signal.raise_signal(signal.SIGALRM)
+        with self.assertRaisesRegex(check.ReadbackFailure, "deadline"):
+            self.read()
+        self.assertIs(signal.getsignal(signal.SIGALRM), original)
+        self.assertEqual(self.record["read_attempts"], 1)
 
     def test_different_identity_fails_immediately(self):
         self.run_record.project = "other"
