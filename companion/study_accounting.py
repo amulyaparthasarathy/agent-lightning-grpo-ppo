@@ -274,13 +274,13 @@ def _original(db, binding):
 def _check_history(db):
     history = load(EVIDENCE / "qualification.json")
     closeout = load(EVIDENCE / "closeout.json")
-    identities = {r["plan"] for r in history}
-    identities.add(next(r["repair"]["original_plan"] for r in history if r["repair"]))
-    rows = db.execute("SELECT plan, held FROM batches").fetchall()
-    actual = [(p, held) for p, held in rows if p in identities]
-    if {p for p, _ in actual} != identities or sorted(held for _, held in actual) != sorted(
-        accounting.micro(hold) for hold in closeout["batch_holds_usd"]
-    ):
+    (feasibility,) = [r for r in history if r["kind"] == "feasibility"]
+    (grpo,) = [r for r in history if r["kind"] == "workshop" and r["algorithm"] == "grpo"]
+    (ppo,) = [r for r in history if r["kind"] == "workshop" and r["algorithm"] == "ppo-mc"]
+    ordered = [feasibility["plan"], grpo["plan"], ppo["repair"]["original_plan"], ppo["plan"]]
+    expected = list(zip(ordered, map(accounting.micro, closeout["batch_holds_usd"]), strict=True))
+    actual = [(p, held) for p, held in db.execute("SELECT plan, held FROM batches") if p in ordered]
+    if sorted(actual) != sorted(expected):
         raise ValueError("Original qualification reservations or settlements missing")
 
 
@@ -661,8 +661,17 @@ def account_status(readback=False):
     if not accounting.DB.is_file():
         return {"campaign_initialized": False}
     with sqlite3.connect(f"file:{accounting.DB}?mode=ro", uri=True) as db:
+        gross, held, credit, unsettled = db.execute("""SELECT SUM(gross),
+                COALESCE(SUM(CASE WHEN gross IS NULL THEN held ELSE 0 END),0), SUM(covered),
+                COUNT(*)-COUNT(gross) FROM batches""").fetchone()
+        totals = {
+            "account_held_usd": usd(held),
+            "settled_gross_usd": None if gross is None else usd(gross),
+            "posted_credit_applied_usd": None if credit is None else usd(credit),
+            "unsettled_reservations": unsettled,
+        }
         if not db.execute("SELECT 1 FROM sqlite_master WHERE name='study_authority'").fetchone():
-            return {"campaign_initialized": False}
+            return {"campaign_initialized": False, **totals}
         (raw,) = db.execute("SELECT auth FROM study_authority").fetchone()
         auth = json.loads(raw)
         if readback:
@@ -680,15 +689,10 @@ def account_status(readback=False):
                 ):
                     raise ValueError("Readback account differs from the frozen campaign")
                 _reconcile_deletions(rest)
-        gross, held, credit = db.execute("""SELECT COALESCE(SUM(gross),0),
-                COALESCE(SUM(CASE WHEN gross IS NULL THEN held ELSE 0 END),0), COALESCE(SUM(covered),0)
-                FROM batches""").fetchone()
         (pending,) = db.execute("SELECT count(*) FROM study_deletions WHERE confirmed=0").fetchone()
         return {
             "campaign_initialized": True,
-            "account_held_usd": usd(held),
-            "settled_gross_usd": usd(gross),
-            "posted_credit_applied_usd": usd(credit),
+            **totals,
             "pending_checkpoint_deletions": pending,
             "choices": dict(db.execute("SELECT kind,phase FROM study_choices")),
             "gross_cap_usd": auth["gross_cap_usd"],

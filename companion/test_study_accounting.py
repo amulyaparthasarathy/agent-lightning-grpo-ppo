@@ -308,6 +308,19 @@ class AccountTest(unittest.TestCase):
             self.fail()
         self.assertFalse(study.account_status()["campaign_initialized"])
 
+    def test_unsettled_original_ledger_has_no_posted_bill(self):
+        status = study.account_status()
+        self.assertEqual(status["account_held_usd"], "12.493639")
+        self.assertEqual(status["unsettled_reservations"], 4)
+        self.assertIsNone(status["settled_gross_usd"])
+        self.assertIsNone(status["posted_credit_applied_usd"])
+        with ledger.transaction() as db:
+            db.execute(
+                "UPDATE batches SET held=CASE WHEN held=1270779 THEN 2716978 ELSE 1270779 END WHERE held IN (1270779,2716978)"
+            )
+        with self.assertRaisesRegex(ValueError, "qualification reservations"), self.admit():
+            self.fail()
+
     def test_expiry_account_missing_history_and_storage(self):
         original = self.review.copy()
         for changes in (
