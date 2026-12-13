@@ -2,7 +2,7 @@
 
 **Version 1.7, December 13, 2026 UTC.** This is the shared implementation plan for the owner, ChatGPT, Codex, and other contributing agents. [Current continuation](PROJECT_CONTINUATION.md) records progress and the next action. [Agent instructions](../AGENTS.md) provide the session entry point.
 
-**Current preparation assignment.** The owner commissioned the [versioned Tinker learning study](workshop/tinker-learning-study.md). Freeze the diagnostic, three paired main seeds and balanced fallback separately from the December qualification. The deliverable is an unmerged implementation PR and a costed proposal. Running the study, uploading W&B histories and activating funding require separate authorization. [PR #30](https://github.com/amulyaparthasarathy/agent-lightning-grpo-ppo/pull/30) tracks the broader reader parallelism work.
+**Current implementation and review assignment.** The owner commissioned the [versioned Tinker learning study](workshop/tinker-learning-study.md), then authorized review, necessary corrections and merge of [PR #33](https://github.com/amulyaparthasarathy/agent-lightning-grpo-ppo/pull/33). The diagnostic, three paired main seeds and balanced fallback remain separate from the December qualification. The deliverable is the reviewed implementation and costed proposal. Running the study, uploading W&B histories and activating funding require separate authorization. The longer hosted route currently continues the original qualification account and ledger with a fixed W&B destination; portable account setup remains a follow-up. [PR #30](https://github.com/amulyaparthasarathy/agent-lightning-grpo-ppo/pull/30) tracks the broader reader parallelism work.
 
 ## 1. Goal and completion standard
 

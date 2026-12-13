@@ -6,7 +6,7 @@ For the current live-qualified calculator workshop, follow [Run on Tinker](../do
 
 An asset lookup takes two model calls. First the assistant writes the arguments for `lookup_asset`. The harness executes the existing lookup and appends its result to the conversation. Then the assistant writes its final JSON answer. The independent asset verifier compares that answer with the requested asset's record. A valid lookup can still lead to a reward of zero. A malformed call produces a typed error observation. A truncated generation or missing probability ends collection without assigning a reward. [Task and verifier](../experiment/asset_task.py) · [Companion harness](hosted.py)
 
-The [Tinker learning-study workshop](../docs/workshop/tinker-learning-study.md) covers `python3 -m companion.study` for frozen plans and segmented execution, `study_accounting` for reservations and `study_tracking` for local inspection and explicit W&B synchronization. Use `companion.workshop` for the qualified two-update calculator route.
+The [Tinker learning-study workshop](../docs/workshop/tinker-learning-study.md) covers `python3 -m companion.study` for frozen plans and segmented execution, `study_accounting` for reservations and `study_tracking` for local inspection and explicit W&B synchronization. Hosted study execution currently requires the original qualification account and ledger and fixes the W&B destination; its offline exercises do not require those accounts. Use `companion.workshop` for the separate qualified two-update calculator route.
 
 ## See one batch locally
 

@@ -90,6 +90,14 @@ The current Tinker runner requires **eligible credit coverage**, storage headroo
 
 The Modal report contains posted usage at a stated readback time. The Tinker report contains a recorded-token estimate and gross reservations while posted usage and applied credits were still unavailable. Those different measurements do not establish an end-to-end price comparison. Include preparation, failed attempts, recovery, evaluation and retention when budgeting your own run.
 
+### Longer Tinker studies currently use the original account
+
+The [learning-study route](tinker-learning-study.md) continues the original qualification account and its existing ledger, including earlier liabilities. It fixes W&B uploads to `amulyap-stanford-university/agentic-rl-lab`; a configurable public-learner account and W&B destination route is not implemented yet. Its offline planning, trajectory and historical-results exercises remain usable without those accounts. The short two-update workshop has a separate recipe and accounting procedure.
+
+This longer study freezes a seven-day checkpoint lifetime and reserves another 30 minutes for closeout before credit expiry. Its dispatch gate therefore requires more than seven days and 30 minutes of remaining grant lifetime, even for a short segment. Verify the actual expiry before choosing this route; using a shorter retention policy requires a reviewed protocol change.
+
+The learning-study W&B uploader has passed local service-double tests. A live pilot must still verify actual numerical histories and tables, the eventual server-side finished state, and a repeated sync with zero added rows or duplicate journal keys. Its local journal remains the evidence source while live upload qualification is pending.
+
 ### Calculator is the shared live-qualified task
 
 Asset-status and recovery have separate historical Modal evidence and limitations. The earlier Tinker asset companion is a small diagnostic with a different interaction protocol, not a second complete Tinker task workshop. Start with calculator before using the [task adaptation guide](../TASK_ADAPTATION.md).

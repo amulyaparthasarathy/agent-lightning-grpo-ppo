@@ -270,6 +270,82 @@ class AccountTest(unittest.TestCase):
             self.receipt("B")
         self.assertTrue(study.account_status()["campaign_initialized"])
 
+    def test_phase_transition_reconciles_completed_interrupted_prior(self):
+        from companion.study_plan import freeze
+
+        # A last evaluation can be sealed before a killed process closes its ledger
+        # segment. Repeating that completed evaluation is a local no-op, so the
+        # next phase must accept the same hash-bound reconciliation as a resume.
+        for phase, seed, preceding in (("main", 11, "diagnostic"), ("extension", 44, "main")):
+            with self.subTest(phase=phase), ledger.transaction() as db:
+                study._tables(db)
+                plan = freeze("grpo", seed, phase, source="b" * 40, binding=self.binding)
+                auth = {
+                    "protocol_hashes": [
+                        p["protocol_sha256"] for p in study._paired_conditions(plan, phase)
+                    ]
+                }
+                facts = {
+                    "phase_decision": {
+                        "phase": phase,
+                        "owner_evidence": "fixture",
+                        "budget_and_time_evidence": "fixture",
+                        "independent_of_scores": True,
+                    }
+                }
+                priors = study._paired_conditions(plan, preceding)
+                for prior in priors:
+                    directory = self.dir / prior["logical_run_id"]
+                    db.execute(
+                        "INSERT INTO study_runs VALUES (?,?,?)",
+                        (prior["logical_run_id"], prior["protocol_sha256"], str(directory)),
+                    )
+                prior = priors[-1]
+                attempt = f"interrupted-{preceding}-final-evaluation"
+                folder = self.dir / prior["logical_run_id"] / "attempts" / attempt
+                folder.mkdir(parents=True)
+                (folder / "attempt.json").write_text(
+                    json.dumps({"plan": prior["protocol_sha256"], "attempt": attempt})
+                )
+                journal = folder / "events.jsonl"
+                journal.write_text('{"event":"evaluation_completed"}\n')
+                db.execute(
+                    "INSERT INTO study_segments VALUES (?,?,?,?,?)",
+                    (attempt, prior["protocol_sha256"], "{}", attempt, "reserved"),
+                )
+                db.execute(
+                    "INSERT INTO batches VALUES (?,?,?,NULL,NULL,NULL,NULL,?)",
+                    (attempt, prior["protocol_sha256"], 1234567, 0),
+                )
+                proof = {
+                    "provider_operations_match_journal": True,
+                    "no_active_consumers": True,
+                    "provider_evidence": "fixture confirms completed evaluation and closed session",
+                    "journal_sha256": study.file_hash(journal),
+                }
+                with patch(
+                    "companion.study_execution.status",
+                    return_value={"evaluation_complete": True, "reconciliation_required": None},
+                ):
+                    for interrupted in ({}, {attempt: {**proof, "journal_sha256": "0" * 64}}):
+                        with self.assertRaisesRegex(ValueError, "hash-bound provider"):
+                            study._phase_gate(db, plan, auth, {**facts, "interrupted_attempts": interrupted})
+                        self.assertEqual(
+                            db.execute(
+                                "SELECT status FROM study_segments WHERE attempt=?", (attempt,)
+                            ).fetchone(),
+                            ("reserved",),
+                        )
+                    study._phase_gate(db, plan, auth, {**facts, "interrupted_attempts": {attempt: proof}})
+                self.assertEqual(
+                    db.execute("SELECT status FROM study_segments WHERE attempt=?", (attempt,)).fetchone(),
+                    ("interrupted-reconciled",),
+                )
+                self.assertEqual(
+                    db.execute("SELECT held,gross FROM batches WHERE attempt=?", (attempt,)).fetchone(),
+                    (1234567, None),
+                )
+
     def test_settlement_and_coverage(self):
         with self.admit():
             self.receipt("A")

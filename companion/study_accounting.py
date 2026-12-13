@@ -371,7 +371,7 @@ def _phase_gate(db, plan, auth, facts):
         if row is None:
             raise ValueError("Complete the preceding diagnostic or main study before this phase")
         directory = Path(row[0])
-        _check_local_evidence(db, protocol, directory)
+        _check_local_evidence(db, protocol, directory, facts.get("interrupted_attempts"))
         result = status(prior, directory)
         if not result["evaluation_complete"] or result["reconciliation_required"]:
             raise ValueError("Prior phase still has incomplete evaluation or unresolved work")
