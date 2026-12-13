@@ -10,7 +10,7 @@ The recipe pairs group relative policy optimization (GRPO) and a Monte Carlo for
 
 You should be able to point to a real calculator interaction, explain how its answer earned a reward, identify the recorded training updates, and show that another worker loaded the checkpoint for evaluation. You will also have case-level baseline/reload results and know which cases improved or regressed. A completed workflow is an operational result; improved model quality is a separate experimental outcome.
 
-The [historical calculator qualification](READER_QUALIFICATION_2026-11-19.md) and [asset-status qualification](PHASE3_QUALIFICATION_2026-11-24.md) establish earlier live runs of the public reader workflow. New allocations use the current Volume v2 setup. Fresh-account access, cold builds and live v2 provisioning still require execution evidence for the environment being used. Keep the [qualification and build boundaries](workshop/evidence-reference.md) with your results.
+The [historical calculator qualification](READER_QUALIFICATION_2026-11-19.md) and [asset-status qualification](PHASE3_QUALIFICATION_2026-11-24.md) establish earlier live runs of the public reader workflow. The [December calculator qualification](READER_QUALIFICATION_2026-12-13.md) exercised the current six-stage workshop on newly provisioned Volume v2 storage, with one GPU lane. It records the normal-cache image build, a dependency correction and the actual scores. Each workspace still needs its own access and funding checks. Keep the [qualification and build boundaries](workshop/evidence-reference.md) with your results.
 
 ## Where the work happens
 
