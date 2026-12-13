@@ -140,7 +140,17 @@ done
 python3 -m companion.study_tracking preview --plan "$PLAN" --run-dir "$RUN" --output "$S/diagnostic.json"
 ```
 
-Compare one error category across the three snapshots. A valid request names `calculate` and supplies a string `expression`. Count valid requests per requested tool call, successful executions per executed call, truncations per model turn and solved tasks per terminal episode. A well-formed call and an executed tool can still lead to a wrong answer. For GRPO, report the mixed-reward fraction out of eight question groups. Constant groups give zero advantages. For PPO-MC, compare value errors on generated positions. A zero or undefined diagnostic is a result. The commands above describe prospective output from an authorized run.
+Compare one error category across the three snapshots. A valid request names `calculate` and supplies a string `expression`. Count valid requests per requested tool call, successful executions per executed call, truncations per model turn and solved tasks per terminal episode. A well-formed call and an executed tool can still lead to a wrong answer. For GRPO, report the mixed-reward fraction out of eight question groups. Constant groups give zero advantages. For PPO-MC, compare value errors on generated positions. A zero or undefined diagnostic is a result. The commands above describe prospective output from an authorized run. To inspect the same guided run from a fresh shell, restore the persistent path used in the workshop and read the existing plan.
+
+```bash
+W="$PWD/.local/tinker-calculator"
+S="$W/learning-study"
+PLAN="$S/plans/diagnostic-grpo-101.json"
+RUN="$S/diagnostic-grpo-101"
+python3 -m companion.study status --plan "$PLAN" --run-dir "$RUN"
+```
+
+For further hosted work, restore the CPU interpreter, input paths, approved authorization and a fresh review before using `segment` again.
 
 ## Collect and compare the terminal policies
 
