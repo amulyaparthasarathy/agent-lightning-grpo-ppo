@@ -1,6 +1,6 @@
 # Calculator qualification on hosted Tinker · December 13, 2026 UTC
 
-**Disposition.** The calculator workshop has a CPU-tested GRPO route and a separate learned-critic PPO-MC implementation. Live qualification is blocked at account verification. SDK 0.40.1 reported `Credentials available: no` in the Workbench. No assignment operation reached hosted Tinker. [Workshop](workshop/tinker-calculator.md) · [PR #22](https://github.com/amulyaparthasarathy/agent-lightning-grpo-ppo/pull/22)
+**Disposition.** The calculator workshop has a CPU-tested GRPO route and a separate learned-critic PPO-MC implementation. The initial Workbench check found no credential. A subsequent read-only check on PR head `d045e3b` authenticated through the stored login with the environment key unset. Model access and storage readback succeeded. Live qualification awaits verification of the grant balance, exact expiry and operation coverage. [Workshop](workshop/tinker-calculator.md) · [PR #22](https://github.com/amulyaparthasarathy/agent-lightning-grpo-ppo/pull/22)
 
 | Evidence | Modal, completed December 13 | Hosted Tinker, this assignment |
 |---|---|---|
@@ -9,7 +9,7 @@
 | PPO-MC baseline / train / reload | 64 / 64 / 64, two critic and two actor steps | 0 / 0 / 0 hosted, zero acknowledged steps |
 | Paired scores | GRPO 27 → 25, PPO-MC 27 → 30, each out of 64 | Unmeasured for both methods |
 | Checkpoints | Native role files and independent worker evaluation | No hosted checkpoint, export or resumed training observed |
-| Financial disposition | Prior allocation closed to dispatch | $0 gross submitted, $0 credits consumed by this assignment, $0 outstanding submitted exposure. No owned session, storage or retention obligation. Account-wide usage unverified. |
+| Financial disposition | Prior allocation closed to dispatch | $0 gross submitted, $0 credits consumed by this assignment, $0 outstanding submitted exposure. No owned session, storage or retention obligation. The checked billing window ended at 09:00 UTC. Delayed usage and grant terms are accounted for separately. |
 
 The Modal figures belong to execution source `26b91c36d491ac0ad3964d01e57b534113ad727b`. Main and the PR #31 merge were independently read at `62afaf7b7a029b973f935b765926cd8a9d18c531`. The initial PR #22 head was `7ef13551d27b66a75310a3dc35ae5476406ee919`. Its asset diagnostic and historical proposal remain available in Git. [Modal evidence](READER_QUALIFICATION_2026-12-13.md)
 
@@ -38,7 +38,7 @@ OMP_NUM_THREADS=1 HF_HUB_OFFLINE=1 "$PY" -m unittest -v \
 
 ## First live batch and remaining decisions
 
-The next operation is the PPO-MC feasibility run in Step 6, after connecting the credited account and verifying its effective rates, eligible operations, balance net of obligations, exact expiry and storage headroom. The owner’s standing ceiling is the lesser of that starting amount and $250 gross. No additional stage approval is needed within it. Current verified monetary headroom is unknown.
+The next operation is the PPO-MC feasibility run in Step 6, after verifying the grant terms and refreshing the account and storage readbacks. The owner’s standing ceiling is the lesser of that starting amount and $250 gross. No additional stage approval is needed within it. Current verified monetary headroom is unknown.
 
 For Qwen3.5-4B the public catalog lists $0.10/M uncached input tokens, $0.50/M generated tokens and $0.737/M training tokens. Training-client forward-only passes use the training rate. At those prices the **token-only upper bounds** are $0.270779 for the eight-episode PPO diagnostic, $1.716978 for full GRPO and $4.334236 for full PPO-MC. The calculation charges full prompts, up to three model calls per episode, old forward plus custom forward/backward, paired critic targets and the final critic readback. Each batch adds verified non-token exposure and keeps a separate closeout reserve. These amounts are estimates. [Model catalog and terms](https://tinker-docs.thinkingmachines.ai/tinker/models/models_and_pricing/) · [Storage limits and billing](https://tinker-docs.thinkingmachines.ai/administration/checkpoint-storage-pricing/)
 
@@ -46,4 +46,4 @@ Source-bound plans were generated at `ecb58a8dedf7022660024f152615cf039fc697de` 
 
 Verify at least seven available checkpoint slots and 7 GB of headroom for the PPO diagnostic (two sampler saves, two role states, two exports and one contingency slot). The full PPO reservation uses ten slots and 10 GB. The operator must confirm that size and retention exposure fit the existing plan. The provider reports checkpoint size after saving. The requested TTL is six hours. The reservation leaves expiry margin for outstanding work. No account-specific expiry has been established.
 
-Hosted model access, served probabilities, role optimizer receipts, checkpoint metadata/size, adapter downloads and reload identity all remain to be measured. A real Tinker episode trace, financial closeout and two 192-episode reports depend on those operations. The historical trace in Step 7 belongs to Modal. First-time human usability and backend-controlled performance remain unmeasured.
+The catalog confirmed model access. Served probabilities, role optimizer receipts, checkpoint metadata/size, adapter downloads and reload identity all remain to be measured. A real Tinker episode trace, financial closeout and two 192-episode reports depend on those operations. The historical trace in Step 7 belongs to Modal. First-time human usability and backend-controlled performance remain unmeasured.
