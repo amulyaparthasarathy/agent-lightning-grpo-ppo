@@ -391,6 +391,7 @@ def main():
         }:
             raise ValueError("Model unavailable to this account")
         (evaluate if is_reload else produce)(service, rest, plan, cases, tok, verifier, out, emit)
+    emit("session_closed", status="success")
     if not is_reload:
         subprocess.run(
             [

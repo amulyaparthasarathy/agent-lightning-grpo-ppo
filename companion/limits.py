@@ -66,7 +66,6 @@ def calculator_limits(caps, deadline, journal):
     """Count each actual SDK training/sampling submission, including hidden retries."""
     import hashlib
     import json
-    import time
 
     caps = dict(caps)
     seen = set()
@@ -91,17 +90,24 @@ def calculator_limits(caps, deadline, journal):
                 raise RuntimeError(f"Blocked duplicate, expired or unreserved {route} submission")
             seen.add((route,fingerprint))
             caps[route] -= 1
-            journal("http_submit", route=route, fingerprint=fingerprint)
+            identity = {}
+            if "application/json" in request.headers.get("content-type", ""):
+                payload = json.loads(body)
+                identity = {k: payload[k] for k in ("model_id", "seq_id", "session_id", "sampling_session_id", "path")
+                            if k in payload}
+            journal("http_submit", route=route, fingerprint=fingerprint, **identity)
         try:
             kwargs["follow_redirects"] = False
             response = await send(client, request, **kwargs)
             response.raise_for_status()
             content = await response.aread()
             try:
-                operation = json.loads(content).get("request_id")
-            except (ValueError, AttributeError, UnicodeError):
-                operation = None
-            journal("http_accept", route=route, fingerprint=fingerprint, operation=operation)
+                receipt = json.loads(content)
+                ids = {k: receipt[k] for k in ("session_id", "model_id", "sampling_session_id") if k in receipt}
+                operation = receipt.get("request_id")
+            except (ValueError, TypeError, AttributeError, UnicodeError):
+                ids, operation = {}, None
+            journal("http_accept", route=route, fingerprint=fingerprint, operation=operation, **ids)
             return response
         except BaseException:
             with lock:
