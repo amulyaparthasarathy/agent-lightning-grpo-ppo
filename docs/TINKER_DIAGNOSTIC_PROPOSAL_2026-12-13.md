@@ -1,6 +1,8 @@
 # Seed 101 Tinker diagnostic execution proposal
 
-**Decision pending, December 13, 2026 UTC.** Request one future credit-only authorization for both algorithms, with up to **$101.475830 additional gross** including technical recovery, a **$0 card-spend limit**, and a hard stop at **2026-12-19 00:00 UTC**. The earliest proposed start is December 14 at 00:00 UTC, after approval and admission. The authenticated Tinker project list currently contains only the Default project. The dedicated project and funding evidence below are prerequisites to issuing the two hosted protocol hashes. The $200 wider campaign ceiling confers no execution authority.
+**Historical proposal, December 13, 2026 UTC.** The subsequent [project setup, bound identities and execution record](TINKER_DIAGNOSTIC_2026-12-13.md) supersedes the proposed authorization and account gate below.
+
+**Original request.** Request one future credit-only authorization for both algorithms, with up to **$101.475830 additional gross** including technical recovery, a **$0 card-spend limit**, and a hard stop at **2026-12-19 00:00 UTC**. The earliest proposed start is December 14 at 00:00 UTC, after approval and admission. The authenticated Tinker project list currently contains only the Default project. The dedicated project and funding evidence below are prerequisites to issuing the two hosted protocol hashes. The $200 wider campaign ceiling confers no execution authority.
 
 ## Frozen diagnostic
 
