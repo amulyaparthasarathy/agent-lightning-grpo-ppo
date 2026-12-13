@@ -15,6 +15,10 @@ The Modal figures belong to execution source `26b91c36d491ac0ad3964d01e57b534113
 
 ## Local validation
 
+The 20 focused tests passed at implementation `4686e9bc58d1d98e2e7fec153d6596958405f927`. The transport-identity and closure update at `ecb58a8dedf7022660024f152615cf039fc697de` passed the duplicate/ambiguous submission test. Python compilation and the branch whitespace check passed. All 218 relative file references in the nine inspected Markdown files resolved. The first CPU training-recovery test found a fixture that searched only the old attempt directory for new checkpoints. After correcting the fixture, both restored Adam step counters reached 2.
+
+SDK 0.40.1 exposes training log probabilities and client-defined differentiable losses. Inspection of its public client factories found no native scalar value-head interface. The chosen value parameterization and its causal alignment are described in [Workshop Step 4](workshop/tinker-calculator.md#4-find-the-learning-signal).
+
 The public release ZIP was downloaded without a training-provider credential. Both source Parquet hashes matched the Modal acquisition. Fresh selection reproduced the same ordered 256 training and 64 evaluation questions and labels, with combined content SHA-256 `ec318ab6fcd9166b219ee8791e99fd09f298c4d11a2a6a0ccef6bbb72155ddd5`. The observed Modal collection manifests supplied eight case IDs for each update. Only the order of two cases in the second collection differed between the Modal manifests.
 
 | Check | What the result establishes |
@@ -37,6 +41,8 @@ OMP_NUM_THREADS=1 HF_HUB_OFFLINE=1 "$PY" -m unittest -v \
 The next operation is the PPO-MC feasibility run in Step 6, after connecting the credited account and verifying its effective rates, eligible operations, balance net of obligations, exact expiry and storage headroom. The owner’s standing ceiling is the lesser of that starting amount and $250 gross. No additional stage approval is needed within it. Current verified monetary headroom is unknown.
 
 For Qwen3.5-4B the public catalog lists $0.10/M uncached input tokens, $0.50/M generated tokens and $0.737/M training tokens. Training-client forward-only passes use the training rate. At those prices the **token-only upper bounds** are $0.270779 for the eight-episode PPO diagnostic, $1.716978 for full GRPO and $4.334236 for full PPO-MC. The calculation charges full prompts, up to three model calls per episode, old forward plus custom forward/backward, paired critic targets and the final critic readback. Each batch adds verified non-token exposure and keeps a separate closeout reserve. These amounts are estimates. [Model catalog and terms](https://tinker-docs.thinkingmachines.ai/tinker/models/models_and_pricing/) · [Storage limits and billing](https://tinker-docs.thinkingmachines.ai/administration/checkpoint-storage-pricing/)
+
+Source-bound plans were generated at `ecb58a8dedf7022660024f152615cf039fc697de` with the public inputs. The feasibility digest is `e5b651155d997365f590ea1f96ac919b0cc5d40f57109fa31ce9c1c714790464`. Full GRPO is `b897b62e707b59d595917e5bb90e9f95de973d9791042189b7dfcc854ecc8417` and full PPO-MC is `66923dece27dda441b2ebf306a083cf452af0d03bcc4727a61da75525492d1f3`. These hashes identify this exact code and CPU environment. Regenerate plans for a new checkout revision.
 
 Verify at least seven available checkpoint slots and 7 GB of headroom for the PPO diagnostic (two sampler saves, two role states, two exports and one contingency slot). The full PPO reservation uses ten slots and 10 GB. The operator must confirm that size and retention exposure fit the existing plan. The provider reports checkpoint size after saving. The requested TTL is six hours. The reservation leaves expiry margin for outstanding work. No account-specific expiry has been established.
 
