@@ -19,3 +19,45 @@ The $38.24 allocation also reserved $3 for preparation and preflight, $5 for bui
 The personal workspace authenticated successfully. The selected environment contained the named Secret with the required Hugging Face and W&B keys. A local HEAD request verified gated access to a pinned Llama weight shard. An independent W&B API query verified the existing diagnostic run's identity, finished state, summary ping of 1 and matching step-zero history. The original failed check remains in the private handoff alongside the later readback.
 
 The reader created fresh storage with its standard setup command. Modal Volume metadata returned backend version 2, and the preparation submission recorded `ownership.volume_backend_version: 2`. Normal image resolution built new layers, including starting the CPU compilation of FlashAttention. The original client and its submission reservation survived a Workbench session interruption while the image was building.
+
+## Fresh acquisition and binding
+
+The personal build log records 50 minutes 44 seconds to build FlashAttention 2.8.3 and install its wheel. The client recorded 83 image build starts across preparation, including the shared training stack, the reader overlay and source-copy layers. Normal cache resolution was enabled. The build did not force a cache miss for the upstream CUDA base or every parent layer.
+
+The preparation worker acquired two weight shards totaling 6,425,529,048 bytes from `meta-llama/Llama-3.2-3B-Instruct` at `0cb88a4f764b7a12671c53f0838cd831a0843b95`. It applied the pinned chat template with the `llama3_json` parser. Fresh train and test Parquet inputs matched the November source hashes. The training main/smoke and evaluation main/smoke panels contained 256, 16, 64 and 8 cases respectively. The bounded preparation collection returned 158,913 bytes and zero download errors. Its manifest matched the worker result. Binding those assets produced matching local plan and validation hashes with training admission enabled.
+
+| Execution input | SHA-256 |
+|---|---|
+| Packaged runtime | `d35194e68391533ac347614de3c15486031bc371c92ec148af38e945b935ea62` |
+| Asset-bound training plan | `d5b76c2a1a9608048957ec862995002c0e460e9e5e532ea7eac654fcafa4decf` |
+| Asset manifest, canonical JSON | `aa61b73a69098f72d6cc5efcbbd75794d53894d898f1d31124f9d84601372658` |
+| Model manifest file | `a6294d901619d6f2468ef2bb446bae983b5238224e99d03ef0b705cf1e85f1aa` |
+| Effective chat template | `a718674808440b537a553c15e0557b5b45d6d76e49ad9ddbc1a9e92447843e2c` |
+| Data manifest, canonical JSON | `2f7ab7cda660fa557bcb617bdc4481007a9a5ef99fba275ebbb04fc952453edd` |
+| Calculator task identity | `49c73175bc0c098671deb7600fdb88c3a543d429ee71b2e883597e53d1ced7d7` |
+| Acquired training Parquet | `d3cfeb2b869e76500f5734c4a7d3ded97ac14299a6636d30d0d461574bf10c16` |
+| Acquired test Parquet | `7bad3039690001c01d73c79a585e07ea3ef98c1698e667540e9a419eb81caf86` |
+
+## First preflight failure and recovery
+
+The first preflight reverified the asset bytes and reached the package gate. It found the six reviewed dependency conflicts, with zero new or missing conflicts. Two installed distributions differed from their reviewed versions. Google API Core was 2.46.1 instead of 2.44.0, and TensorBoard was 2.22.0 instead of 2.21.0. The gate rejected that image. Both apps stopped with zero active tasks. The first allocation ran zero GPU stages. Its partial collection downloaded 357,001 bytes with no errors. The retained Volume inventory totaled 6,439,101,602 bytes.
+
+[Corrected execution source](https://github.com/amulyaparthasarathy/agent-lightning-grpo-ppo/commit/26b91c36d491ac0ad3964d01e57b534113ad727b) installs the two reviewed wheels by SHA-256 in the existing reader overlay. Seventeen local wheel and dependency-classifier tests passed, including the real-wheel regression. The classifier, training code and seed schedule are unchanged. Both algorithms use run seed 9001.
+
+At initial reconciliation, the provider had posted $0.77642376 across the first two apps, including the open billing hour. The replacement reserved $38.24. The remaining $1.76 covers the first attempt, including its posted charges, possible billing delay and one day of storage for its prepared assets. Both attempts share one $40 gross ceiling.
+
+The replacement setup created a separate Volume and registry. Provider metadata returned backend version 2 again. The source-bound replacement preparation plan was `f312e029a37f31c41d3dc11a5705af6a07631028aac263b435a4b2ad74afc079`. Its local source inventory hash was `101658cf05bef9e8373a659743fedd9c8dde45a049dd235e2afae3a6cf11daf2` and its configuration hash was `1728476f6c758e008ba4c80aa92c3bb3a18868cf8238bca5d59a055e2e8eee04`. All profile bounds and the scientific recipe carried over. The replacement plan requires fresh acquisition under its own identity.
+
+## Replacement preparation and preflight
+
+The second preparation independently downloaded the model and calculator data. Its weight file hashes, panel hashes and ordered panel IDs agree with the first acquisition. The new manifest and source identities below belong to the second allocation. The preparation collection transferred 158,904 bytes with zero errors.
+
+| Replacement identity | SHA-256 |
+|---|---|
+| Packaged runtime | `7fee083d58f9875285906c8510479b904f7c458a49db122637c2719e0d8353d3` |
+| Asset-bound training plan | `ca0f32f43597c8fa5775b276189464aa7bb4016737b10de3ff8a1abd2d9a4b4d` |
+| Asset manifest, canonical JSON | `fc59a61a57c91ba4238068bb58faa49b57f1dc51b78d8f44bfbb277a48307929` |
+| Model manifest file | `3a367c57f948b63cc353cb2a955b0fdc0d6d1416ece597fb00078c517832b6b4` |
+| Data manifest, canonical JSON | `573be8cd9439c475fac8a58a4798dc7f3c2139b201a3ebde2c7321db99b4f3c6` |
+
+The remote CPU preflight passed for this exact training plan. Runtime inspection found Google API Core 2.44.0 and TensorBoard 2.21.0, zero version drift and exactly the six reviewed exceptions. The worker checked actual model and dataset bytes, tokenizer and template identity, gated model access and W&B project read access. The stdio calculator returned 20 for `(2 + 3) * 4` and the expected error for an unknown symbol. Preparation, preflight and supervisor submission receipts recorded the same replacement image and Volume backend version 2.
