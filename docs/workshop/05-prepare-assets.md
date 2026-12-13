@@ -24,7 +24,7 @@ reader prepare --plan "$prep_plan" --out "$reader_dir/preparation-submission.jso
 
 Expect `status: submitted` and a provider-assigned `call_id` in `preparation-submission.json`. Preparation reserves `asset-allocation` in the Dict, acquires the pinned Llama weights and tokenizer and installs the fixed-date tool template. It selects Calc-X questions with seed 329, retaining raw inputs in staging. It writes a **manifest**, a list of file identities, sizes, hashes and ordered case IDs. The asset template generates synthetic data instead. [Prepared inputs](evidence-reference.md#prepared-inputs-and-worker-identities)
 
-If the submission is unknown, the client may have lost its acknowledgment while the worker continued. Keep the receipt and reservation. Inspect the following status report and known owned calls. A new attempt number in the same Dict does not clear the reservation. [Stop or reconcile](09-recover-and-retain.md#stop-an-owned-operation)
+While the original command is building an image, the receipt can already say `unknown` with a null `call_id`. The client reserves the submission before resolving the image. Watch the original terminal for build output and let it finish. If the command has exited and the submission is still unknown, the client may have lost its acknowledgment while the worker continued. Keep the receipt and reservation. Inspect the following status report and known owned calls. A new attempt number in the same Dict does not clear the reservation. [Stop or reconcile](09-recover-and-retain.md#stop-an-owned-operation)
 
 ## 3. Wait for preparation and collect its manifest
 
