@@ -8,6 +8,8 @@ An asset lookup takes two model calls. First the assistant writes the arguments 
 
 The [Tinker learning-study workshop](../docs/workshop/tinker-learning-study.md) covers `python3 -m companion.study` for frozen plans and segmented execution, `study_accounting` for reservations and `study_tracking` for local inspection and explicit W&B synchronization. Hosted study execution currently requires the original qualification account and ledger and fixes the W&B destination; its offline exercises do not require those accounts. Use `companion.workshop` for the separate qualified two-update calculator route.
 
+The intended learner default is a standard funded account with a bounded experiment budget, without an expiring promotional-grant requirement. Both current accounting paths still enforce credit-only coverage. [Accounts and budgets](../docs/workshop/tinker-accounts-and-budgets.md) separates this implementation gap from account setup, optional credits, campaign deadlines and checkpoint retention.
+
 ## See one batch locally
 
 Run these commands from the repository root with Python 3.12 and uv. The first command downloads four public tokenizer/configuration files. The second uses the cached renderer, the real task and SDK tensors, and local service doubles. The locked `reader-harness` group supplies Jinja for the model's chat template.
