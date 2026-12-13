@@ -1,0 +1,412 @@
+{
+  "schema": "calculator-qualification-measurements-v1",
+  "evidence_class": "live-model",
+  "source": "26b91c36d491ac0ad3964d01e57b534113ad727b",
+  "packaged_sha256": "7fee083d58f9875285906c8510479b904f7c458a49db122637c2719e0d8353d3",
+  "configuration_sha256": "1728476f6c758e008ba4c80aa92c3bb3a18868cf8238bca5d59a055e2e8eee04",
+  "training_plan_sha256": "ca0f32f43597c8fa5775b276189464aa7bb4016737b10de3ff8a1abd2d9a4b4d",
+  "assets_sha256": "fc59a61a57c91ba4238068bb58faa49b57f1dc51b78d8f44bfbb277a48307929",
+  "task_sha256": "49c73175bc0c098671deb7600fdb88c3a543d429ee71b2e883597e53d1ced7d7",
+  "algorithms": {
+    "grpo-matched-v2": {
+      "run_seed": 9001,
+      "seed_streams": {
+        "python": 143897530,
+        "numpy": 846298712,
+        "torch_cpu": 1376393873,
+        "torch_cuda": 2040295816,
+        "actor_sampling": 1217781245,
+        "actor_optimizer": 660317075,
+        "row_batching": 1823162246,
+        "critic_init": null,
+        "paired_question_order": 1028282608
+      },
+      "paired_evaluation": {
+        "available": true,
+        "paired_cases": 64,
+        "post_wins": 0,
+        "post_losses": 2,
+        "ties": 62,
+        "interpretation": "Descriptive paired outcomes only; no significance or causal claim."
+      },
+      "stages": {
+        "baseline": {
+          "status": "completed",
+          "worker_seconds": 294.782,
+          "episodes": 64,
+          "episodes_with_valid_tool_chain": 53,
+          "optimizer_calls": {
+            "actor": 0,
+            "critic": 0
+          },
+          "refresh_steps": [
+            0
+          ],
+          "hosted_state": "finished",
+          "hosted_history_steps": [
+            0
+          ],
+          "hosted_numeric_values_matched": 7,
+          "completion_file_sha256": "39c37e54532d18a8cadc7e6ef728757e27d8a78a62e88d5deec1e9f64e8d0cc7",
+          "resolved_config_file_sha256": "107ea40b98cc29f978486eae4cbc89123fc5f0ece1c16a8b4cdd22ced9cd3b34",
+          "correct": 27,
+          "completed": 64,
+          "reward_posts_confirmed": 64
+        },
+        "training": {
+          "status": "completed",
+          "worker_seconds": 509.997,
+          "episodes": 64,
+          "episodes_with_valid_tool_chain": 41,
+          "optimizer_calls": {
+            "actor": 2,
+            "critic": 0
+          },
+          "refresh_steps": [
+            0,
+            1,
+            2
+          ],
+          "hosted_state": "finished",
+          "hosted_history_steps": [
+            1,
+            2
+          ],
+          "hosted_numeric_values_matched": 196,
+          "completion_file_sha256": "db74a73da47ffdf2273c0047eda22781cf8efb9523a132b559358177892a3ddd",
+          "resolved_config_file_sha256": "de7449510ed7073c8ff8b828981bdb36c93c76ab70c4fbe61d3a6d43de26f5ad",
+          "collections": [
+            {
+              "iteration": 1,
+              "generated_tokens": 4872,
+              "real_rollouts": 32,
+              "constant_groups": 8
+            },
+            {
+              "iteration": 2,
+              "generated_tokens": 2764,
+              "real_rollouts": 32,
+              "constant_groups": 7
+            }
+          ],
+          "losses_by_update": [
+            {
+              "step": 1,
+              "metric": "actor/pg_loss",
+              "value": 0.0
+            },
+            {
+              "step": 2,
+              "metric": "actor/pg_loss",
+              "value": -3.725290298461914e-09
+            }
+          ],
+          "finite_preclip_gradients_by_role": {
+            "actor": 2
+          },
+          "preclip_gradient_norms": {
+            "actor": [
+              0.0,
+              2.459407329559326
+            ]
+          },
+          "informative_reward_groups": 1
+        },
+        "checkpoint-eval": {
+          "status": "completed",
+          "worker_seconds": 395.169,
+          "episodes": 64,
+          "episodes_with_valid_tool_chain": 54,
+          "optimizer_calls": {
+            "actor": 0,
+            "critic": 0
+          },
+          "refresh_steps": [
+            2
+          ],
+          "hosted_state": "finished",
+          "hosted_history_steps": [
+            2
+          ],
+          "hosted_numeric_values_matched": 7,
+          "completion_file_sha256": "b173b3a203c3e904f955c2b1aba2af15ed863689fb15bafdd0dcda15e9dc34c4",
+          "resolved_config_file_sha256": "2829984b55d3390d406bd035b9b5b127ab181615ed7020f2655037ec36684a8d",
+          "correct": 25,
+          "completed": 64,
+          "reward_posts_confirmed": 64,
+          "reloaded_checkpoint_sha256": "bc3492f0d8f5ef5cf5fa19c7240bc1ea38119165fda9d4b01e1366f85dc3dd85",
+          "distinct_worker": true
+        }
+      },
+      "native_checkpoint": {
+        "step": 2,
+        "manifest_sha256": "bc3492f0d8f5ef5cf5fa19c7240bc1ea38119165fda9d4b01e1366f85dc3dd85",
+        "role_bytes": 40146400251,
+        "roles": {
+          "actor": {
+            "extra_state_world_size_1_rank_0.pt": {
+              "bytes": 15141,
+              "sha256": "c0bc5ad77c5df9f109b679d1c4ca8587d9b42ae44b75263357f38e31c59fd908"
+            },
+            "fsdp_config.json": {
+              "bytes": 46,
+              "sha256": "7315a2057e6b04e0b2e7d6ee8ad070eafd481f3e1029fb9c75c97723b6f98f36"
+            },
+            "huggingface/chat_template.jinja": {
+              "bytes": 5294,
+              "sha256": "a718674808440b537a553c15e0557b5b45d6d76e49ad9ddbc1a9e92447843e2c"
+            },
+            "huggingface/config.json": {
+              "bytes": 863,
+              "sha256": "3a129014de9578f3e602a4d982aab89387b25ce2f74529be5b463c29d5691b5d"
+            },
+            "huggingface/generation_config.json": {
+              "bytes": 184,
+              "sha256": "358b67cf9a493e4fa27b80e4e368930caedde0a51b1f8fe6f5831e8bd434d024"
+            },
+            "huggingface/tokenizer.json": {
+              "bytes": 17209920,
+              "sha256": "6b9e4e7fb171f92fd137b777cc2714bf87d11576700a1dcd7a399e7bbe39537b"
+            },
+            "huggingface/tokenizer_config.json": {
+              "bytes": 352,
+              "sha256": "b67f43d859deb5bda4f0d247a875476338aca0ef92cff4c3b1d2be3265cb59ac"
+            },
+            "model_world_size_1_rank_0.pt": {
+              "bytes": 14427143047,
+              "sha256": "f4470583f22056d3d5427430b8862b1fb098abf054aa5b84da0963b81a946229"
+            },
+            "optim_world_size_1_rank_0.pt": {
+              "bytes": 25702025404,
+              "sha256": "d84ff27a98bafe06b1f3a1e3cd3e0c9ae7fa857556b8712fed063cceb11651bd"
+            }
+          }
+        }
+      }
+    },
+    "ppo-mc-matched-v2": {
+      "run_seed": 9001,
+      "seed_streams": {
+        "python": 139295096,
+        "numpy": 513160406,
+        "torch_cpu": 204395415,
+        "torch_cuda": 180497808,
+        "actor_sampling": 737109812,
+        "actor_optimizer": 1751928485,
+        "row_batching": 2080451036,
+        "critic_init": 1864040309,
+        "paired_question_order": 1028282608
+      },
+      "paired_evaluation": {
+        "available": true,
+        "paired_cases": 64,
+        "post_wins": 5,
+        "post_losses": 2,
+        "ties": 57,
+        "interpretation": "Descriptive paired outcomes only; no significance or causal claim."
+      },
+      "stages": {
+        "baseline": {
+          "status": "completed",
+          "worker_seconds": 317.905,
+          "episodes": 64,
+          "episodes_with_valid_tool_chain": 53,
+          "optimizer_calls": {
+            "actor": 0,
+            "critic": 0
+          },
+          "refresh_steps": [
+            0
+          ],
+          "hosted_state": "finished",
+          "hosted_history_steps": [
+            0
+          ],
+          "hosted_numeric_values_matched": 7,
+          "completion_file_sha256": "c5289e02341d33542e782e84ce49118ae1c1ec5725a2b673abcd35d96ac113a7",
+          "resolved_config_file_sha256": "d51fc6d72c346b8e24664a1d67017d69961eeb83aee24189ff851729aebabdb5",
+          "correct": 27,
+          "completed": 64,
+          "reward_posts_confirmed": 64
+        },
+        "training": {
+          "status": "completed",
+          "worker_seconds": 641.067,
+          "episodes": 64,
+          "episodes_with_valid_tool_chain": 41,
+          "optimizer_calls": {
+            "actor": 2,
+            "critic": 2
+          },
+          "refresh_steps": [
+            0,
+            1,
+            2
+          ],
+          "hosted_state": "finished",
+          "hosted_history_steps": [
+            1,
+            2
+          ],
+          "hosted_numeric_values_matched": 230,
+          "completion_file_sha256": "65ceea878b297ca21c0aa44b96fe2983d9a45ea87197fd6e2ab36d0e2e3eba63",
+          "resolved_config_file_sha256": "ba7696bd7f07f3d44c99e00a8e2aeceea8ff0711b805424a8b08074f0997ea5e",
+          "collections": [
+            {
+              "iteration": 1,
+              "generated_tokens": 6593,
+              "real_rollouts": 32,
+              "constant_groups": 8
+            },
+            {
+              "iteration": 2,
+              "generated_tokens": 2619,
+              "real_rollouts": 32,
+              "constant_groups": 8
+            }
+          ],
+          "losses_by_update": [
+            {
+              "step": 1,
+              "metric": "actor/pg_loss",
+              "value": -0.018315536799491383
+            },
+            {
+              "step": 1,
+              "metric": "critic/vf_loss",
+              "value": 1.8337386776693165
+            },
+            {
+              "step": 2,
+              "metric": "actor/pg_loss",
+              "value": -0.24482788480236195
+            },
+            {
+              "step": 2,
+              "metric": "critic/vf_loss",
+              "value": 3.130527520959731
+            }
+          ],
+          "finite_preclip_gradients_by_role": {
+            "critic": 2,
+            "actor": 2
+          },
+          "preclip_gradient_norms": {
+            "actor": [
+              12.232889175415039,
+              13.50719928741455
+            ],
+            "critic": [
+              89.5833969116211,
+              280.1373291015625
+            ]
+          }
+        },
+        "checkpoint-eval": {
+          "status": "completed",
+          "worker_seconds": 499.448,
+          "episodes": 64,
+          "episodes_with_valid_tool_chain": 53,
+          "optimizer_calls": {
+            "actor": 0,
+            "critic": 0
+          },
+          "refresh_steps": [
+            2
+          ],
+          "hosted_state": "finished",
+          "hosted_history_steps": [
+            2
+          ],
+          "hosted_numeric_values_matched": 7,
+          "completion_file_sha256": "456fb0e6485d4f82286586e007bbd237445bea69258402d2c836ef81a6d74651",
+          "resolved_config_file_sha256": "e76fcbc17d7d0e4704c652fd799ce9e5968d6436e56bae79a2f5d81fc02edb48",
+          "correct": 30,
+          "completed": 64,
+          "reward_posts_confirmed": 64,
+          "reloaded_checkpoint_sha256": "3a4ddaf1b73d8b1b1e8add34fd72adb9296bec794929f31951db5eac34386a60",
+          "distinct_worker": true
+        }
+      },
+      "native_checkpoint": {
+        "step": 2,
+        "manifest_sha256": "3a4ddaf1b73d8b1b1e8add34fd72adb9296bec794929f31951db5eac34386a60",
+        "role_bytes": 78716827965,
+        "roles": {
+          "actor": {
+            "extra_state_world_size_1_rank_0.pt": {
+              "bytes": 15141,
+              "sha256": "4acbc2018acfa79f25690ca72e1735e5657c7ce71ffc5b3e88507c77a8541c49"
+            },
+            "fsdp_config.json": {
+              "bytes": 46,
+              "sha256": "7315a2057e6b04e0b2e7d6ee8ad070eafd481f3e1029fb9c75c97723b6f98f36"
+            },
+            "huggingface/chat_template.jinja": {
+              "bytes": 5294,
+              "sha256": "a718674808440b537a553c15e0557b5b45d6d76e49ad9ddbc1a9e92447843e2c"
+            },
+            "huggingface/config.json": {
+              "bytes": 863,
+              "sha256": "3a129014de9578f3e602a4d982aab89387b25ce2f74529be5b463c29d5691b5d"
+            },
+            "huggingface/generation_config.json": {
+              "bytes": 184,
+              "sha256": "358b67cf9a493e4fa27b80e4e368930caedde0a51b1f8fe6f5831e8bd434d024"
+            },
+            "huggingface/tokenizer.json": {
+              "bytes": 17209920,
+              "sha256": "6b9e4e7fb171f92fd137b777cc2714bf87d11576700a1dcd7a399e7bbe39537b"
+            },
+            "huggingface/tokenizer_config.json": {
+              "bytes": 352,
+              "sha256": "b67f43d859deb5bda4f0d247a875476338aca0ef92cff4c3b1d2be3265cb59ac"
+            },
+            "model_world_size_1_rank_0.pt": {
+              "bytes": 14427143047,
+              "sha256": "4926a96de5a48a0bce847d351b746036b1de9a31371a54d2c9a09d96ea7da8a7"
+            },
+            "optim_world_size_1_rank_0.pt": {
+              "bytes": 25702025404,
+              "sha256": "7cfb1a49e06230ff5d5c1577402149c0eb80fe90cebec12fb529c36b4a1e74d9"
+            }
+          },
+          "critic": {
+            "extra_state_world_size_1_rank_0.pt": {
+              "bytes": 15141,
+              "sha256": "ab526a9c1cab88eb9e644a66a5939b3e9a3bd9d10a343304cec2acfc9f721397"
+            },
+            "fsdp_config.json": {
+              "bytes": 46,
+              "sha256": "7315a2057e6b04e0b2e7d6ee8ad070eafd481f3e1029fb9c75c97723b6f98f36"
+            },
+            "huggingface/chat_template.jinja": {
+              "bytes": 5294,
+              "sha256": "a718674808440b537a553c15e0557b5b45d6d76e49ad9ddbc1a9e92447843e2c"
+            },
+            "huggingface/config.json": {
+              "bytes": 1026,
+              "sha256": "d9cdc6417d6198a3c46d613d7337e2bc69d7f8a474849f7b1d66ffb80050a349"
+            },
+            "huggingface/tokenizer.json": {
+              "bytes": 17209920,
+              "sha256": "6b9e4e7fb171f92fd137b777cc2714bf87d11576700a1dcd7a399e7bbe39537b"
+            },
+            "huggingface/tokenizer_config.json": {
+              "bytes": 352,
+              "sha256": "b67f43d859deb5bda4f0d247a875476338aca0ef92cff4c3b1d2be3265cb59ac"
+            },
+            "model_world_size_1_rank_0.pt": {
+              "bytes": 12851145955,
+              "sha256": "5c751b373790f7cb657a8fe0bec36cb93cc5f4928bf4a77535d4a7892eb4d34d"
+            },
+            "optim_world_size_1_rank_0.pt": {
+              "bytes": 25702049980,
+              "sha256": "aaaffee970cb3b7b600695a1c12a518b90904a0f33c673c2996bb27bde94395f"
+            }
+          }
+        }
+      }
+    }
+  }
+}
