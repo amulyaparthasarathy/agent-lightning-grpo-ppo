@@ -1,0 +1,171 @@
+# Study what changes over training on Tinker
+
+Choose this route to follow a policy through many updates, then compare each seed's starting and trained policies on the same questions. You can complete the planning, trajectory and historical results exercises locally. Run commands from the repository root with Python 3.12. The hosted steps require the [qualified CPU environment, renderer and verifier](tinker-calculator.md#1-set-up-the-cpu-client).
+
+| Level | What you can observe | Evidence available today |
+|---|---|---|
+| Short qualification | A tool action, terminal reward, two updates, saved states and a fresh evaluation process | Hosted GRPO 51/64 → 55/64 and PPO-MC 51/64 → 53/64. Each used 64 baseline, 64 training and 64 reload episodes. Eight feasibility episodes belong to a separate run. [Report](../TINKER_QUALIFICATION_2026-12-13.md) |
+| Guided learning run | Both methods on development seed 101. Freeze 20 updates before starting and pause at 10 to interpret trajectories and critic errors | Offline preparation and service-double tests. Hosted learning curves await execution. |
+| Replicated study | Fresh seeds 11, 22 and 33 per method. Each run starts from its own initial adapter and evaluates the terminal checkpoint at 100 updates | Future Tinker campaign. For a completed three-pair example today, reproduce the **Modal** 20-update results in [Chapter 7](../learning/07-read-the-experiment-results.md#preserve-every-baseline-and-paired-outcome). |
+
+## Freeze the learning run
+
+Predict the workload for one diagnostic arm. Twenty updates at eight questions and four attempts per question give 640 training episodes. Development evaluation runs at 0, 10 and 20 on 64 cases, adding 192 episodes and zero optimizer calls.
+
+```bash
+umask 077
+export S="$(mktemp -d)"
+python3 -m companion.study plan --phase diagnostic --algorithm grpo --seed 101 --out "$S/grpo.json"
+python3 -m companion.study plan --phase diagnostic --algorithm ppo-mc --seed 101 --out "$S/ppo.json"
+python3 -m companion.study validate --plan "$S/grpo.json"
+python3 -m companion.study status --plan "$S/grpo.json" --run-dir "$S/grpo-run"
+```
+
+Both summaries should report the same schedule hash. Their protocol hashes and W&B IDs differ. Status initially reports a null step and zero attempts. The saved plan includes the source commit, renderer revision, client versions, optimizer settings, inference limits, evaluation schedule and retention policy. A plan without a binding is usable for offline study. Hosted admission requires a separately frozen, bound condition.
+
+Try the main seed pair. Predict how many times the training pool is presented, then inspect the saved plans.
+
+```bash
+for a in grpo ppo-mc; do
+  python3 -m companion.study plan --phase main --algorithm "$a" --seed 11 --out "$S/main-$a.json"
+done
+python3 - "$S" <<'PY'
+from pathlib import Path
+import json, sys
+p, q = [json.loads((Path(sys.argv[1])/f"main-{a}.json").read_text()) for a in ("grpo","ppo-mc")]
+assert p["groups"] == q["groups"]
+cases = [cid for group in p["groups"] for cid in group]
+print(len(cases), len(set(cases)), len(cases)/256, p["evaluation_steps"])
+PY
+```
+
+Expect `800 256 3.125 [0, 10, 20, 40, 60, 80, 100]`. Each full pass ranks all 256 case IDs by a seed- and pass-specific hash. A seed pair shares the ordering stream. Each algorithm gets separate streams for actor initialization (the qualified `actor_optimizer` stream), sampling and, for PPO-MC, critic initialization. Within one run each evaluation of a given case uses the same per-turn seeds. A constant-reward group stays in its assigned position. The schedule hash and boundary chain protect this sequence on resume. [Plan implementation](../../companion/study_plan.py)
+
+## Read a trajectory and a critic prediction
+
+Start with the real [qualified training fragments and token exercise](tinker-calculator.md#7-read-the-paired-result-and-trace-one-episode). In the recorded PPO-MC case the calculator returned 6, the extracted answer was “6 cm”, and the verifier assigned 0. Predict whether the old first-position value of 3.5625 overestimated that return.
+
+```bash
+python3 - <<'PY'
+import json
+from pathlib import Path
+p = Path("evidence/tinker-calculator-20261213/workshop-ppo-mc-trace.json")
+t = json.loads(p.read_text())
+for row in t["fragments"]:
+    print(len(row["actions"]), row["old_value"][0], round(row["advantages"][0], 4))
+print("episode weight", sum(len(r["actions"])*r["weight"] for r in t["fragments"]))
+PY
+```
+
+Expect 437 and nine generated tokens across the two fragments, and a total weight of 1/32. Tool observations enter the next prompt. Only generated positions contribute to the loss. For GRPO, four rewards on the same question determine sample-standard-deviation-normalized advantages. For PPO-MC, each generated position receives the terminal return, the old causal value is subtracted, and the valid-token advantages are whitened. The critic steps first, followed by one actor optimizer call for the complete collection. The next collection samples from refreshed actor weights. Substitute the GRPO trace and inspect its advantages without reading a critic value. [Objectives](../../companion/objectives.py)
+
+A causal log-probability difference can exceed one or fall below zero. Compare pre-update critic mean squared error against predicting the mean return across generated positions in earlier collections. The first collection has no prior mean. Explained variance is undefined for constant target returns. The actor takes a single optimizer step per collection. At the loss evaluation the old and current actor generally agree, so ratios near one and little clipping are expected. Several PPO epochs would change the experiment.
+
+To inspect **existing hosted** case outcomes locally, import the released measurements. This requires neither a W&B installation nor private journals.
+
+```bash
+python3 -m companion.study_tracking import --output "$S/imported"
+python3 -m companion.study_tracking compare "$S/imported"/*.json > "$S/historical-comparison.json"
+```
+
+Expect three logical packages, including the separate feasibility run. For full GRPO the six gained cases and two regressions explain the net four. PPO-MC gained five and lost three. Missing historical fields stay missing. Supplying repeated `--attempt DIRECTORY` options enriches the import from original hash-matched journals. Keep the private package local. [Public paired outcomes](../../evidence/tinker-calculator-20261213/qualification.json)
+
+## Prepare the final questions
+
+The 64 development cases have been inspected repeatedly. The separate final panel uses the released Calc-X test file. The controller holds the reference answers, while the agent receives only the question and answer-format instruction. After completing the [public data preparation](tinker-calculator.md#2-freeze-the-questions-and-the-two-recipes), rebuild the frozen rows.
+
+```bash
+"$PY" -m companion.study_panel "$W/inputs" "$S/final.json"
+```
+
+Expect 256 cases and digest `a06d5695449aceed21c5c0f48eaa189dc7b1e65d8d46218957e8ac4a0bd15408`. Preparation verifies both released member hashes, reconstructs the historical 256 training and 64+8 evaluation questions and ranks candidates by a versioned hash. It excludes matching IDs, normalized text, numeric-substitution templates and character similarity of at least 0.90 against both prior and selected questions. Before reaching 256 it rejected 47 ID/text matches and one near duplicate. The repeated audit found zero flagged pairs. These checks address the lab's recorded panels. Semantic paraphrases and model pretraining exposure remain possible. Inspect the rejection reasons in the [panel commitment](../../companion/calculator-final-v1.json).
+
+## Operate a separately authorized segment
+
+**Future hosted execution.** First obtain an owner decision on the envelope and the exact protocols. In the existing credit-bearing organization, the operator must verify the dedicated project's display name `agentic-rl-lab` and actual project ID. The JSON binding has `organization_id` (SDK organization URN), `account_id` (SDK user URN) and `project_id`. Use private files in the Workbench. Freeze at a clean source revision, before the owner approves the resulting hashes. Every later session passes the saved ID explicitly, including evaluation and recovery. The SDK reports the caller and the session's actual project. [Pinned client interface](https://tinker-docs.thinkingmachines.ai/tinker/api-reference/serviceclient/)
+
+```bash
+# The earlier exercises used temporary storage. Keep paid state on the persistent Workbench.
+export S="$W/learning-study"
+mkdir -m 700 "$S"
+"$PY" -m companion.study_panel "$W/inputs" "$S/final.json"
+python3 -m companion.study_accounting templates > "$S/templates.json"
+# BINDING points to the verified private project and account binding.
+python3 -m companion.study plan --phase diagnostic --algorithm grpo --seed 101 \
+  --binding "$BINDING" --out "$S/bound.json"
+python3 -m companion.study validate --plan "$S/bound.json"
+```
+
+The templates carry no spending authority. `AUTH` must refer to the separately approved protocol allowlist, owner evidence, spending cap, headroom and authorized interval. For **each new segment**, obtain a fresh `REVIEW` file with reconciled account facts, prices, non-token exposure, storage, consumers, expiry and earlier liabilities. The Workbench ledger belongs to the original account. A new directory or an empty ledger cannot start another allowance. The review must cover the full retention period. [Accounting and settlement](../../companion/study_accounting.py)
+
+These shell functions show exactly which operation a future owner would dispatch. Each invocation starts its own interpreter. Supply the fresh review path as the first argument.
+
+```bash
+export PLAN="$S/bound.json" RUN="$S/bound-run"
+segment() {
+  local review_path="$1" action="$2"
+  shift 2
+  "$PY" -m companion.study "$action" --plan "$PLAN" --run-dir "$RUN" \
+    --authorization "$AUTH" --review "$review_path" --data "$DATA" --final-file "$S/final.json" "$@"
+}
+segment "$INIT_REVIEW" train --until 0
+segment "$BASELINE_REVIEW" evaluate --panel development --step 0
+segment "$FIRST_BLOCK_REVIEW" train --until 10
+segment "$MIDPOINT_REVIEW" evaluate --panel development --step 10
+python3 -m companion.study status --plan "$PLAN" --run-dir "$RUN"
+```
+
+Expect a starting sampler and both required role states for PPO-MC (actor only for GRPO), followed by a separate evaluation process with zero updates. At 10, training is paused. Inspect the trajectory and accounting before continuing the same plan through 20. For a 100-update run the absolute endpoints advance by at most ten. Perform development evaluations when due. Use status again after interruption. A completed step stays sealed. Returned samples from a partial collection can be replayed against the identical sampler and prompt. An unresolved submission, or optimizer intent beyond a sealed state, requires provider reconciliation. Keep that attempt's journal and gross hold. Every temporary and retained checkpoint has a seven-day TTL from creation. Finish each run's terminal comparison before its starting sampler expires.
+
+```bash
+segment "$SECOND_BLOCK_REVIEW" train --until 20
+segment "$ENDPOINT_REVIEW" evaluate --panel development --step 20
+for position in early middle late; do
+  python3 -m companion.study_tracking trajectory --plan "$PLAN" --run-dir "$RUN" --position "$position"
+done
+python3 -m companion.study_tracking preview --plan "$PLAN" --run-dir "$RUN" --output "$S/diagnostic.json"
+```
+
+Compare one error category across the three snapshots. A valid request names `calculate` and supplies a string `expression`. Count valid requests per requested tool call, successful executions per executed call, truncations per model turn and solved tasks per terminal episode. A well-formed call and an executed tool can still lead to a wrong answer. For GRPO, report the mixed-reward fraction out of eight question groups. Constant groups give zero advantages. For PPO-MC, compare value errors on generated positions. A zero or undefined diagnostic is a result. The commands above describe prospective output from an authorized run.
+
+## Collect and compare the terminal policies
+
+The primary endpoint is the declared terminal checkpoint. A secondary development result uses the most successes among scheduled development checkpoints, breaking ties at the earliest step. Final scoring opens after training and all scheduled development evaluations for that run. The baseline and terminal policy use the same ordered final cases. Delay release of final outcomes until the entire campaign's tuning and budget decisions are frozen. The diagnostic uses development cases only.
+
+```bash
+# Use a separately authorized completed main run, with PLAN and RUN set to that condition.
+segment "$FINAL_BASE_REVIEW" evaluate --panel final --step 0
+segment "$FINAL_TRAINED_REVIEW" evaluate --panel final --step 100
+python3 -m companion.study_tracking preview --plan "$PLAN" --run-dir "$RUN" --final --output "$S/main-final.json"
+python3 -m companion.study_tracking compare --panel final "$S/main-final.json"
+```
+
+Expect the before/after score for each of 256 IDs, gains, regressions and mean change. Pass each completed seed's package to `compare`. Report every training seed, the mean paired change and the sample standard deviation **across seeds**. The paired case standard error within one policy pair describes variation **across questions** under a question-sampling interpretation. All seeds reuse those same questions. The six main runs supply three training replicates per algorithm. A run with no gain belongs in the report.
+
+For approved W&B uploads, install the optional `wandb` client in a separate CPU environment and explicitly synchronize. Inspect the local preview first. The saved destination is `amulyap-stanford-university/agentic-rl-lab`. The plan fixes one run ID per condition. Attempt IDs retain the segment history. Progress summaries exclude final outcomes by default.
+
+```bash
+uv run --no-project --with wandb==0.24.2 python -m companion.study_tracking sync \
+  --plan "$PLAN" --run-dir "$RUN" --upload
+```
+
+Add `--ledger PATH` to a preview or sync to read posted charges and applied credits from the shared ledger. Without posted evidence, leave these fields missing. W&B installation and data delivery are separate from model execution. The local journal owns model history. W&B's append step tracks deliveries, while `actor_step`, `critic_step`, `episodes_seen` and `sampled_tokens` describe training. Resume the same model through the training command and its saved role states. Repeat sync to read back remote history after an upload failure. An ambiguous pending row blocks further delivery until reconciled. Keep the one-writer state on the same persistent Workbench. [W&B resume behavior](https://docs.coreweave.com/products/wandb/runs/resuming.md) · [Tinker RL outputs](https://tinker-docs.thinkingmachines.ai/cookbook/rl/rl-logging/)
+
+## Proposed campaign and decision at update 10
+
+```bash
+python3 -m companion.study_accounting proposal --prefill-per-m .10 --sample-per-m .50 \
+  --train-per-m .737 --non-token-per-segment 0
+```
+
+| Condition | Training / development / final episodes | Projected gross | Gross at token limits |
+|---|---:|---:|---:|
+| Diagnostic, two runs × 20 updates | 1,280 / 384 / 0 | $7.71 | $55.74 |
+| Primary proposal, six runs × 100 | 19,200 / 2,688 / 3,072 | $115.58 | $836.13 |
+| Balanced alternative, six fresh runs × 50 | 9,600 / 1,920 / 3,072 | $58.34 | $422.61 |
+
+These illustrative prices are USD per million uncached input, output and training tokens. Zero non-token cost assumes reviewed free storage and no additional charges. The projection scales the qualification's observed sampling totals per episode and estimated training work per update. Neither forecast is a posted invoice. The hard bounds include the scheduled evaluations. Price the upcoming segment at full prompt, output, turn and training limits, and reserve non-token exposure separately. Delayed billing and deletion keep liabilities open. The published $12.493639 in older holds and $25 headroom still count. Posted usage, applied credits, eligible balance, grant expiry, actual project ID, storage capacity and campaign deadline need current readback.
+
+Propose up to **$200 additional gross** across the diagnostic, study, retries, storage and final scoring. The historical-rate projection for diagnostic plus main is $123.28. Neither the 100- nor 50-update design fits at worst case. At update 10 inspect operations, token lengths, checkpoint lifetime, billing lag and time remaining. After the 20-update diagnostic, decide **before main training** whether all three pairs plausibly fit at 100, choose the independently frozen 50-update design, or stop. Reconciled usage may release held exposure. A favorable forecast cannot admit a segment whose hard bound fails. Optional seeds 44 and 55 require budget and time after the three pairs, irrespective of scores. No campaign is authorized here. Parallel reader qualification remains [tracked separately](https://github.com/amulyaparthasarathy/agent-lightning-grpo-ppo/pull/30).
+
+The diagnostic-first sequence, trajectory inspection, reproducible output package and optional group-size exercise draw on [CMU Agents Assignment 3 at the inspected revision](https://github.com/cmu-agents/assignment-3/tree/88d1b1fa2aea58938d6d251847ce5559c4ac6558). CMU self-hosts a Tinker-compatible SkyRL service on Modal. Its GRPO normalization, constant-group handling, weights, adapters and SDK differ here. Its `ppo` loss is a clipped actor surrogate. Our PPO-MC also trains a learned critic. To explore group size without changing the frozen condition, recompute the [four-attempt worked example](../learning/04-grpo-step-by-step.md) using two attempts and compare the fraction of constant groups.

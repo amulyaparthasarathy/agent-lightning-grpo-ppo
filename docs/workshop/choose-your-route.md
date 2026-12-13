@@ -94,6 +94,8 @@ The Modal report contains posted usage at a stated readback time. The Tinker rep
 
 Asset-status and recovery have separate historical Modal evidence and limitations. The earlier Tinker asset companion is a small diagnostic with a different interaction protocol, not a second complete Tinker task workshop. Start with calculator before using the [task adaptation guide](../TASK_ADAPTATION.md).
 
+**Choose a study length after choosing a provider.** On Tinker, the qualified workshop runs two actor steps. The [learning-study route](tinker-learning-study.md) adds a guided 20-update seed and a serial three-seed proposal with a separately frozen final panel. Both methods use the same question schedule within a seed. Its longer hosted runs await separate authorization.
+
 ## Evidence and next reading
 
 - [Modal December 13 qualification](../READER_QUALIFICATION_2026-12-13.md) and [public measurements](../../evidence/reader-qualification-20261213.json).

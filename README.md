@@ -18,6 +18,8 @@ Each route follows **64 baseline episodes → two collections of 32 training epi
 
 The [December 13 Modal qualification](docs/READER_QUALIFICATION_2026-12-13.md) includes actual Volume v2 creation and serial checkpoint reads by fresh workers. The [December 13 Tinker qualification](docs/TINKER_QUALIFICATION_2026-12-13.md) includes both algorithms, independent checkpoint evaluation and a specific interrupted PPO-MC training recovery. These are operational results on a fixed panel. Different models, LoRA versus dense updates, renderers, learning rates and critic parameterizations prevent treating their scores or costs as a controlled provider comparison. Multi-seed parallel execution is not a qualified workshop feature. Read the [limitations before choosing a route](docs/workshop/choose-your-route.md#limitations-to-understand-before-running).
 
+For a longer Tinker experiment, [plan the guided 20-update run or the three-seed study](docs/workshop/tinker-learning-study.md). The offline exercises use published evidence. Hosted learning runs require a new campaign authorization.
+
 After choosing, stay with that route's setup, commands and evidence checks. The conceptual chapters are shared, with implementation-specific differences called out where they matter.
 
 ## Credential-free offline quick start

@@ -81,7 +81,7 @@ def freeze(algorithm, run_seed, phase="main", *, source=None, binding=None):
         objectives_sha256=file_hash(ROOT / "companion/objectives.py"),
         binding=binding, ttl_seconds=604800, segment_max_updates=10, segment_max_seconds=43200,
         concurrency=1, cumulative_cap_usd=200, minimum_headroom_usd=25,
-        retention="initial, scheduled milestones, terminal and two latest complete boundaries",
+        retention="initial, scheduled milestones, terminal and latest; verify successor before retiring predecessor",
     )
     group = f"calc-v1-tinker-{phase}-{algorithm}-{digest([source, qualified, binding])[:10]}"
     plan["wandb"] = dict(id=digest(plan)[:24], name=logical_id, group=group,
