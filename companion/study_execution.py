@@ -106,7 +106,7 @@ def _verify_prefix(run, data):
     remaining = data["journal_bytes"]
     if remaining <= 0:
         raise ValueError("Missing sealed journal")
-    checkpoints, updates = {}, []
+    checkpoints, updates, scores = {}, [], {}
     with (run / "attempts" / data["attempt"] / "events.jsonl").open("rb") as src:
         while remaining:
             line = src.readline(remaining)
@@ -114,10 +114,21 @@ def _verify_prefix(run, data):
                 raise ValueError("Incomplete sealed journal")
             sha.update(line)
             remaining -= len(line)
-            if line.startswith((b'{"event":"optimizer_ack",', b'{"event":"checkpoint",')):
+            if line.startswith(
+                (b'{"event":"optimizer_ack",', b'{"event":"checkpoint",', b'{"event":"evaluated_case",')
+            ):
                 e = json.loads(line)
                 if e["execution_attempt"] != data["attempt"] or e["plan"] != data["plan"]:
                     raise ValueError("Sealed receipt has a different attempt or protocol")
+                if e["event"] == "evaluated_case":
+                    if (
+                        e["policy"] != data["policy"]
+                        or e["panel"] != data["panel"]
+                        or e["step"] != data["step"]
+                        or e["case_id"] in scores
+                    ):
+                        raise ValueError("Evaluation receipt has a different policy, panel or duplicate case")
+                    scores[e["case_id"]] = e["reward"]
                 if e["event"] == "optimizer_ack":
                     if "scores" in data:
                         raise ValueError("Evaluation journal contains optimizer activity")
@@ -130,6 +141,8 @@ def _verify_prefix(run, data):
                     checkpoints[key] = e["checkpoint"]
     if sha.hexdigest() != data["journal_sha256"]:
         raise ValueError("Sealed journal hash differs")
+    if "scores" in data and data["scores"] != scores:
+        raise ValueError("Evaluation scores differ from local case receipts")
     if "states" in data:
         expected = {(r, "training"): item for r, item in data["states"].items()}
         expected["actor", "sampler"] = data["snapshot"]
@@ -405,6 +418,15 @@ def _perform(
         episodes = _episodes(
             service, rest, plan, cases, tok, verifier, out, journal, latest, panel, step, retained
         )
+        for episode in episodes:
+            journal(
+                "evaluated_case",
+                panel=panel,
+                step=step,
+                case_id=episode.case_id,
+                reward=episode.reward,
+                policy=latest["snapshot"]["tinker_path"],
+            )
         result = dict(
             plan=plan["protocol_sha256"],
             panel=panel,

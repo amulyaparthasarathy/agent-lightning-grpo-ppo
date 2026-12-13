@@ -95,7 +95,7 @@ def calculator_limits(caps, deadline, journal):
             seen.add((route,fingerprint))
             caps[route] -= 1
             identity = {}
-            if "application/json" in request.headers.get("content-type", ""):
+            if body and "application/json" in request.headers.get("content-type", ""):
                 payload = json.loads(body)
                 identity = {k: payload[k] for k in ("model_id", "seq_id", "session_id", "sampling_session_id", "path")
                             if k in payload}

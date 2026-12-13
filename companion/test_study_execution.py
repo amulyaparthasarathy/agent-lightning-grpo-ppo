@@ -77,6 +77,11 @@ def fixture_segment(root, algorithm, action, *, until=None, panel="development",
     @contextmanager
     def admit(*args, **kw):
         count("reservation")
+        if interrupt == "deny":
+            attempt_dir = kw["run_dir"] / "attempts" / args[1]
+            assert (attempt_dir / "attempt.json").is_file()
+            assert (attempt_dir / "events.jsonl").read_bytes() == b""
+            raise ValueError("synthetic admission denial")
         yield time.time() + 300
 
     def saved(_, path):
@@ -251,6 +256,16 @@ class Segments(unittest.TestCase):
                 self.assertEqual(result["policy"], boundary["snapshot"]["tinker_path"])
                 self.assertEqual(result["evaluation_updates"], 0)
 
+    def test_local_attempt_exists_before_reservation_without_provider_dispatch(self):
+        with TemporaryDirectory() as folder:
+            root = Path(folder)
+            with self.assertRaisesRegex(ValueError, "synthetic admission denial"):
+                fixture_segment(root, "grpo", "train", until=0, interrupt="deny")
+            self.assertEqual((root / "calls").read_text().splitlines(), ["reservation"])
+            state = x.status(fixture("grpo"), root / "run")
+            self.assertEqual((state["step"], state["last_attempt"]), (None, "admission_denied"))
+            self.assertIsNone(state["reconciliation_required"])
+
     def test_ambiguous_optimizer_blocks_all_resubmissions(self):
         with TemporaryDirectory() as folder:
             root = Path(folder)
@@ -321,7 +336,9 @@ class DeletionTransport(unittest.IsolatedAsyncioTestCase):
             return httpx.Response(204)
 
         events = []
-        async with httpx.AsyncClient(transport=httpx.MockTransport(server)) as client:
+        async with httpx.AsyncClient(
+            transport=httpx.MockTransport(server), headers={"Content-Type": "application/json"}
+        ) as client:
             with calculator_limits(
                 {"delete_checkpoint": 3}, time.time() + 10, lambda k, **v: events.append((k, v))
             ):
