@@ -6,7 +6,7 @@ import subprocess
 from pathlib import Path
 
 from companion.study_panel import LEGACY, MANIFEST
-from experiment.matched_contract import ALGORITHMS, digest, file_hash, seed, streams
+from experiment.matched_contract import ALGORITHMS, digest, file_hash, streams
 
 VERSION = "calculator-learning-v1"
 ROOT = Path(__file__).resolve().parents[1]
@@ -111,13 +111,13 @@ def freeze(algorithm, run_seed, phase="main", *, source=None, binding=None):
         retention="initial, scheduled milestones, terminal and latest; verify successor before retiring predecessor",
     )
     group = f"calc-v1-tinker-{phase}-{algorithm}-{digest([source, qualified, binding])[:10]}"
-    plan["wandb"] = dict(
-        id=digest(plan)[:24],
-        name=logical_id,
-        group=group,
-        entity="amulyap-stanford-university",
-        project="agentic-rl-lab",
-    )
+    plan["wandb"] = {
+        "id": digest(plan)[:24],
+        "name": logical_id,
+        "group": group,
+        "entity": "amulyap-stanford-university",
+        "project": "agentic-rl-lab",
+    }
     return {**plan, "protocol_sha256": digest(plan)}
 
 

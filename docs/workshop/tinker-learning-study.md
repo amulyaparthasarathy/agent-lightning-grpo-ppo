@@ -91,17 +91,31 @@ mkdir -m 700 "$S"
 "$PY" -m companion.study_panel "$W/inputs" "$S/final.json"
 python3 -m companion.study_accounting templates > "$S/templates.json"
 # BINDING points to the verified private project and account binding.
-python3 -m companion.study plan --phase diagnostic --algorithm grpo --seed 101 \
-  --binding "$BINDING" --out "$S/bound.json"
-python3 -m companion.study validate --plan "$S/bound.json"
+mkdir "$S/plans"
+for phase in diagnostic main fallback; do
+  seeds=(11 22 33)
+  if [[ "$phase" == diagnostic ]]; then seeds=(101); fi
+  for seed in "${seeds[@]}"; do
+    for alg in grpo ppo-mc; do
+      python3 -m companion.study plan --phase "$phase" --algorithm "$alg" --seed "$seed" \
+        --binding "$BINDING" --out "$S/plans/$phase-$alg-$seed.json"
+    done
+  done
+done
+python3 -m companion.study validate --plan "$S/plans/diagnostic-grpo-101.json"
+python3 - "$S/plans" <<'PYTHON'
+import json, sys
+from pathlib import Path
+print(json.dumps([json.loads(p.read_text())["protocol_sha256"] for p in sorted(Path(sys.argv[1]).glob("*.json"))], indent=2))
+PYTHON
 ```
 
-The templates carry no spending authority. `AUTH` must refer to the separately approved protocol allowlist, owner evidence, spending cap, headroom and authorized interval. For **each new segment**, obtain a fresh `REVIEW` file with reconciled account facts, prices, non-token exposure, storage, consumers, expiry and earlier liabilities. The Workbench ledger belongs to the original account. A new directory or an empty ledger cannot start another allowance. The review must cover the full retention period. [Accounting and settlement](../../companion/study_accounting.py)
+The templates carry no spending authority. `AUTH` must refer to the separately approved protocol allowlist, owner evidence, spending cap, headroom and authorized interval. For **each new segment**, obtain a fresh `REVIEW` file with reconciled account facts, prices, non-token exposure, storage, consumers, expiry and earlier liabilities. The Workbench ledger belongs to the original account. A new directory or an empty ledger cannot start another allowance. The initial authorization lists both diagnostic hashes and the hashes of every balanced design the owner may later select. On the first main or fallback reservation, include the template's `phase_decision` in the review, with the owner's choice, budget/time evidence and score-independent selection. The ledger verifies completion of both diagnostic arms and locks one target across the six runs. The optional extension requires its own four predeclared hashes and decision after the completed main study. The review must cover the full retention period. [Accounting and settlement](../../companion/study_accounting.py)
 
 These shell functions show exactly which operation a future owner would dispatch. Each invocation starts its own interpreter. Supply the fresh review path as the first argument.
 
 ```bash
-export PLAN="$S/bound.json" RUN="$S/bound-run"
+export PLAN="$S/plans/diagnostic-grpo-101.json" RUN="$S/diagnostic-grpo-101"
 segment() {
   local review_path="$1" action="$2"
   shift 2
@@ -115,7 +129,7 @@ segment "$MIDPOINT_REVIEW" evaluate --panel development --step 10
 python3 -m companion.study status --plan "$PLAN" --run-dir "$RUN"
 ```
 
-Expect a starting sampler and both required role states for PPO-MC (actor only for GRPO), followed by a separate evaluation process with zero updates. At 10, training is paused. Inspect the trajectory and accounting before continuing the same plan through 20. For a 100-update run the absolute endpoints advance by at most ten. Perform development evaluations when due. Use status again after interruption. A completed step stays sealed. Returned samples from a partial collection can be replayed against the identical sampler and prompt. An unresolved submission, or optimizer intent beyond a sealed state, requires provider reconciliation. Keep that attempt's journal and gross hold. Every temporary and retained checkpoint has a seven-day TTL from creation. Finish each run's terminal comparison before its starting sampler expires.
+Expect a starting sampler and both required role states for PPO-MC (actor only for GRPO), followed by a separate evaluation process with zero updates. At 10, training is paused. Inspect the trajectory and accounting before continuing the same plan through 20. Repeat the guided sequence with the bound diagnostic PPO-MC plan and a separate run directory. For a 100-update run the absolute endpoints advance by at most ten. Perform development evaluations when due. Use status again after interruption. A completed step stays sealed. Returned samples from a partial collection can be replayed against the identical sampler and prompt. An unresolved submission, or optimizer intent beyond a sealed state, requires provider reconciliation. Keep that attempt's journal and gross hold. Use `python3 -m companion.study_accounting status` to inspect shared financial holds. With verified final billing, storage closure, session closure and applied credits, `python3 -m companion.study_accounting settle ATTEMPT EVIDENCE.json` records a settlement. The same workbench must retain the original ledger and attempt evidence. Every temporary and retained checkpoint has a seven-day TTL from creation. Finish each run's terminal comparison before its starting sampler expires.
 
 ```bash
 segment "$SECOND_BLOCK_REVIEW" train --until 20
@@ -149,7 +163,7 @@ uv run --no-project --with wandb==0.24.2 python -m companion.study_tracking sync
   --plan "$PLAN" --run-dir "$RUN" --upload
 ```
 
-Add `--ledger PATH` to a preview or sync to read posted charges and applied credits from the shared ledger. Without posted evidence, leave these fields missing. W&B installation and data delivery are separate from model execution. The local journal owns model history. W&B's append step tracks deliveries, while `actor_step`, `critic_step`, `episodes_seen` and `sampled_tokens` describe training. Resume the same model through the training command and its saved role states. Repeat sync to read back remote history after an upload failure. An ambiguous pending row blocks further delivery until reconciled. Keep the one-writer state on the same persistent Workbench. [W&B resume behavior](https://docs.coreweave.com/products/wandb/runs/resuming.md) · [Tinker RL outputs](https://tinker-docs.thinkingmachines.ai/cookbook/rl/rl-logging/)
+Add `--ledger PATH` to a preview or sync to read posted charges and applied credits from the shared ledger. Without posted evidence, leave these fields missing. W&B installation and data delivery are separate from model execution. The local journal owns model history. W&B's append step tracks deliveries, while `actor_step`, `critic_step`, `episodes_seen` and `sampled_tokens` describe training. Resume the same model through the training command and its saved role states. Repeat sync to read back remote history after an upload failure. An ambiguous pending row blocks further delivery until reconciled. If W&B definitively confirms non-delivery after the previous writer and queue close, `sync --confirmed-absence FILE --upload` accepts the exact saved destination, event key, intent nonce, row digest and provider evidence. A temporarily empty remote history cannot authorize a resend. To synchronize an imported qualification after separate approval, use `sync --imported-package "$S/imported/qualification-workshop-grpo.json" --upload` from the environment containing W&B and point to the retained path of your offline import package. Keep the one-writer state on the same persistent Workbench. [W&B resume behavior](https://docs.coreweave.com/products/wandb/runs/resuming.md) · [Tinker RL outputs](https://tinker-docs.thinkingmachines.ai/cookbook/rl/rl-logging/)
 
 ## Proposed campaign and decision at update 10
 

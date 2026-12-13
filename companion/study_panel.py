@@ -52,17 +52,20 @@ def prepare(directory):
     audit = audit_rows(training, development, selected)
     if audit["near_duplicate_pairs"]:
         raise ValueError("Independent panel audit found overlaps")
-    manifest = dict(
-        version=VERSION,
-        release_members=MEMBERS,
-        source_test_rows=len(candidates),
-        excluded_prior_counts=dict(training=len(training), development=len(development)),
-        case_ids=[r["case_id"] for r in selected],
-        rows_sha256=digest(selected),
-        selection="Ascending SHA256 of canonical JSON [version, case ID]; first 256 eligible",
-        excluded_before_cutoff=rejected,
-        audit=audit,
-    )
+    manifest = {
+        "version": VERSION,
+        "source_archive": "https://drive.google.com/uc?id=1FQMyKLLd6hP9dw9rfZn1EZOWNvKaDsqw",
+        "release_members": MEMBERS,
+        "source_test_rows": len(candidates),
+        "excluded_prior_counts": {"training": len(training), "development": len(development)},
+        "case_ids": [r["case_id"] for r in selected],
+        "rows_sha256": digest(selected),
+        "selection": "Ascending SHA256 of canonical JSON [version, case ID]; first 256 eligible",
+        "exclusion_rule": "Prior IDs, casefolded whitespace-normalized text, numeric substitution template, "
+        "or SequenceMatcher(autojunk=False) ratio >= 0.90 against prior and selected cases",
+        "excluded_before_cutoff": rejected,
+        "audit": audit,
+    }
     return manifest, selected
 
 

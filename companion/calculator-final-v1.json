@@ -1,5 +1,6 @@
 {
   "version": "calculator-final-v1",
+  "source_archive": "https://drive.google.com/uc?id=1FQMyKLLd6hP9dw9rfZn1EZOWNvKaDsqw",
   "release_members": {
     "train.parquet": "d3cfeb2b869e76500f5734c4a7d3ded97ac14299a6636d30d0d461574bf10c16",
     "test.parquet": "7bad3039690001c01d73c79a585e07ea3ef98c1698e667540e9a419eb81caf86"
@@ -269,6 +270,7 @@
   ],
   "rows_sha256": "a06d5695449aceed21c5c0f48eaa189dc7b1e65d8d46218957e8ac4a0bd15408",
   "selection": "Ascending SHA256 of canonical JSON [version, case ID]; first 256 eligible",
+  "exclusion_rule": "Prior IDs, casefolded whitespace-normalized text, numeric substitution template, or SequenceMatcher(autojunk=False) ratio >= 0.90 against prior and selected cases",
   "excluded_before_cutoff": {
     "ape210k__00999729": "prior ID or normalized text",
     "asdiv_a__nluds-1938": "prior ID or normalized text",
