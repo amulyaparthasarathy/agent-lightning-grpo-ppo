@@ -136,7 +136,7 @@ def checkpoint(rest, run_id, step, source, path):
     return item.model_dump(mode="json")
 
 
-def sampler(service, path, out):
+def sampler(service, path, out, *, emit=None):
     client = service.create_sampling_client(model_path=path, retry_config=RetryConfig(
         enable_retry_logic=False)).result(timeout=120)
     # 0.40.1 exposes this server readback internally. The public get_base_model()
@@ -144,7 +144,11 @@ def sampler(service, path, out):
     info = client._get_sampler_submit().result(timeout=120)
     if info.base_model != MODEL or info.model_path != path:
         raise ValueError("Server sampler identity differs")
-    record(out, "sampler_loaded", policy=path, sampler_id=info.sampler_id, process=os.getpid())
+    fields = dict(policy=path, sampler_id=info.sampler_id, process=os.getpid())
+    if emit is None:
+        record(out, "sampler_loaded", **fields)
+    else:
+        emit("sampler_loaded", **fields)
     return client
 
 

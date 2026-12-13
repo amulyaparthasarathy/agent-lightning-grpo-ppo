@@ -115,7 +115,7 @@ def squared_value(current, old, reward):
     return 0.5 * torch.maximum((current - reward).square(), (clipped - reward).square())
 
 
-def update(actor, critic, rows, emit):
+def update(actor, critic, rows, emit, *, study_diagnostics=False):
     data = [r.datum() for r in rows]
     old = [lp[r.start :] for lp, r in zip(forward(actor, data), rows, strict=True)]
     critic_data = value_data(rows) if critic is not None else []
@@ -146,6 +146,8 @@ def update(actor, critic, rows, emit):
             raise ValueError("Incomplete or nonfinite backward receipt")
         emit("backward", role=role, metrics=result.metrics)
         params = optimizer(role)
+        if study_diagnostics:
+            emit("optimizer_intent", role=role)
         receipt = wait_for_receipt(client.optim_step(params))
         emit("optimizer_ack", role=role, params=params.model_dump(), receipt=receipt.model_dump())
 
@@ -159,14 +161,27 @@ def update(actor, critic, rows, emit):
             ],
             "critic",
         )
-    apply(
-        actor,
-        data,
-        lambda lp: [
-            surrogate(v[r.start :], before, a) for r, v, before, a in zip(rows, lp, old, adv, strict=True)
-        ],
-        "actor",
-    )
+
+    def actor_terms(logprobs):
+        current = [lp[r.start :] for r, lp in zip(rows, logprobs, strict=True)]
+        terms = [surrogate(v, before, a) for v, before, a in zip(current, old, adv, strict=True)]
+        if study_diagnostics:
+            ratios = torch.cat(
+                [(v.detach() - before).clamp(-20, 20).exp() for v, before in zip(current, old, strict=True)]
+            )
+            unclipped = -ratios * torch.cat(adv)
+            emit(
+                "policy_ratio",
+                tokens=ratios.numel(),
+                ratio_sum=ratios.sum().item(),
+                ratio_min=ratios.min().item(),
+                ratio_max=ratios.max().item(),
+                outside_clip_tokens=((ratios < 0.8) | (ratios > 1.3)).sum().item(),
+                changed_surrogate_tokens=(torch.cat(terms).detach() != unclipped).sum().item(),
+            )
+        return terms
+
+    apply(actor, data, actor_terms, "actor")
 
 
 def optimizer(role):
