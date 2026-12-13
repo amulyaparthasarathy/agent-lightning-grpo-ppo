@@ -1,13 +1,13 @@
 # Calculator qualification on hosted Tinker · December 13, 2026 UTC
 
-**Live feasibility passed.** Tinker accepted eight PPO-MC episodes, a critic step followed by an actor step, and independent reload. The fixed two-case evaluation scored 2/2 before training and 1/2 after reload. The four training attempts received rewards 0, 1, 1 and 0. The critic’s predictions on its retained row matched exactly after restoration. Both role adapters exported and passed local byte-count and SHA-256 checks. The full GRPO allocation is in progress. [Diagnostic receipts](../evidence/tinker-calculator-20261213/qualification.json) · [Workshop](workshop/tinker-calculator.md) · [PR #22](https://github.com/amulyaparthasarathy/agent-lightning-grpo-ppo/pull/22)
+**Live feasibility passed.** Tinker accepted eight PPO-MC episodes, a critic step followed by an actor step, and independent reload. The fixed two-case evaluation scored 2/2 before training and 1/2 after reload. The four training attempts received rewards 0, 1, 1 and 0. The critic’s predictions on its retained row matched exactly after restoration. Both role adapters exported and passed local byte-count and SHA-256 checks. The full GRPO workshop completed 192 episodes, including two actor updates and independent evaluation of the saved actor. The full PPO-MC allocation is running. [Diagnostic receipts](../evidence/tinker-calculator-20261213/qualification.json) · [Workshop](workshop/tinker-calculator.md) · [PR #22](https://github.com/amulyaparthasarathy/agent-lightning-grpo-ppo/pull/22)
 
 | Evidence | Modal, completed December 13 | Hosted Tinker, this assignment |
 |---|---|---|
 | Base and parameterization | Llama 3.2 3B Instruct, dense actor and separate scalar critic | Qwen3.5-4B, rank-8 attention LoRA, independent critic logit difference |
-| GRPO baseline / train / reload | 64 / 64 / 64, two acknowledged actor steps | Qualification running |
-| PPO-MC baseline / train / reload | 64 / 64 / 64, two critic and two actor steps | Full qualification follows GRPO |
-| Paired scores | GRPO 27 → 25, PPO-MC 27 → 30, each out of 64 | Full paired results pending |
+| GRPO baseline / train / reload | 64 / 64 / 64, two acknowledged actor steps | 64 / 64 / 64, two acknowledged actor steps |
+| PPO-MC baseline / train / reload | 64 / 64 / 64, two critic and two actor steps | Full qualification in progress |
+| Paired scores | GRPO 27 → 25, PPO-MC 27 → 30, each out of 64 | GRPO 51 → 55, with six gains and two regressions. Full PPO-MC pending. |
 | Checkpoints | Native role files and independent worker evaluation | Diagnostic saved two sampler versions, two training states and two adapters |
 | Financial disposition | Prior allocation closed to dispatch | Owner verified $250 available and $0 due. The current UTC day is authorized on free storage. Diagnostic and GRPO reservations remain in the ledger. |
 
@@ -46,4 +46,4 @@ Source-bound plans were generated at `ecb58a8dedf7022660024f152615cf039fc697de` 
 
 Verify at least seven available checkpoint slots and 7 GB of headroom for the PPO diagnostic (two sampler saves, two role states, two exports and one contingency slot). The full PPO reservation uses ten slots and 10 GB. The operator must confirm that size and retention exposure fit the existing plan. The provider reports checkpoint size after saving. The requested TTL is six hours. The reservation leaves expiry margin for outstanding work. No account-specific expiry has been established.
 
-Both 192-episode workshops and their paired interpretations remain in progress. The diagnostic supplies the first hosted evidence and does not fulfill a full workshop allocation.
+The full GRPO adapter was downloaded and verified. The 192-episode PPO-MC workshop and its paired interpretation remain in progress. The diagnostic supplies the first hosted evidence and does not fulfill a full workshop allocation.

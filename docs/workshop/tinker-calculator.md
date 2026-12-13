@@ -70,7 +70,7 @@ Predict which messages the model receives after an invalid calculator expression
 HF_HUB_OFFLINE=1 "$PY" -m unittest -v companion.test_calculator.Harness
 ```
 
-One script answers directly and earns zero. Another calls the calculator with an unknown identifier, sees the error, calls it with `7+5`, sees `12`, and answers `### ANSWER: 12 ###`. A third script replays the historical billet episode from Step 7. Expect three passing tests. The third model call is a text reflection with tools disabled. If this fails, inspect the calculator's returned observation or the rendered tool list at that turn. A model request that reaches the token limit retains its actual stop reason. AutoGen decides termination. A failed episode without a terminal verification cannot enter training.
+One script answers directly and earns zero. Another calls the calculator with an unknown identifier, sees the error, calls it with `7+5`, sees `12`, and answers `### ANSWER: 12 ###`. A third script replays a collected Modal billet calculation, including the tool observation and its verified zero reward. Expect three passing tests. The third model call is a text reflection with tools disabled. If this fails, inspect the calculator's returned observation or the rendered tool list at that turn. A model request that reaches the token limit retains its actual stop reason. AutoGen decides termination. A failed episode without a terminal verification cannot enter training.
 
 Qwen expresses calls with `<tool_call>` and named parameter tags. The adapter converts a single parsed call into AutoGen’s function-call object and passes the actual tool observation back through the chat template. No lookup slot is reserved. Tool requests and final answers are generated actions. Calculator outputs enter later model inputs. [Provider adapter](../../companion/calculator.py) · [Shared trajectory lesson](../learning/02-follow-one-calculator-task.md)
 
@@ -146,7 +146,7 @@ save training state and publish v1
 new interpreter → load v2 by path → evaluate the same 64 cases
 ```
 
-Start with the eight-episode PPO feasibility plan. It checks the risky learned-critic path cheaply. With billing, readback and checkpoint eligibility verified, the following command starts **paid execution**. It prints an exclusive attempt directory before the first submission.
+Start with the eight-episode PPO feasibility plan. It checks the risky learned-critic path cheaply. With credit headroom reserved and free storage verified, the following command starts **paid execution**. It prints an exclusive attempt directory before the first submission.
 
 ```bash
 "$PY" -m companion.workshop run --diagnostic --algorithm ppo-mc \
@@ -211,7 +211,7 @@ For a training interruption, the producer seals a journal prefix after each full
 
 The new attempt imports the completed baseline and collection evidence, checks each checkpoint against provider metadata and loads the role weights **and optimizer moments**. A new sampler snapshot precedes the next collection. A later optimizer submission in the old journal prevents replay from an earlier boundary. Keep that attempt and reconcile the newer state. In a CPU interruption fixture, the actor and critic moments both reached step 2 after restoration. Hosted continuation remains untested.
 
-Terminal adapters download into `actor-export/` and, for PPO-MC, `critic-export/`. The export event records each file's byte count and SHA-256. Keep the exports, plans and receipts together. External weights support later use of the adapter. The hosted native states carry optimizer state for their TTL. Check the provider-reported expiry of every state and the remaining storage obligation. The recipe requests a six-hour TTL. Back up exports before expiry and retain private evidence while charges settle.
+Terminal adapters download into `actor-export/` and, for PPO-MC, `critic-export/`. The export event records each file's byte count and SHA-256. Keep the exports, plans and receipts together. The rank-8 export contains adapter tensors and a PEFT configuration. Keep the base model name and tokenizer revision from the plan alongside them. The downloaded adapters omit the optimizer moments. External weights support later use of the adapter. The hosted native states carry optimizer state for their TTL. Check the provider-reported expiry of every state and the remaining storage obligation. The recipe requests a six-hour TTL. Back up exports before expiry and retain private evidence while charges settle.
 
 ```bash
 "$PY" - "$ATTEMPT" <<'PY'
