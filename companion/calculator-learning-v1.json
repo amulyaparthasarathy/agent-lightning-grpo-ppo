@@ -1,0 +1,64 @@
+{
+  "actor_clip": [
+    0.8,
+    1.3,
+    3.0
+  ],
+  "actor_optimizer": {
+    "beta1": 0.9,
+    "beta2": 0.999,
+    "eps": 1e-08,
+    "grad_clip_norm": 1.0,
+    "learning_rate": 0.0001,
+    "weight_decay": 0.01
+  },
+  "attempts": 4,
+  "client_versions": {
+    "autogen-agentchat": "0.7.5",
+    "autogen-ext": "0.7.5",
+    "mcp-server-calculator": "0.2.1",
+    "sympy": "1.14.0",
+    "tinker": "0.40.1",
+    "tokenizers": "0.23.3",
+    "torch": "2.9.1+cpu",
+    "transformers": "5.24.1"
+  },
+  "critic_optimizer": {
+    "beta1": 0.9,
+    "beta2": 0.999,
+    "eps": 1e-08,
+    "grad_clip_norm": 1.0,
+    "learning_rate": 0.0001,
+    "weight_decay": 0.01
+  },
+  "critic_targets": [
+    16,
+    15
+  ],
+  "data_sha256": "ec318ab6fcd9166b219ee8791e99fd09f298c4d11a2a6a0ccef6bbb72155ddd5",
+  "max_prompt": 2048,
+  "max_tokens": 1024,
+  "max_turns": 3,
+  "model": "Qwen/Qwen3.5-4B",
+  "rank": 8,
+  "renderer": "851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a",
+  "renderer_options": {
+    "generation_prompt": true,
+    "stop_token": 248046,
+    "thinking": false
+  },
+  "sdk": "0.40.1",
+  "seed_rule": "seed(actor_sampling, stage or eval, case_id, attempt), then seed(stream, turn_index)",
+  "temperatures": {
+    "evaluation": 0.0,
+    "train": 1.0
+  },
+  "tool_iterations": 2,
+  "top_k": -1,
+  "top_p": 1.0,
+  "train_attn": true,
+  "train_mlp": false,
+  "train_unembed": false,
+  "value_clip": 0.5,
+  "verifier_sha256": "3ab2f51ff33f13e38daa0909e3d5e90c6fd72562677559411d229dad456813ff"
+}

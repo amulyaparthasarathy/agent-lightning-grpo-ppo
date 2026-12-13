@@ -1,0 +1,133 @@
+{
+  "paid_authorization": false,
+  "proposed_new_gross_cap_usd": 200,
+  "minimum_headroom_usd": 25,
+  "prices_usd_per_million": {
+    "prefill_per_m": ".10",
+    "sample_per_m": ".50",
+    "train_per_m": ".737"
+  },
+  "non_token_usd_per_segment": "0",
+  "closeout": "12.493639",
+  "checkpoint_ttl_seconds": 604800,
+  "segment_max_updates": 10,
+  "segment_max_hours": 12,
+  "final_cases": 256,
+  "concurrency": 1,
+  "optional_seeds": [
+    44,
+    55
+  ],
+  "optional_enabled": false,
+  "conditions": {
+    "diagnostic": {
+      "seeds_per_algorithm": 1,
+      "seeds": [
+        101
+      ],
+      "evaluation_steps": [
+        0,
+        10,
+        20
+      ],
+      "final_evaluation_steps": [],
+      "target": 20,
+      "training_episodes": 1280,
+      "development_episodes": 384,
+      "final_episodes": 0,
+      "segments_per_run": 6,
+      "per_run": {
+        "grpo": {
+          "token_bound_usd": "14.830142",
+          "gross_bound_usd": "14.830142",
+          "projected_gross_usd": "2.063867"
+        },
+        "ppo-mc": {
+          "token_bound_usd": "40.912159",
+          "gross_bound_usd": "40.912159",
+          "projected_gross_usd": "5.641151"
+        }
+      },
+      "gross_bound_usd": "55.742301",
+      "projected_gross_usd": "7.705018"
+    },
+    "main": {
+      "seeds_per_algorithm": 3,
+      "seeds": [
+        11,
+        22,
+        33
+      ],
+      "evaluation_steps": [
+        0,
+        10,
+        20,
+        40,
+        60,
+        80,
+        100
+      ],
+      "final_evaluation_steps": [
+        0,
+        100
+      ],
+      "target": 100,
+      "training_episodes": 19200,
+      "development_episodes": 2688,
+      "final_episodes": 3072,
+      "segments_per_run": 20,
+      "per_run": {
+        "grpo": {
+          "token_bound_usd": "74.150708",
+          "gross_bound_usd": "74.150708",
+          "projected_gross_usd": "10.319335"
+        },
+        "ppo-mc": {
+          "token_bound_usd": "204.560794",
+          "gross_bound_usd": "204.560794",
+          "projected_gross_usd": "28.205755"
+        }
+      },
+      "gross_bound_usd": "836.134506",
+      "projected_gross_usd": "115.575270"
+    },
+    "balanced_fallback": {
+      "seeds_per_algorithm": 3,
+      "seeds": [
+        11,
+        22,
+        33
+      ],
+      "evaluation_steps": [
+        0,
+        10,
+        20,
+        40,
+        50
+      ],
+      "final_evaluation_steps": [
+        0,
+        50
+      ],
+      "target": 50,
+      "training_episodes": 9600,
+      "development_episodes": 1920,
+      "final_episodes": 3072,
+      "segments_per_run": 13,
+      "per_run": {
+        "grpo": {
+          "token_bound_usd": "37.832295",
+          "gross_bound_usd": "37.832295",
+          "projected_gross_usd": "5.252727"
+        },
+        "ppo-mc": {
+          "token_bound_usd": "103.037338",
+          "gross_bound_usd": "103.037338",
+          "projected_gross_usd": "14.193429"
+        }
+      },
+      "gross_bound_usd": "422.608899",
+      "projected_gross_usd": "58.338468"
+    }
+  }
+}

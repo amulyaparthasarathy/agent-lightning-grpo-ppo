@@ -6,6 +6,8 @@ The six-run calculator study and recovery pilot in this chapter used **Modal**. 
 
 Run every command in this chapter **from the root of the public checkout**. The calculator check uses Python 3.12 and its standard library. The recovery figures use Python 3.12 and `uv`. On first use, `uv` installs Matplotlib 3.10.8 and its dependencies in a separate script environment. With those packages cached, add `--offline` after `uv run` to work offline. Each command reads committed results. You can also read the figures directly in the chapter.
 
+Apply this analysis to a new Tinker condition in the [terminal-policy exercise](../workshop/tinker-learning-study.md#collect-and-compare-the-terminal-policies). Compare baseline and terminal rewards case by case within a seed before estimating variation across training seeds.
+
 ## What counts as solving a calculator question?
 
 Accuracy counts how many of the 64 development questions received reward 1 under the frozen answer extractor and numeric scorer. Both arithmetic and answer formatting can affect that score.

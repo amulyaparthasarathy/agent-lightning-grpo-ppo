@@ -2,6 +2,8 @@
 
 **Version 1.7, December 13, 2026 UTC.** This is the shared implementation plan for the owner, ChatGPT, Codex, and other contributing agents. [Current continuation](PROJECT_CONTINUATION.md) records progress and the next action. [Agent instructions](../AGENTS.md) provide the session entry point.
 
+**Current implementation and review assignment.** The owner commissioned the [versioned Tinker learning study](workshop/tinker-learning-study.md), then authorized review, necessary corrections and merge of [PR #33](https://github.com/amulyaparthasarathy/agent-lightning-grpo-ppo/pull/33). The diagnostic, three paired main seeds and balanced fallback remain separate from the December qualification. The deliverable is the reviewed implementation and costed proposal. Running the study, uploading W&B histories and activating funding require separate authorization. The longer hosted route currently continues the original qualification account and ledger with a fixed W&B destination; portable account setup remains a follow-up. [PR #30](https://github.com/amulyaparthasarathy/agent-lightning-grpo-ppo/pull/30) tracks the broader reader parallelism work.
+
 ## 1. Goal and completion standard
 
 Build a rigorous, readable, step-by-step guide that explains how a language model becomes better at operating inside an agent harness. A first-year CS student who can read basic Python should be able to follow the main narrative, recreate the supported experiment in their own separately funded environment, and understand what the lab actually demonstrated. Keep the credential-free exercises available for readers who want to practice or study the mechanics before using cloud resources.

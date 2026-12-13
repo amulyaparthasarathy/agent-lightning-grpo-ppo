@@ -2,6 +2,7 @@
 
 import hashlib
 import json
+import re
 
 from companion.hosted import write
 from experiment.matched_contract import digest, file_hash
@@ -34,17 +35,53 @@ def recover(parent, out, plan, repair=None):
         raise ValueError("Invalid source-repair evidence")
     if original != plan and repair is None:
         raise ValueError("Training recovery requires the original plan and source")
-    boundaries = sorted(parent.glob("step-*.json"))
+    boundaries = {}
+    for path in parent.glob("step-*.json"):
+        match = re.fullmatch(r"step-([1-9][0-9]*)\.json", path.name)
+        if match is None or int(match[1]) > len(original["groups"]):
+            raise ValueError("Invalid collection boundary filename")
+        boundaries[int(match[1])] = path
     if not boundaries:
         raise ValueError("No complete collection with every required training-state checkpoint")
-    saved = json.loads(boundaries[-1].read_text())
+    step = max(boundaries)
+    saved = json.loads(boundaries[step].read_text())
     data = saved["data"]
-    if saved["digest"] != digest(data) or data["plan"] != digest(original):
+    if saved["digest"] != digest(data) or data["plan"] != digest(original) or data["step"] != step:
         raise ValueError("Training-state boundary identity differs")
+    roles = {"actor", "critic"} if original["algorithm"] == "ppo-mc" else {"actor"}
+    if set(data["states"]) != roles or data["journal_bytes"] <= 0:
+        raise ValueError("Incomplete role-state boundary")
+    allowed_plans = {digest(original)}
+    source_repair = parent / "source-repair.json"
+    if source_repair.exists():
+        prior = json.loads(source_repair.read_text())
+        if prior["replacement_plan"] != digest(original):
+            raise ValueError("Parent repair differs from the frozen plan")
+        allowed_plans.add(prior["original_plan"])
     with (parent / "events.jsonl").open("rb") as src:
         prefix = src.read(data["journal_bytes"])
-        if hashlib.sha256(prefix).hexdigest() != data["journal_sha256"]:
+        if (
+            len(prefix) != data["journal_bytes"]
+            or hashlib.sha256(prefix).hexdigest() != data["journal_sha256"]
+        ):
             raise ValueError("Training journal prefix differs")
+        recorded = {}
+        for line in prefix.splitlines():
+            event = json.loads(line)
+            if event["event"] == "checkpoint" and event["step"] == step:
+                checkpoint = event["checkpoint"]
+                if checkpoint["checkpoint_type"] == "training":
+                    role = event["role"]
+                    if (
+                        role in recorded
+                        or checkpoint["user_metadata"]["role"] != role
+                        or checkpoint["user_metadata"]["step"] != str(step)
+                        or checkpoint["user_metadata"]["plan"] not in allowed_plans
+                    ):
+                        raise ValueError("Role checkpoint identity differs")
+                    recorded[role] = checkpoint
+        if recorded != data["states"]:
+            raise ValueError("Role-state receipts differ from the journal")
         tail = [json.loads(raw) for raw in src]
         for e in tail:
             if e["event"] == "optimizer_ack" or (e["event"] == "http_submit" and e["route"] == "optim_step"):
@@ -77,6 +114,8 @@ def recover(parent, out, plan, repair=None):
         write(out / "source-repair.json", repair)
         data = {**data, "plan": digest(plan)}
         saved = dict(data=data, digest=digest(data))
+    elif source_repair.exists():
+        write(out / "source-repair.json", prior)
     write(out / "resume.json", data)
-    write(out / boundaries[-1].name, saved)
+    write(out / boundaries[step].name, saved)
     return data["step"]

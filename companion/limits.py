@@ -77,6 +77,9 @@ def calculator_limits(caps, deadline, journal):
     async def guarded(client, request, **kwargs):
         nonlocal failed, total
         route = request.url.path.rsplit("/", 1)[-1]
+        owned_delete = request.method == "DELETE" and "delete_checkpoint" in caps
+        if owned_delete:
+            route = "delete_checkpoint"
         if route not in caps:
             with lock:
                 total += 1
@@ -84,14 +87,15 @@ def calculator_limits(caps, deadline, journal):
                     raise RuntimeError("Control traffic limit exceeded")
             return await send(client, request, **kwargs)
         body = await request.aread()
-        fingerprint = hashlib.sha256(body).hexdigest()
+        # DELETE has an empty body. The checkpoint's URL path identifies the one allowed attempt.
+        fingerprint = hashlib.sha256(request.url.path.encode() if owned_delete else body).hexdigest()
         with lock:
             if failed or time.time() >= deadline or caps[route] <= 0 or (route,fingerprint) in seen:
                 raise RuntimeError(f"Blocked duplicate, expired or unreserved {route} submission")
             seen.add((route,fingerprint))
             caps[route] -= 1
             identity = {}
-            if "application/json" in request.headers.get("content-type", ""):
+            if body and "application/json" in request.headers.get("content-type", ""):
                 payload = json.loads(body)
                 identity = {k: payload[k] for k in ("model_id", "seq_id", "session_id", "sampling_session_id", "path")
                             if k in payload}

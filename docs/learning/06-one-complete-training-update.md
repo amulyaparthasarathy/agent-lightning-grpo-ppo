@@ -4,6 +4,8 @@ D requested `(7+5)*3`, saw the calculator return `36`, wrote the correct answer 
 
 The detailed worker, microbatch and checkpoint examples in this chapter describe the Modal implementation and its historical calculator study. Tinker follows the same collection and update order through hosted training clients, with one captured model call per fragment and provider-managed execution. The [Tinker mapping](#the-same-update-order-on-tinker) below identifies the corresponding operations without assuming the same worker layout.
 
+The [Tinker trajectory exercise](../workshop/tinker-learning-study.md#read-a-trajectory-and-a-critic-prediction) connects these quantities to published Qwen token counts, one actor optimizer call and the next collection sampler.
+
 ## From a scored episode to a training row
 
 A **collection** is the set of episodes used together for an update. Start a training run from the base actor. The trainer first refreshes the inference policy at step 0. In the calculator study, each training step presents eight questions and samples four attempts per question. Picture A, B, C and D as one such group, alongside 28 attempts on the other seven questions. The numbers of groups and attempts come from the study configuration. Our particular questions, tokens, rewards and fragment counts are synthetic. [Matched configuration](https://github.com/amulyaparthasarathy/agent-lightning-grpo-ppo/blob/89fe32f92f29209803c13264baed951713741d42/experiment/matched_launch.py#L49)

@@ -12,6 +12,15 @@ def normalized(question):
     return ' '.join(question.casefold().split())
 
 
+def overlaps(a, b):
+    """Same template or >= .90 character similarity on normalized questions."""
+    if re.sub(r'\d+(?:[.,]\d+)*', '<number>', a) == re.sub(r'\d+(?:[.,]\d+)*', '<number>', b):
+        return True
+    matcher = SequenceMatcher(None, a, b, autojunk=False)
+    # Both bounds are guaranteed upper bounds on ratio().
+    return matcher.real_quick_ratio() >= .90 and matcher.quick_ratio() >= .90 and matcher.ratio() >= .90
+
+
 def audit_rows(training, development, holdout):
     if len(holdout) != 256 or len({r['case_id'] for r in holdout}) != 256:
         raise ValueError('Holdout must contain 256 distinct cases')
@@ -23,12 +32,11 @@ def audit_rows(training, development, holdout):
     if len(set(new)) != 256 or old & set(new):
         raise ValueError('Normalized question contamination')
     # Flag templates and near duplicates for independent human adjudication.
-    template = lambda q: re.sub(r'\d+(?:[.,]\d+)*', '<number>', q)
     flags = []
     for i, row in enumerate(holdout):
         for other in prior + holdout[:i]:
             a, b = new[i], normalized(other['question'])
-            if template(a) == template(b) or SequenceMatcher(None, a, b, autojunk=False).ratio() >= .90:
+            if overlaps(a, b):
                 flags.append([row['case_id'], other['case_id']])
     return {'cases': 256, 'exact_disjoint': True, 'near_duplicate_pairs': flags,
             'normalized_question_sha256': [hashlib.sha256(q.encode()).hexdigest() for q in new]}
