@@ -113,7 +113,9 @@ def export(rest, checkpoint, directory, emit):
     emit("export", checkpoint=checkpoint["tinker_path"], files=inventory)
 
 
-async def collect(plan, cases, ids, repeats, stage, policy, sample_client, tok, verifier, emit, retained=None):
+async def collect(
+    plan, cases, ids, repeats, stage, policy, sample_client, tok, verifier, emit, retained=None
+):
     episodes = []
     async with calculator_workbench() as bench:
         for cid in ids:
@@ -122,8 +124,14 @@ async def collect(plan, cases, ids, repeats, stage, policy, sample_client, tok, 
                 stream = seed(plan["seeds"]["actor_sampling"], stage if repeats > 1 else "eval", cid, attempt)
                 identity = f"{stage}/{cid}/{attempt}"
                 transcript = retained.get(identity) if retained else None
-                client = replay.ReceiptSampler(sample_client, transcript, policy, emit) if transcript else sample_client
-                episode = await play(tok, client, bench, policy, cases[cid], stage, attempt, stream, verifier, emit)
+                client = (
+                    replay.ReceiptSampler(sample_client, transcript, policy, emit)
+                    if transcript
+                    else sample_client
+                )
+                episode = await play(
+                    tok, client, bench, policy, cases[cid], stage, attempt, stream, verifier, emit
+                )
                 if transcript:
                     client.verify(episode)
                 episodes.append(episode)
@@ -177,7 +185,9 @@ def produce(service, rest, plan, cases, tok, verifier, out, emit):
             baseline = {e.case_id: e.reward for e in evaluated}
         ids = plan["groups"][step]
         episodes = asyncio.run(
-            collect(plan, cases, ids, 4, f"training-{step + 1}", policy, sampling, tok, verifier, emit, retained)
+            collect(
+                plan, cases, ids, 4, f"training-{step + 1}", policy, sampling, tok, verifier, emit, retained
+            )
         )
         rows = fragments(episodes, policy, ids)
 
@@ -338,8 +348,11 @@ def main():
     parser.add_argument("--plans", type=Path, required=True, help="Frozen plan JSON")
     parser.add_argument("--diagnostic", action="store_true")
     parser.add_argument("--attempt", type=Path, help="Existing attempt directory for independent reload")
-    parser.add_argument("--replay-repair", action="store_true",
-                        help="Audit a source repair by replaying every completed episode before restoring")
+    parser.add_argument(
+        "--replay-repair",
+        action="store_true",
+        help="Audit a source repair by replaying every completed episode before restoring",
+    )
     args = parser.parse_args()
     if args.replay_repair and args.action != "recover-training":
         parser.error("--replay-repair requires recover-training")
@@ -375,7 +388,11 @@ def main():
         remaining = recover_reload(args.attempt.resolve(), out, plan) if is_reload else None
         if args.action == "recover-training":
             prior = args.attempt.resolve()
-            repair = asyncio.run(replay.verify_repair(prior, plan, cases, tok, verifier)) if args.replay_repair else None
+            repair = (
+                asyncio.run(replay.verify_repair(prior, plan, cases, tok, verifier))
+                if args.replay_repair
+                else None
+            )
             start_step = recovery.recover(prior, out, plan, repair)
         accounting.reserve(out.name, digest(plan), plan, remaining_eval=remaining, start_step=start_step)
     deadline = accounting.begin_phase(out.name, digest(plan), "reload" if is_reload else "run")

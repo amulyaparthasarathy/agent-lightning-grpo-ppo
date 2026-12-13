@@ -239,7 +239,7 @@ Introduce the following ownership comparison in Modules 3/9, and link the [seque
 |---|---|---|---|
 | Existing lab | Harness, Agent Lightning adapters, matched GRPO/PPO-MC | VERL and vLLM | Modal |
 | CMU assignment | scottyrl harness and student training/data code | Tinker-compatible API, SkyRL, Megatron, vLLM | Modal |
-| Hosted-Tinker companion (locally tested) | Our adapted harness, verifier, advantages, loss, and evaluation | Thinking Machines' service through the Tinker API | Managed by Thinking Machines |
+| Hosted Tinker calculator (live-qualified) | Our adapted harness, verifier, advantages, loss, and evaluation | Thinking Machines' service through the Tinker API | Managed by Thinking Machines |
 
 CMU's [deployment guide](https://github.com/cmu-agents/assignment-3/blob/88d1b1fa2aea58938d6d251847ce5559c4ac6558/skyrl_tinker_modal/README.md) uses Tinker-compatible APIs on Modal. These are different layers, not interchangeable providers. Hosted Tinker's [current overview](https://tinker-docs.thinkingmachines.ai/tinker/) describes LoRA training; its [model catalog](https://tinker-docs.thinkingmachines.ai/tinker/models.json) did not establish support for this lab's exact pinned Llama checkpoint at the November 26 review. The companion proposal records its own model selection.
 
@@ -251,7 +251,7 @@ A loss named `ppo` is an actor surrogate, not proof that this lab's learned-crit
 
 Extend [PR #22](https://github.com/amulyaparthasarathy/agent-lightning-grpo-ppo/pull/22) with a comparable calculator workshop. Retain the frozen Modal question groups, independent verifier, bounded agent loop and whole-collection reductions. Each algorithm requires 64 baseline episodes, two 8 × 4 training collections and 64 independent reload episodes. Each makes two actor optimizer calls. PPO-MC also makes two learned critic calls using cached pre-update values. Report provider, model, adapter, value parameterization and observability differences. [Learner path](workshop/tinker-calculator.md)
 
-The owner authorized cumulative gross Tinker exposure up to the lesser of USD 250 and verified eligible starting credit after obligations. On December 13 the owner verified $250 available, $0 due and no payment card and explicitly authorized same-day dispatch with unknown grant expiry and unpublished coverage terms. Check operation acceptance, pricing, delayed usage and free storage headroom. Stop new paid work on a billing restriction, unavailable credits or evidence of uncovered charges. Count probes, incomplete submissions, recovery, evaluation, retention and export in one persistent ledger. Reserve delayed and outstanding charges before each batch. No funds, paid plan changes, overage or new Modal dispatch. Keep the historical asset proposal and Modal closeout. Post the qualification evidence in PR #22 for review. Recovery-specific PPO-MC and PR #14 stay deferred.
+The owner authorized cumulative gross Tinker exposure up to the lesser of USD 250 and verified eligible starting credit after obligations. On December 13 the owner verified $250 available, $0 due and no payment card and explicitly authorized same-day dispatch with unknown grant expiry and unpublished coverage terms. Check operation acceptance, pricing, delayed usage and free storage headroom. Stop new paid work on a billing restriction, unavailable credits or evidence of uncovered charges. Count probes, incomplete submissions, recovery, evaluation, retention and export in one persistent ledger. Reserve delayed and outstanding charges before each batch. No funds, paid plan changes, overage or new Modal dispatch. Keep the historical asset proposal and Modal closeout. Post the qualification evidence in PR #22 for review. Both calculator algorithms completed the declared workload. The dated report records the source repair and optimizer-state continuation, paired results, exports, free retention and outstanding billing hold. Review PR #22. Recovery-specific PPO-MC and PR #14 stay deferred. [Qualification report](TINKER_QUALIFICATION_2026-12-13.md)
 
 ## 4. Existing experiments to teach from
 
@@ -447,7 +447,7 @@ The plan owns intent and acceptance criteria. The continuation owns present prog
 Continue amulyaparthasarathy/agent-lightning-grpo-ppo using AGENTS.md,
 docs/PROJECT_PLAN.md, and docs/PROJECT_CONTINUATION.md.
 Inspect live GitHub and local changes first. The core guide is complete.
-Continue the calculator Tinker assignment within its verified cumulative credit ceiling.
+Review the qualified calculator Tinker assignment in PR #22 and its dated report. Keep outstanding gross usage reserved until reconciled.
 Keep Modal closed and recovery-specific PPO-MC deferred.
 Update the continuation with actual work, checks, authority, and one next action.
 ```

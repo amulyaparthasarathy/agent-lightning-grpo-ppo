@@ -1,6 +1,6 @@
 # Run agent training in your own Modal environment
 
-Choose [Run on Tinker](workshop/tinker-calculator.md) for the CPU-tested Qwen LoRA route, or continue below for the live-qualified Modal workshop. Both use the calculator case panel.
+Choose [Run on Tinker](workshop/tinker-calculator.md) for the live-qualified Qwen LoRA route, or continue below for the live-qualified Modal workshop. Both use the calculator case panel.
 
 **Start with [Workshop 1 · Prepare the local workspace](workshop/01-local-workspace.md), then follow Workshops 3–9.** You will create your own training allocation, prepare a model and calculator tasks, measure a baseline, train, and inspect an independent evaluation of the saved weights. The instructions assume basic Python and a Unix terminal, with the reinforcement-learning explanations linked when they become useful.
 

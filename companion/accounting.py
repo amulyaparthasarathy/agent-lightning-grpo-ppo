@@ -139,10 +139,16 @@ def reserve(attempt, plan_hash, plan, remaining_eval=None, start_step=0):
             raise ValueError("Insufficient checkpoint storage headroom")
         deadline = now + timedelta(hours=8)
         if same_day_credit(facts):
-            day_start = timestamp(facts["checked_at"]).astimezone(UTC).replace(hour=0, minute=0, second=0, microsecond=0)
+            day_start = (
+                timestamp(facts["checked_at"])
+                .astimezone(UTC)
+                .replace(hour=0, minute=0, second=0, microsecond=0)
+            )
             deadline = min(deadline, day_start + timedelta(days=1))
         if facts.get("expiry"):
-            deadline = min(deadline, timestamp(facts["expiry"]) - timedelta(seconds=plan["ttl_seconds"] + 1800))
+            deadline = min(
+                deadline, timestamp(facts["expiry"]) - timedelta(seconds=plan["ttl_seconds"] + 1800)
+            )
         if cost > limit or deadline <= now:
             raise ValueError("Insufficient unreserved credit or expiry margin")
         db.execute(

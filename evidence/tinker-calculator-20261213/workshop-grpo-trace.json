@@ -1,5 +1,8 @@
 {
   "episode": "training-1/aqua_rat__7Pyp9JMh43nVgiGX/2",
+  "reference_result": "E",
+  "answer": "E",
+  "verified_reward": 1,
   "fragments": [
     {
       "turn": 0,

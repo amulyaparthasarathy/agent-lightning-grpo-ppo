@@ -18,7 +18,7 @@ Inspect current GitHub main, relevant PRs, and the local working tree. Reconcile
 - The owner selects the next experimental objective. The [current continuation](docs/PROJECT_CONTINUATION.md) records the closeout and deferred capabilities.
 - Use the existing experiments as teaching evidence. Completed calculator, asset-status, recovery calibration, A03, P01, and P02 runs are not a backlog to repeat.
 - Give practical lessons a complete reference path: purpose, prediction, copyable command, expected output, figure or table, explanation, one optional small alteration, and evidence boundary. Reproduce teaching plots from public committed evidence; keep optional implementation challenges separate.
-- Extend hosted-Tinker PR #22 with comparable calculator GRPO and learned-critic PPO-MC. Use the dated qualification report for the operator-verified credit window, prices, retention and actual dispatch status. [Companion disposition](docs/PROJECT_PLAN.md#hosted-tinker-companion)
+- Review the completed hosted-Tinker calculator GRPO and learned-critic PPO-MC workshops in PR #22. Use the dated qualification report for the operator-verified credit window, prices, retention and actual dispatch status. [Companion disposition](docs/PROJECT_PLAN.md#hosted-tinker-companion)
 - Preparation and execution of the bounded **recovery-specific PPO-MC qualification** in the plan are deferred pending separate authorization. PPO already has live calculator and asset-status evidence.
 - Witness-selection SFT PR #14, additional recovery GRPO seeds, long studies, and final-panel model evaluation are deferred.
 
@@ -28,7 +28,7 @@ Follow the user's current instructions and any still-applicable authorization in
 
 The owner authorized integration of reviewed M7 in PR #25 and an administrative closeout. Any further implementation requires a new assignment. ChatGPT otherwise retains its read-only repository/cloud role unless the owner extends it. For Codex and other implementation agents, work only within the task actually assigned. Complete already-authorized local work without repeated permission requests.
 
-The current calculator assignment authorizes Tinker operations and cause-directed technical recovery up to the lesser of $250 gross and the verified eligible starting credit after obligations. Use one durable ledger and retain a closeout reserve. Modal is closed to dispatch. Preserve its retained artifacts, historical evidence and unrelated PRs. See the current continuation before executing.
+The calculator qualification finished within its December 13 credit-only authorization. Keep the four reservations in the durable ledger until usage and applied credits reconcile. Modal is closed to dispatch. Preserve its retained artifacts, historical evidence and unrelated PRs. See the current continuation before executing.
 
 `docs/PORTABLE_HANDOFF.md` and dated execution documents are historical records. Use the current continuation for today's priorities and authorization status.
 

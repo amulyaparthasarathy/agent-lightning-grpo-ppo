@@ -1,5 +1,8 @@
 {
   "episode": "training-1/ape210k__00444672/0",
+  "reference_result": "6",
+  "answer": "6 cm",
+  "verified_reward": 0,
   "fragments": [
     {
       "turn": 0,
