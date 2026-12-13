@@ -4,6 +4,8 @@
 
 After the short qualification, the [Tinker learning-study workshop](../workshop/tinker-learning-study.md) shows how to freeze question passes, pause a guided run, inspect its critic and compare every seed on a separate final panel.
 
+Before hosted Tinker execution, read [accounts and experiment budgets](../workshop/tinker-accounts-and-budgets.md). It distinguishes the intended standard-account learner setup from the current credit-only implementation and keeps account funding separate from checkpoint retention.
+
 For the concepts, read [Chapter 1 · Why train through the agent harness?](01-agent-training-and-frameworks.md), then follow the chapters in order. The worked mathematics applies to both calculator recipes. The detailed gateway, prefix-merging, scalar-head and GPU-worker examples describe the Modal implementation; the chapters identify Tinker's different adapters, critic and checkpoint interface. The recipes use different models and trainable parameters, so their scores do not isolate a backend effect. The [route comparison](../workshop/choose-your-route.md) explains these choices and limitations before you allocate compute.
 
 In Chapter 2 you'll trace one attempt at `(7+5)*3`, predict its reward and check it in a terminal. The copyable exercises in Chapters 2–6 use a Unix shell, Python 3.12 and the standard library. You can read all the figures as published. Regenerating the recovery plots in Chapter 7 adds a small plotting environment. Chapter 8 links to the separate client and CPU harness setups when an exercise needs them. Begin at the root of your [local checkout](../../README.md#credential-free-offline-quick-start).
