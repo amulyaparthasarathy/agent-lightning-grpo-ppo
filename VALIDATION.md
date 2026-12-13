@@ -1,12 +1,12 @@
 # Validate Modal, dependencies, W&B and laptop disconnection
 
-This is the setup gate for the existing Agent Lightning experiment. It does not change the model, reward, training algorithm, or frozen evaluation set. Use public/synthetic data only.
+**Historical Modal diagnostic runbook.** For a new experiment, [choose Modal or Tinker](docs/workshop/choose-your-route.md) and follow that route's current setup and preflight. The services/image/GPU sequence below belongs to the earlier Modal workflow. Tinker does not use these Modal checks. Preserve the historical commands and receipts for diagnosis; they are not extra prerequisites for either current calculator workshop.
 
 **Historical experiment status, November 13, 2026:** CPU image/data validation and H100 kernel preflight passed in the recorded November 12 milestones, followed by [real Llama smoke/reload](evidence/grpo-smoke-01.md) and [20-step/final paired evaluation](evidence/grpo-main-01.md). These are narrowly qualified historical executions, with six dependency exceptions. [validation/VERIFICATION.json](validation/VERIFICATION.json) and [VERIFICATION.json](VERIFICATION.json) are preserved chronological snapshots, not a current checklist. This documentation closeout launches no cloud work.
 
 ## Current clean-start path
 
-Start at the [root README](README.md#2-local-client-setup) for clone/access, Python 3.12/uv and your own accounts. Use the current reviewed source; **do not pull `feat/detached-validation` or replay image-01 through image-06**. Those commands are retained only inside [historical diagnostics](#historical-diagnostics-do-not-replay).
+The heading is retained for existing links. Today's entry points are the [Modal workspace](docs/workshop/01-local-workspace.md) and [Tinker CPU client](docs/workshop/tinker-calculator.md#1-set-up-the-cpu-client). For this older diagnostic workflow, **do not pull `feat/detached-validation` or replay image-01 through image-06**. Those commands are retained only inside [historical diagnostics](#historical-diagnostics-do-not-replay).
 
 For a new environment, the order is local offline suite → account/Secret selection → `services` → `image` → `gpu` → [experiment preparation and smoke](experiment/README.md#action-order-and-acceptance-evidence). The commands here use fresh `repro-a-` names and `YOUR_WANDB_TEAM`; replace the prefix consistently if occupied and substitute your authorized entity. Each cloud command is a separate billable action, not a read-only check. Review each terminal receipt before the next action; never run this page as a batch script. Existing qualified artifacts can be inspected instead of rerunning the author's jobs.
 

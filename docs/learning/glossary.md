@@ -27,7 +27,7 @@
 |---|---|
 | Actor / policy | Model producing action tokens, including tool requests. It is not the calculator program. |
 | Harness | Message/context management, tools, execution limits and control flow around the model. |
-| Critic / value | Learned prediction of return from a history; not the reward scorer or an independent verifier. |
+| Critic / value | Learned prediction of return from a history; not the reward scorer or an independent verifier. Modal uses a separate scalar head; Tinker uses two fixed-token logits from a separate LoRA client. |
 | Reward | Recorded endpoint feedback, binary in this study. |
 | Return | Reward accumulated from an action onward; here terminal reward on every valid action. |
 | Advantage | Return relative to a baseline. Raw, whitened and loss-weighted advantages differ. |
@@ -41,9 +41,9 @@
 | Minibatch | Set whose accumulated gradient feeds one optimizer call; the full collection here. |
 | PPO epoch | One pass over a collected batch; one here. It is not a pass over the entire question dataset. |
 | Optimizer call | Actual step invocation, distinguished from a gradient or a measured parameter change. |
-| Weight refresh | Copy/synchronize actor parameters into inference before further sampling/evaluation. |
-| Native checkpoint | Saved model, optimizer and extra state; not automatically a deployment export. |
-| Independent reload | Separate evaluation-only worker loading the recorded final checkpoint, with zero optimizer calls. |
+| Weight refresh | Make updated actor parameters available to the sampler before further collection. Modal synchronizes vLLM weights; Tinker binds a sampling client to a saved actor snapshot. |
+| Native checkpoint | Provider/framework training state, including model and optimizer state. Tinker distinguishes training states from sampler snapshots and exported adapters. A deployment export need not contain optimizer state. |
+| Independent reload | Evaluation of the saved actor with zero optimizer calls in a separate Modal worker or a new Tinker client interpreter. A new client process does not establish a new physical hosted worker. |
 | Baseline evaluation | Prepared instruction-tuned actor with the tool harness, before this run's RL. |
 | Development panel | A set of cases used to examine behavior during development. The calculator study reused 64 questions and recovery P02 reused 24 cases. |
 | Percentage point (pp) | Difference between percentages, distinct from percentage relative improvement. |

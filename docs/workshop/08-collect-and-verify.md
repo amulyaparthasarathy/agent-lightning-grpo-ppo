@@ -1,5 +1,7 @@
 # Workshop 8 · Collect evidence and verify independent reload
 
+**Modal route** · [Itinerary](../READER_TRAINING.md#itinerary) · [Choose Modal or Tinker](choose-your-route.md)
+
 At the repository root use the same local Bash client, profile and `train_plan`. You need a fresh output directory and the completed or partial allocation you inspected in Workshop 7. If needed, [restore the session](09-recover-and-retain.md#restore-the-local-session). Collection reads provider storage and writes a bounded local copy. It submits no training stage. By the end you should be able to point to your actual optimizer calls, a real agent/tool interaction and the checkpoint identity used by a separate evaluation worker.
 
 ## 1. Bring the evidence home

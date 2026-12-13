@@ -1,5 +1,9 @@
 # Evidence and qualification reference
 
+**Modal route** · [Itinerary](../READER_TRAINING.md#itinerary) · [Choose Modal or Tinker](choose-your-route.md)
+
+This reference describes the Modal reader's schemas, native checkpoints, worker identities and W&B evidence. Tinker has [its own qualification report](../TINKER_QUALIFICATION_2026-12-13.md) and [evidence inspection procedure](tinker-calculator.md#7-read-the-paired-result-and-trace-one-episode). A Modal-only gap below, such as alternate-model or optimizer-resume qualification, does not negate a separately demonstrated Tinker capability.
+
 ## What the reference workflow qualifies
 
 **Phase 3 update:** New plans use `reader-task-v2`, support reader-owned GitHub forks and the synthetic `asset-status-v1` task. See [Task adaptation](../TASK_ADAPTATION.md) for the workflow, migration and all-stage integration rule. The first [asset live report](../PHASE3_QUALIFICATION_2026-11-22.md) records 64/64 baseline integration for both algorithms, followed by incomplete training collections and zero optimizer updates. After the `asset-episode-v2` correction, the [2026-11-24 report](../PHASE3_QUALIFICATION_2026-11-24.md) records all six asset stages completed, with native checkpoints and fresh-worker reload for both algorithms. The [closeout](../PHASE3_CLOSEOUT_2026-11-24.md) holds the preservation inventory and accounting, and the [engineering checklist](../PHASE3_ENGINEERING_CHECKLIST.md) lists what to check before a new attempt. The earlier calculator report retains its original v1 semantics and exact execution identities.
@@ -10,11 +14,11 @@ Recovery-specific PPO-MC live training and reload remain unqualified. The full t
 
 **The reference Llama/calculator workflow has completed real baseline evaluation, two-update training, native checkpoint saving and fresh-worker reload for both algorithms.** CPU preflight and model/tool integration passed. In the November reference run, GRPO observed zero informative reward groups. See the [dated qualification report](../READER_QUALIFICATION_2026-11-19.md) for exact executed source, evidence, earlier failures and costs. The [workshop index](../READER_TRAINING.md) leads to the current procedure.
 
-The [December public workshop qualification](../READER_QUALIFICATION_2026-12-13.md) exercised the calculator on a fresh, provider-confirmed Volume v2 with one GPU lane. GRPO observed one informative group in 16 and scored 27/64 before training and 25/64 after reload. PPO-MC scored 27/64 and 30/64 on that same panel. These single-seed results leave reliable improvement on fresh cases open.
+The [December public workshop qualification](../READER_QUALIFICATION_2026-12-13.md) exercised the calculator on a fresh, provider-confirmed Volume v2 with one GPU lane. GRPO observed one informative group in 16 and scored 27/64 before training and 25/64 after reload. PPO-MC scored 27/64 and 30/64 on that same panel. These single-seed results leave reliable improvement on fresh cases open. The run does not qualify concurrent GPU writers or parallel seeds; the reader contract still fixes `bounds.concurrency=1`.
 
 The current execution schema is `reader-task-v2`; archived `reader-reference-v1` plans require regeneration for new execution. Its numerical protocol remains `matched-rollout-mean-v2`: terminal binary rewards; eight question presentations and four distinct complete rollouts per presentation; generated-token conservation, observation masking and equal-rollout loss weighting. Missing rewards, invalid context, incomplete groups and truncation remain errors. PPO-MC retains the learned critic, gamma/lambda one, true-terminal zero bootstrap, terminal Monte Carlo returns, tokenwise residual advantages and valid-token whitening. The calculator prompt, extractor and verifier are unchanged.
 
-| Required configuration | GRPO | PPO-MC |
+| Modal configuration | GRPO | PPO-MC |
 |---|---|---|
 | Reference Llama + calculator | Live operational, integration and reload checks passed. Informative groups were 0/16 in November and 1/16 in December | Live operational, integration and reload checks passed; learning benefit not established |
 | Alternate compatible model + calculator | Subsequent implementation and qualification | Subsequent implementation and qualification |
@@ -53,6 +57,6 @@ The client lock is not a full remote transitive dependency lock. The shared pinn
 
 The immutable historical distinctions remain: private export `eef9c78707b33725847fb15ca19592733a84c6c3`; r03 execution `5fb6adfd48ee245509f7dff3ab1d849fcf707d86`; attributed public representation `89fe32f92f29209803c13264baed951713741d42`; study `agl-explore-20-v1-r03`. The [publication provenance](../../PUBLICATION_PROVENANCE.json), [licenses](../../LICENSING.md), historical evidence and learning guide retain their scope. Reader code and runs have their own commit and execution identities.
 
-Task customization is implemented at `reader_contract.task_identity`, task preparation/inspection/probe dispatch and the shared launcher. [Task adaptation](../TASK_ADAPTATION.md) explains the working asset-status task, exact visible/privileged data boundary and third-task extension points. Alternate models still need a new immutable actor/tokenizer/template/parser/critic compatibility profile and live qualification; a legacy selector is insufficient.
+Task customization is implemented at `reader_contract.task_identity`, task preparation/inspection/probe dispatch and the shared launcher. [Task adaptation](../TASK_ADAPTATION.md) explains the working asset-status task, exact visible/privileged data boundary and third-task extension points. Alternate models on this Modal reader still need a new immutable actor/tokenizer/template/parser/critic compatibility profile and live qualification; a legacy selector is insufficient. The qualified Qwen Tinker route uses a separate adapter and does not establish that this Modal launcher supports Qwen.
 
 [Previous · Collect evidence and verify independent reload](08-collect-and-verify.md) · [Workshop index](../READER_TRAINING.md) · [Next · Recover your terminal, stop owned work and retain evidence](09-recover-and-retain.md)

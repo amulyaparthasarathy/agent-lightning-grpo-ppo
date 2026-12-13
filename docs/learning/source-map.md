@@ -1,5 +1,19 @@
 # Source map and provenance
 
+## Current workshop sources
+
+Choose a route using the [Modal/Tinker comparison](../workshop/choose-your-route.md). The shared chapters derive the action masks, equal-episode weighting and GRPO/PPO-MC objectives. Their original pinned implementation walkthrough describes the historical Modal study. The current calculator workshops add the following entry points:
+
+| Responsibility | Modal | Tinker |
+|---|---|---|
+| Setup, plans and lifecycle | [Reader launcher](../../scripts/reader_training.py), [workshop itinerary](../READER_TRAINING.md) and [effective recipe](../workshop/training-settings.md) | [Source-bound recipe](../../companion/recipe.py), [hosted lifecycle](../../companion/workshop.py) and [workshop itinerary](../workshop/tinker-calculator.md) |
+| Agent, tool and verifier | [Observed agent](../../experiment/observed_calc_agent.py) and [pinned calculator contract probe](../../experiment/reader_calculator.py) | [CPU provider adapter and agent](../../companion/calculator.py), the same pinned MCP calculator package, and [attributed Calc-X verifier](../../companion/eval_utils.py) |
+| Training rows and objectives | [Matched runtime](../../experiment/matched_runtime.py), [PPO construction](../../experiment/ppo_runtime.py) | [Per-call fragments, custom actor loss and causal critic](../../companion/objectives.py) |
+| Recovery and ownership | [Reader launcher](../../scripts/reader_training.py) and [recovery workshop](../workshop/09-recover-and-retain.md) | [Journal replay](../../companion/replay.py), [training-state recovery](../../companion/recovery.py) and [cumulative accounting](../../companion/accounting.py) |
+| Live qualification | [December 13 Modal report](../READER_QUALIFICATION_2026-12-13.md) and [measurements](../../evidence/reader-qualification-20261213.json) | [December 13 Tinker report](../TINKER_QUALIFICATION_2026-12-13.md) and [measurements](../../evidence/tinker-calculator-20261213/qualification.json) |
+
+These relative code links follow the checkout you are reading. Each qualification report separately binds the source revisions that actually executed; a later documentation commit does not rerun those experiments. Tinker's LoRA actor and two-logit critic do not use Modal's dense Llama parameters or scalar value head. Its separate evaluation interpreter proves client/checkpoint identity, not a new physical hosted worker. No interchange of native training checkpoints between providers was qualified.
+
 ## Public source representations
 
 This standalone educational snapshot was exported from the private historical record at `eef9c78707b33725847fb15ca19592733a84c6c3`. **The publication history did not execute the experiment.** r03 executed at `5fb6adfd48ee245509f7dff3ab1d849fcf707d86`; its commit object remains private and is not imported here.

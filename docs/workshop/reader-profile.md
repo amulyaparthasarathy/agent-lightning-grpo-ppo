@@ -1,5 +1,9 @@
 # Reader profile reference · all 41 fields
 
+**Modal route** · [Itinerary](../READER_TRAINING.md#itinerary) · [Choose Modal or Tinker](choose-your-route.md)
+
+This profile belongs to `scripts/reader_training.py`. Tinker uses the [plans and effective settings in its workshop](tinker-calculator.md#2-freeze-the-questions-and-the-two-recipes); these 41 fields do not configure Tinker.
+
 Use this reference while filling in the private JSON in Workshop 4. These are the fields in the standard calculator profile. Account names and funding limits come from your allocation. The task template supplies the fixed recipe. Keep credentials in the named Modal Secret. Supply its name in the profile.
 
 ## Fictitious calculator allocation

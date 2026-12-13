@@ -1,12 +1,12 @@
 # Project plan: training language models for agent use
 
-**Version 1.6, December 13, 2026 UTC.** This is the shared implementation plan for the owner, ChatGPT, Codex, and other contributing agents. [Current continuation](PROJECT_CONTINUATION.md) records progress and the next action. [Agent instructions](../AGENTS.md) provide the session entry point.
+**Version 1.7, December 13, 2026 UTC.** This is the shared implementation plan for the owner, ChatGPT, Codex, and other contributing agents. [Current continuation](PROJECT_CONTINUATION.md) records progress and the next action. [Agent instructions](../AGENTS.md) provide the session entry point.
 
 ## 1. Goal and completion standard
 
 Build a rigorous, readable, step-by-step guide that explains how a language model becomes better at operating inside an agent harness. A first-year CS student who can read basic Python should be able to follow the main narrative, recreate the supported experiment in their own separately funded environment, and understand what the lab actually demonstrated. Keep the credential-free exercises available for readers who want to practice or study the mechanics before using cloud resources.
 
-The owner's December 12 direction makes the public repository's reader-owned cloud workshop the primary execution path. Readers should be able to proceed from local setup directly to their own accounts, allocation, preparation, training, and evidence inspection. Offline practice is optional. Use the existing public matched GRPO/PPO-MC reader workflow and its current evidence boundaries.
+The owner's December 12 direction made the public repository's reader-owned cloud workshop the primary execution path. After the Modal and Tinker calculator qualifications, the December 13 direction requires a clear choice between **two complete execution routes**. The [route selection guide](workshop/choose-your-route.md) leads to the [Modal itinerary](READER_TRAINING.md) or [Tinker workshop](workshop/tinker-calculator.md), each with its own setup, funding requirements, commands and limitations. Both teach GRPO and learned-critic PPO-MC through the shared conceptual chapters. Offline practice remains optional.
 
 The guide's central question is:
 
@@ -35,6 +35,8 @@ The repository is already public. This is an educational revision of that public
 |---|---|
 | Documentation quality is the highest priority | Deliver finished learner-facing lessons before more experiment planning. |
 | Recreate the public workshop in the reader's own environment | Lead with the cloud itinerary and its inspection checkpoints. Put shared session setup before the optional practice exercise so cloud execution does not depend on that exercise. |
+| Make both qualified providers discoverable | README, the learning index and operational chapters lead to one route chooser. Distinguish provider choice from algorithm choice and keep each route's setup independent. |
+| Explain implemented limits before paid execution | Document fixed models/recipes, local prerequisites, Tinker's credit-covered funding guard, serial-workflow limits, reload versus recovery, retention and the limits of score/cost comparisons. Do not expand runtime policy in a documentation assignment. |
 | The subject is training models for agents | Keep generic pretraining, transformer architecture, and general ML background brief and optional. |
 | Foundations should establish a useful contrast | Compare conventional response/chat SFT and RL with agent SFT and RL, then move into harness-aware training. |
 | Preserve technical depth | Retain the correct mathematics, exact code references, and implementation-specific qualifications already in the guide. Improve their teaching sequence. |
@@ -145,7 +147,7 @@ This is the core of the guide. Deep explanations belong here, tied to the real i
 **9. Run your first real training experiment**
 
 - Question: What can I check locally, and what does a separately funded model run require?
-- Reuse: [current Chapter 8](learning/08-reproduce-and-operate.md), the [reader procedure](READER_TRAINING.md), and its [live qualification](READER_QUALIFICATION_2026-11-19.md).
+- Reuse: [current Chapter 8](learning/08-reproduce-and-operate.md), the [route chooser](workshop/choose-your-route.md), both provider workshops, and the December 13 [Modal](READER_QUALIFICATION_2026-12-13.md) and [Tinker](TINKER_QUALIFICATION_2026-12-13.md) qualifications.
 - Begin with local client and session setup. Guide the reader directly through their own resources, plan/prepare/preflight/launch/status/collect/stop, baseline, training, and independent reload. Offer the existing credential-free practice commands as an optional branch.
 - For each command, state where it runs, its inputs, expected evidence, and the specific failure that stops progression. Keep local Python/client dependencies separate from remote CUDA/training dependencies.
 - Learner outcome: understand and reproduce the supported workflow within their own authorization. Do not make private operator artifacts a prerequisite.
@@ -190,7 +192,7 @@ Diagrams should explain ownership, event order, or tensor relationships. Keep la
 | Understand the mechanics | Run synthetic reward, mask, advantage, and weighting examples | Python; no model or account | Checked arithmetic and implementation invariants |
 | Analyze completed experiments | Reproduce tables/figures and inspect public paired cases | Committed evidence and the documented plotting environment | Derived analysis of existing execution |
 
-The cloud workshop is the primary execution path. The mechanics and recorded-evidence paths should still provide a complete learning experience without requiring a GPU or account. Keep raw-evidence replay, public derived-data checks, and new execution distinct.
+The two cloud workshops are the primary execution paths. The mechanics and recorded-evidence paths should still provide a complete learning experience without requiring a GPU or account. Keep raw-evidence replay, public derived-data checks, and new execution distinct.
 
 ### Practical lesson contract
 
@@ -255,12 +257,14 @@ The owner authorized cumulative gross Tinker exposure up to the lesser of USD 25
 
 ## 4. Existing experiments to teach from
 
-The following is a reuse index, verified against main `e463dc146db3a4be7e156a06109a749db5f8649e`. The linked reports own the detailed evidence. This plan does not supersede their measurements.
+The following reuse index includes the calculator qualifications integrated on main `162d988ad3a71208a18c53bb48367e6230ba06c3`. The linked reports own the detailed evidence. This plan does not supersede their measurements.
 
 | Existing work | Established evidence | Use in the guide | Claim boundary |
 |---|---|---|---|
 | [Calculator r03](PHASE2_CLOSEOUT_2026-11-15.md), GRPO and PPO-MC | Three seeds per algorithm; 20 actor calls per run; 20 critic calls per PPO run; 640 training trajectories per run; independent final reloads | Modules 5–8 and 11: mechanics and actual seeded comparison | Reused 64-case development panel; no superiority, equivalence, or fresh-holdout generalization |
-| [Public reader calculator](READER_QUALIFICATION_2026-11-19.md), both algorithms | Real baseline, two-update training, native checkpoint, distinct-worker reload | Module 9: supported reader execution | GRPO had zero informative groups; operational completion is not useful learning |
+| [November Modal reader calculator](READER_QUALIFICATION_2026-11-19.md), both algorithms | Real baseline, two-update training, native checkpoint, distinct-worker reload | Module 9: earlier reader execution | This run's GRPO had zero informative groups; keep it separate from the later qualification |
+| [December Modal calculator](READER_QUALIFICATION_2026-12-13.md), both algorithms | 384 episodes, actual Volume v2 provisioning, two actor calls per method, two PPO critic calls, fresh-worker evaluation and W&B readback | Modules 8–9: current Modal workshop and operational evidence | One GPU lane, normal parent-cache resolution; concurrent v2 GPU writers and resumed optimizer-state training untested |
+| [December Tinker calculator](TINKER_QUALIFICATION_2026-12-13.md), both algorithms | 384 workshop episodes plus eight diagnostic episodes, hosted LoRA updates, learned critic, independent reload and specific PPO-MC training-state recovery | Modules 3–9 and 11: second provider route and implementation differences | Fixed seed/recipe; credit-covered runner; immutable served-weight revision and physical worker identity unavailable; no controlled cross-provider comparison |
 | [Asset-status qualification](PHASE3_QUALIFICATION_2026-11-24.md), both algorithms | Baseline 64, training 64, reload 64 per route; two actor calls and PPO's two critic calls | Modules 9–10: integration and adaptation | Both baseline and reload were 64/64; harness correction is not weight-learning improvement |
 | [Recovery calibration](PHASE4B_LIVE_CALIBRATION.md), both routes | 120 admitted episodes per route, all rewards confirmed, zero optimization | Modules 10 and 12: task difficulty and reward variance | Collection does not qualify PPO backward, checkpoint, or reload |
 | [Recovery GRPO A03](PHASE4C_GRPO_CAMPAIGN_CLOSEOUT.md) | 144 admitted episodes, two actor calls, independent step-2 reload | Modules 8–10: functional gates | Development strict result stayed 9/24; short qualification does not establish sustained learning |
@@ -352,6 +356,12 @@ The owner's December 12 assignment identifies the public repository as the deliv
 Each live step should state where the command runs, what it starts, which receipt or result to inspect, the expected fields, what those fields establish, and the checkpoint for continuing. Connect an actual collected agent trace to tool observations, reward delivery, optimization records, and independent checkpoint reload. Separate technical completion from behavioral improvement; constant-reward GRPO groups can meet the existing execution contract without supplying useful policy-gradient signal.
 
 Acceptance is a documented path that works without first executing the optional practice lesson, a checked recovery path for an interrupted session, source-bound plan/validation pairs for both supported tasks, and local command/link checks appropriate to the changed documentation. Historical runtime qualification remains attached to its recorded source. This editorial refinement does not qualify new Volume v2 provisioning, fresh-account execution, or independent cold builds and grants no cloud dispatch authority. The continuation records the tested revision, actual checks, and the next bounded review action.
+
+### Modal and Tinker learner navigation
+
+The December 13 documentation assignment follows the merge of both calculator qualifications. Keep a single [route selection guide](workshop/choose-your-route.md) and make README, the shared chapters and each operational entry point agree with it. Learners should know which provider fits their learning goal, which prerequisites and funding rules apply, where each component runs, and what their completed evidence establishes. Historical runbooks remain accessible with explicit scope labels.
+
+Acceptance is a complete path from README to either provider's setup, training, independent evaluation and retention instructions; accurate shared-versus-provider-specific explanations; and local file/heading, command-syntax and documentation review checks. Preserve old anchors and immutable evidence. This assignment changes documentation only and does not reopen paid dispatch, broaden the accounting policy or qualify parallel seeds, additional models or external adapter deployment.
 
 ## 6. Bounded recovery PPO-MC qualification
 
@@ -456,7 +466,7 @@ That instruction points an agent to the plan. It does not itself authorize paid 
 
 ## 9. Deferred work and reopening conditions
 
-Witness SFT execution or merge, additional recovery GRPO seeds, the full recovery study, extended PPO studies, final-panel model evaluation, other alternative backends, resumed-training qualification and new deployment or export campaigns remain deferred. The completed [calculator Tinker assignment](#hosted-tinker-companion) exported its own adapters and retained its evidence. New paid dispatch requires a new assignment.
+Witness SFT execution or merge, additional recovery GRPO seeds, the full recovery study, extended PPO studies, final-panel model evaluation, other alternative backends, general recovery qualification and new deployment or export campaigns remain deferred. The completed [calculator Tinker assignment](#hosted-tinker-companion) tested its specific PPO-MC training-state recovery, exported its own adapters and retained its evidence. Parallel-seed operation, general cash-funded Tinker accounting and external adapter serving are documented extensions, not completed capabilities. New implementation or paid dispatch requires its own assignment.
 
 Do not keep these as mandatory unfinished tasks in the educational release. Mention them as possible future work with their uncertainties. Reopen one only when its learning or engineering value justifies the time/cost and the owner selects it.
 

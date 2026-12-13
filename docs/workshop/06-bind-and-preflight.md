@@ -1,5 +1,7 @@
 # Workshop 6 · Bind the asset manifest and pass preflight
 
+**Modal route** · [Itinerary](../READER_TRAINING.md#itinerary) · [Choose Modal or Tinker](choose-your-route.md)
+
 Start at the checkout root with the same Bash client, owned profile and the manifest from Workshop 5. You will first make a new plan locally, then ask a remote CPU worker to check the files it describes. By the end, the exact plan you intend to launch will have a successful, durable preflight record. No new values are needed. If Bash lost the session variables, [restore the session](09-recover-and-retain.md#restore-the-local-session).
 
 ## 1. Make a plan for these exact inputs

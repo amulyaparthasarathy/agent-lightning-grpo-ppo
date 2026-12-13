@@ -6,7 +6,7 @@ In [Chapter 4](04-grpo-step-by-step.md), GRPO compared four attempts using the s
 
 ## What could the critic know before token 40?
 
-The actor predicts which token to generate next. The critic reads the same preceding history and predicts the **return**, the total future reward under the collecting policy. With a single binary terminal reward, the expected return is the chance of eventual scored success given that history. The critic emits a scalar from a linear head, so its estimate can fall outside the interval from 0 to 1. The verifier supplies the actual score once the attempt ends.
+The actor predicts which token to generate next. The critic reads the same preceding history and predicts the **return**, the total future reward under the collecting policy. With a single binary terminal reward, the expected return is the chance of eventual scored success given that history. Modal's critic emits a scalar from a linear head, so its estimate can fall outside the interval from 0 to 1. Tinker's separate critic uses a difference of two token logits, also an unbounded scalar. Both learn against the verifier's actual score once the attempt ends. Their different parameterizations are explained below.
 
 Use D's invented IDs from [Chapter 3](03-trajectories-tokens-and-fragments.md#line-up-each-prediction-with-its-target). At the input ending in observation `30`, the actor scores target `40` and the critic supplies its value for that same decision. Both use the output **one position before the target**. During training the complete sequence is available, but the causal model can see only the prefix through that input position. [Pinned response slice for log probabilities and values](https://github.com/verl-project/verl/blob/7aed6b230776f963fa09509c10d9c3a767d1102c/verl/workers/utils/padding.py#L137)
 
@@ -103,11 +103,21 @@ For the loss, let $N$ count real rollouts, $L_\rho$ count all generated targets 
 | Output being trained | Probability of the sampled token given its history | Predicted return from that history |
 | Fixed information for this update | Old token log probability and whitened advantage | Cached old value and unwhitened return |
 | What clipping compares | Current/old token probability ratio in the Chapter 4 surrogate | Change in the predicted value from its old value |
-| Parameters updated | Actor's language model | Separate critic backbone and scalar head |
+| Parameters updated in the Modal recipe | Actor's language model | Separate critic backbone and scalar head |
 
 The actor uses the [Chapter 4 clipped surrogate](04-grpo-step-by-step.md#how-clipping-changes-the-objective), including the asymmetric ratio bounds and dual clipping. The trainer weights each advantage once before summing the masked surrogate. When every ratio equals 1, the actor loss simplifies to $-\sum_i w_i\widetilde A_i$. At `40` its contribution is about $-1.064054/16=-0.066503$.
 
-The critic starts from a separate copy of the prepared Llama backbone, the layers that turn input tokens into numerical representations of their histories. Its token-classification head (`score.weight`, `score.bias`) produces one value per position. The loading check permits the unused language-model output weight. The new head uses a normally initialized weight and zero bias. A dedicated random seed sets the sequence of draws for the critic’s initialization. The code restores the previous random-generator state afterward. Its optimizer trains both the backbone and head. [Critic construction](https://github.com/amulyaparthasarathy/agent-lightning-grpo-ppo/blob/89fe32f92f29209803c13264baed951713741d42/experiment/ppo_runtime.py#L379) · [Matched seed and optimizer setup](https://github.com/amulyaparthasarathy/agent-lightning-grpo-ppo/blob/89fe32f92f29209803c13264baed951713741d42/experiment/matched_runtime.py#L297)
+The Modal critic starts from a separate copy of the prepared Llama backbone, the layers that turn input tokens into numerical representations of their histories. Its token-classification head (`score.weight`, `score.bias`) produces one value per position. The loading check permits the unused language-model output weight. The new head uses a normally initialized weight and zero bias. A dedicated random seed sets the sequence of draws for the critic’s initialization. The code restores the previous random-generator state afterward. Its optimizer trains both the backbone and head. [Critic construction](https://github.com/amulyaparthasarathy/agent-lightning-grpo-ppo/blob/89fe32f92f29209803c13264baed951713741d42/experiment/ppo_runtime.py#L379) · [Matched seed and optimizer setup](https://github.com/amulyaparthasarathy/agent-lightning-grpo-ppo/blob/89fe32f92f29209803c13264baed951713741d42/experiment/matched_runtime.py#L297)
+
+The Tinker recipe creates a separate Qwen LoRA training client for the critic. For the history $h_t$ before an action token, it defines
+
+$$
+V_\phi(h_t)=\log p_\phi(\text{“1”}\mid h_t)-\log p_\phi(\text{“0”}\mid h_t).
+$$
+
+Here $p_\phi$ is the critic model's token distribution with trainable adapter parameters $\phi$. Both fixed targets use exactly the same causal input. The common softmax normalization cancels, leaving the difference of their logits. The target labels are not appended to the history, and neither the expected answer nor reward enters the prediction context. Initial values come from this separate model's starting log odds, rather than a newly initialized linear head. [Causal targets and value extraction](../../companion/objectives.py) · [Separate role clients](../../companion/workshop.py)
+
+The returns, cached advantages, whitening and clipped value objective are shared. The trainable parameters and initialization differ. Tinker therefore implements a learned-critic PPO-MC variant of the same lesson, with no claim that its critic is numerically identical to Modal's or already well calibrated. [Tinker qualification and critic diagnostics](../TINKER_QUALIFICATION_2026-12-13.md#hosted-evidence)
 
 The critic tries to reduce squared prediction error. For each target it scores both a candidate prediction $v_i$ and a version with the change from $V_i$ clipped to ±0.5. Taking the larger squared error limits the improvement credited to a large jump. On the study's single GPU the objective is
 

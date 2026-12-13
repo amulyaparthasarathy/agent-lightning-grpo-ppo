@@ -2,6 +2,8 @@
 
 D requested `(7+5)*3`, saw the calculator return `36`, wrote the correct answer and earned 1. At the end of [Chapter 5](05-ppo-mc-step-by-step.md), we could compute a loss for that experience. **When can the next attempt actually sample from an updated actor?** Follow D from collection to the optimizer, then from the optimizer to the copy that serves the next request.
 
+The detailed worker, microbatch and checkpoint examples in this chapter describe the Modal implementation and its historical calculator study. Tinker follows the same collection and update order through hosted training clients, with one captured model call per fragment and provider-managed execution. The [Tinker mapping](#the-same-update-order-on-tinker) below identifies the corresponding operations without assuming the same worker layout.
+
 ## From a scored episode to a training row
 
 A **collection** is the set of episodes used together for an update. Start a training run from the base actor. The trainer first refreshes the inference policy at step 0. In the calculator study, each training step presents eight questions and samples four attempts per question. Picture A, B, C and D as one such group, alongside 28 attempts on the other seven questions. The numbers of groups and attempts come from the study configuration. Our particular questions, tokens, rewards and fragment counts are synthetic. [Matched configuration](https://github.com/amulyaparthasarathy/agent-lightning-grpo-ppo/blob/89fe32f92f29209803c13264baed951713741d42/experiment/matched_launch.py#L49)
@@ -60,6 +62,19 @@ Read the inner sum as the contribution from one microbatch. The gradient symbol 
 After the actor call, the trainer refreshes the vLLM inference copy from the training actor. This is the point at which the next collection can use the updated policy. A **refresh** transfers weights to the sampler. A **checkpoint save** writes state to persistent storage so another worker can load it later. At an ordinary r03 step the trainer refreshes and proceeds to the next collection. At the terminal study step it refreshes, returns from the step and saves in the outer training loop. [Refresh after the actor call](https://github.com/microsoft/agent-lightning/blob/cbc56e41e0eab643aa71d195e92e5bba652fa683/agentlightning/verl/trainer.py#L663) · [Outer save condition](https://github.com/microsoft/agent-lightning/blob/cbc56e41e0eab643aa71d195e92e5bba652fa683/agentlightning/verl/trainer.py#L742)
 
 This timing also explains the diagnostics. All differentiable actor forwards in this recipe occur before its single optimizer call. Recorded actor clipping fractions and `actor/ppo_kl` were zero there. They compare the current training actor with the old probabilities within that update. The `rollout_corr/kl` and `rollout_corr/k3_kl` metrics compare sampling with old-probability recomputation. A fixed reference policy would answer a different question about drift from the base. The study had no active reference penalty and did not measure base-reference KL or entropy. [Recorded diagnostic definitions and results](../../evidence/phase2-r03/SCIENTIFIC_ANALYSIS.md#training-signal-and-critic-behavior)
+
+## The same update order on Tinker
+
+The [Tinker objective code](../../companion/objectives.py) performs a pre-update actor forward pass, caches separate critic values for PPO-MC, and constructs advantages and equal-episode weights before either role changes. It submits the critic's custom loss and optimizer step first, then submits the actor loss using the cached advantages. One complete collection feeds each role's optimizer call.
+
+| Event | Modal example above | Tinker calculator workshop |
+|---|---|---|
+| Evaluate the loss | VERL executes per-row microbatches on the selected GPU worker. | The client differentiates its custom loss with respect to returned log probabilities; the hosted service propagates those derivatives into LoRA parameters. Its internal GPU placement is not established by the client receipt. |
+| Refresh inference | Copy updated actor weights into vLLM. | Save the actor for sampling and create a sampling client bound to that checkpoint path before collecting again. |
+| Preserve training | Save native role files on the allocation's Volume. | Save separate native actor and critic training states. Sampler snapshots and adapter exports serve different purposes. |
+| Independently evaluate | A fresh Modal worker loads the actor and performs zero updates. | A new local interpreter creates a sampling client from the final checkpoint path and performs zero updates. This does not prove a new physical hosted GPU worker. |
+
+The [hosted lifecycle](../../companion/workshop.py) and [workshop](../workshop/tinker-calculator.md#6-dispatch-refresh-and-save) own the commands and receipts. The recorded Tinker PPO-MC recovery also restored both role optimizers after collection 1 and completed collection 2. That is evidence for the documented recovery case, not arbitrary interruption recovery or checkpoint interchange between providers. [Recovery evidence](../TINKER_QUALIFICATION_2026-12-13.md#interruption-and-recovery)
 
 ## Count the work on a CPU
 

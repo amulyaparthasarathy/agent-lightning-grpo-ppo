@@ -1,12 +1,11 @@
 # 8. Run and adapt an agent-training workflow
 
-Choose [Run on Modal](../READER_TRAINING.md) or [Run on Tinker](../workshop/tinker-calculator.md) for the calculator workshop. Both routes have live GRPO and learned-critic PPO-MC evidence.
-
-**Start the [reader-owned cloud workshop](../READER_TRAINING.md) for hands-on operation.** It takes you from a clean checkout and your own accounts through model preparation, baseline evaluation, training, fresh-worker checkpoint evaluation and evidence collection. Workshop 2 is an optional local rehearsal. This chapter connects those operations to the mechanics and historical results you already studied.
+**Start by [choosing Modal or Tinker](../workshop/choose-your-route.md).** Both routes have live calculator GRPO and learned-critic PPO-MC evidence. Each workshop takes you from its own client and account setup through baseline evaluation, training, checkpoint saving and independent evaluation. Follow one provider's full itinerary; the Tinker path does not require completing the Modal setup. This chapter connects those operations to the mechanics and historical results you already studied.
 
 | Reader path | Start here | What you take away |
 |---|---|---|
-| Run your own experiment | Follow the [reader training procedure](../READER_TRAINING.md) from a clean clone through account setup and your funded allocation. | Collect new episodes, train, save a checkpoint and evaluate that checkpoint on a fresh worker. |
+| Run on Modal | Follow the [Modal workshop](../READER_TRAINING.md). Workshop 1 prepares the client; Workshops 3–9 operate your allocation. Workshop 2 is optional local practice. | Operate Agent Lightning, VERL and vLLM on GPU workers, then evaluate a native checkpoint on a fresh worker. |
+| Run on Tinker | Follow the [Tinker calculator workshop](../workshop/tinker-calculator.md) from CPU client setup through retained artifacts. | Operate the agent locally, train hosted LoRA actor/critic clients, then evaluate the saved actor from a new interpreter. |
 | Learn the mechanics | Run the synthetic example below, then try the [asset harness exercise](../TASK_ADAPTATION.md#run-the-local-checks). | Explain why a split episode keeps its weight and how a tool observation becomes part of the next model input. |
 | Inspect a completed experiment | Run the second check below and read the [six measured runs](07-read-the-experiment-results.md#preserve-every-baseline-and-paired-outcome). | Reproduce the published calculation from files in your checkout. |
 
@@ -46,7 +45,9 @@ Expect `PASS: 12 artifact hashes; 24 stage summaries; six runs; three contrasts.
 
 ## From a client plan to a served checkpoint
 
-A *plan* records the source revision, task, assets, resources and expected stages for one allocation. A *receipt* records evidence that an operation actually happened. Predict which receipt would tell you that a saved policy can answer a new request after the training worker has exited.
+A *plan* records the source revision, task, assets, resources and expected stages for one allocation. A *receipt* records evidence that an operation actually happened. Both workshops use source-bound plans and retain the identity of the policy that produced each collection. Their launchers and resource formats are different; a Modal profile is not a Tinker plan. Predict which receipt would tell you that an independent evaluator used the saved policy.
+
+The following diagram is the **Modal** workflow. It explains why this route needs remote asset preparation, a Volume and a fresh GPU worker.
 
 ```mermaid
 flowchart TD
@@ -63,13 +64,21 @@ flowchart TD
 
 Once your accounts, project and Secret are ready, [reader setup](../workshop/05-prepare-assets.md) creates the storage and registry used by later workers. The optional practice plan stays on your computer and is not required for that setup. The diagram follows one algorithm through the qualification. Your local terminal sends the requests and reads the evidence. On Modal the harness builds prompts, executes tools and posts rewards. Agent Lightning connects the interaction to the trainer, VERL updates the trainable weights, and vLLM serves the refreshed actor. The two algorithms share this route. PPO-MC also trains and saves a critic. The fresh-worker evaluation receipt ties a complete panel to the saved checkpoint and a different worker. Its optimizer count should be zero. [Chapter 6 reload exercise](06-one-complete-training-update.md#check-that-the-saved-actor-served-the-independent-evaluation)
 
-Follow the [reader procedure](../READER_TRAINING.md) for the commands, receipts and stop conditions. The recorded short calculator workflow completed both algorithms. GRPO had zero informative groups in sixteen, so every group lacked the reward contrast that supplies its task-directed gradient. The independently reloaded PPO-MC actor scored 28/64 after a 27/64 baseline. These observations establish that the workflow ran on the recorded configuration. They leave the effect of training on fresh questions open. [Calculator qualification](../READER_QUALIFICATION_2026-11-19.md#live-gpu-outcomes)
+Follow the [Modal procedure](../READER_TRAINING.md) for its commands and receipts. The [December 13 qualification](../READER_QUALIFICATION_2026-12-13.md) observed Volume v2 and completed the six calculator stages, including independent worker reloads. It did not qualify a fully cold build of every parent layer or concurrent GPU writers. The [November 19 qualification](../READER_QUALIFICATION_2026-11-19.md#live-gpu-outcomes) remains a separate historical run, with its own scores and earlier storage boundary.
+
+On **Tinker**, the CPU client prepares the public data and tokenizer, checks the account and reserves a bounded batch. It runs the agent's tool loop locally while the service samples the actor and updates the trainable adapters. After each collection it saves role training states and publishes the actor for the next collection. At the end, a new local interpreter loads the final sampler by checkpoint path and evaluates the same panel. Tinker supplies the model service; this route does not create a Modal Volume, image or GPU worker. [Tinker dispatch and reload](../workshop/tinker-calculator.md#6-dispatch-refresh-and-save)
+
+The local Tinker process must remain available during collection. Its hosted receipts identify clients and checkpoints, but do not expose a physical GPU worker identity or immutable served-weight revision. A saved sampler establishes inference reload; a separate training-state checkpoint is required for optimizer recovery. The [recorded PPO-MC recovery](../TINKER_QUALIFICATION_2026-12-13.md#interruption-and-recovery) exercised one such restoration and continuation. Follow the documented reconciliation procedure before retrying an operation whose remote outcome is unknown.
+
+Both completed workshops measure execution and integration on one fixed panel with two actor updates per algorithm. Their model, parameter, renderer and optimizer differences prevent a controlled backend comparison. Neither establishes reliable improvement on fresh questions. Read the [capabilities and limitations](../workshop/choose-your-route.md) alongside each run's paired outcomes.
 
 ## Change the agent's job
 
 Suppose the question changes from “what is (7+5)*3?” to “what is the backup health of asset-281?” A calculator result needs a numerical answer. An asset lookup returns several facts and the final answer must identify the requested asset and report both status fields. The trainer can still use one terminal reward per completed attempt. The work is in specifying what the agent sees, what the tool accepts and how the harness establishes a trustworthy outcome.
 
 Follow the [calculator-to-asset walkthrough](../TASK_ADAPTATION.md#the-two-workflows). Run the local tool, inspect a scripted continuation and change one answer field. Then decide which attempts belong in a four-member training group. The [asset qualification](../PHASE3_QUALIFICATION_2026-11-24.md) shows what happened with a real model after the harness correction. Both baseline and reload scored 64/64, leaving no measured improvement for training to explain.
+
+Those live asset results belong to the Modal route. The older [Tinker asset companion](../../companion/README.md) is a separate diagnostic with local tests, not a live-qualified replacement for the calculator workshop. Porting another task to Tinker requires its own harness, verifier, collection and checkpoint checks.
 
 **One last check.** A colleague says, “The calculator returned 36, the optimizer ran, and the saved policy reloaded. We taught the model to answer more questions correctly.” Which evidence would you ask for?
 

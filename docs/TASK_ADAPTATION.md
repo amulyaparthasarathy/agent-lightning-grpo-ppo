@@ -1,5 +1,7 @@
 # Adapt a calculator agent to report asset status
 
+This task-design lesson and its local CPU exercises are useful for either route. The live asset-status implementation and cloud commands below belong to the [Modal workshop](READER_TRAINING.md). Tinker's live-qualified workshop currently covers [calculator](workshop/tinker-calculator.md); its earlier [asset companion](../companion/README.md) is a locally tested diagnostic with a different two-call harness, not a qualified asset training alternative. [Choose your training route](workshop/choose-your-route.md)
+
 For the calculator, the model chooses an expression and uses the result to answer a numerical question. For asset status, it chooses an asset ID, reads a tool observation and reports two facts as JSON. In both jobs the trainer receives the model's sampled actions and one verified outcome per complete attempt. Walk through the contract below, then try giving the right tool result and the wrong final answer.
 
 **Local workshop extension.** Read the mapping below and complete the three CPU exercises. Stop at the return link after changing one answer field.
@@ -18,7 +20,7 @@ For the calculator, the model chooses an expression and uses the result to answe
 | Reward | Existing binary scorer | Exactly one binary terminal-correctness reward; no shaping |
 | Local check | Real calculator stdio probe | Real asset stdio probe and scripted harness demonstration |
 
-Both tasks retain the supported Llama 3.2 3B Instruct model/tokenizer locks, GRPO and
+On the Modal route, both tasks retain the supported Llama 3.2 3B Instruct model/tokenizer locks, GRPO and
 this lab's PPO-MC, sampling, group size four, two-update qualification, generated-token
 conservation, observation masking, fragmentation accounting, equal-rollout weighting,
 PPO-MC terminal Monte Carlo targets and critic/whitening behavior. Ownership,

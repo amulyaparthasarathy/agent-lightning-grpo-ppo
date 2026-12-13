@@ -1,5 +1,7 @@
 # Workshop 4 · Complete the reader profile and review the allocation
 
+**Modal route** · [Itinerary](../READER_TRAINING.md#itinerary) · [Choose Modal or Tinker](choose-your-route.md)
+
 Return to the local Bash terminal at the checkout root with the calculator session created in [Workshop 1](01-local-workspace.md#3-create-the-local-reader-session). Use the same `reader` function and client. You do not need a practice plan from Workshop 2. This page only edits local files and validates a plan. It connects the names you saw in the provider interfaces to the resources the workers will request. If you closed Bash, [restore the session](09-recover-and-retain.md#restore-the-local-session) first.
 
 ## 1. Fill in the allocation

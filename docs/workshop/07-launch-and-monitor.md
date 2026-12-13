@@ -1,5 +1,7 @@
 # Workshop 7 · Launch and monitor the six-stage workflow
 
+**Modal route** · [Itinerary](../READER_TRAINING.md#itinerary) · [Choose Modal or Tinker](choose-your-route.md)
+
 Use the same local Bash terminal at the checkout root, `reader` client and asset-bound `train_plan`. Confirm the passing preflight from Workshop 6 and the funding for the entire allocation. If the terminal changed, [restore the session](09-recover-and-retain.md#restore-the-local-session). This is the GPU spending boundary. One launch submits **both algorithms and all six stages** to a detached supervisor, the process that schedules workers and records their outcomes.
 
 ## 1. Submit the workflow once
@@ -36,6 +38,8 @@ reader status --plan "$train_plan"
 ```
 
 Read `operations.launch.submission` for the submission acknowledgment and call ID. Read `index.status` for the supervisor’s reported workflow state and `index.jobs` for the per-job stage records. `operations.launch.result` is not populated by this workflow, so a null value there is expected. Poll with the same query. Each job follows the sequence below. The supervisor uses one GPU lane across both jobs, even with concurrent-file support on Volume v2.
+
+The reader profile requires `bounds.concurrency=1`; changing it is not a supported way to launch parallel seeds. The December run qualified sequential GPU stages on v2, not multiple GPU writers. Several agent episodes can progress within a stage, which is different from running independent training jobs in parallel. [Contract](../../experiment/reader_contract.py) · [Worker settings](training-settings.md#where-the-recipe-runs)
 
 | Stage for each algorithm | Look for this evidence | If it is missing |
 |---|---|---|

@@ -1,6 +1,8 @@
 # One hosted-Tinker GRPO update, twice
 
-For the active calculator assignment, follow [Run on Tinker](../docs/workshop/tinker-calculator.md). This page documents the earlier two-case asset diagnostic and its historical proposal.
+For the current live-qualified calculator workshop, follow [Run on Tinker](../docs/workshop/tinker-calculator.md), or [compare Modal and Tinker](../docs/workshop/choose-your-route.md) before choosing. That workshop includes both GRPO and learned-critic PPO-MC, with 192 episodes per algorithm and independent checkpoint evaluation.
+
+**Historical asset diagnostic.** This page describes the earlier locally tested two-case companion and its unexecuted proposal. Its fixed two-call protocol, uniform-group early stop, actor-only built-in loss and original execution limits do not define the current calculator workflow. It has no hosted asset qualification.
 
 An asset lookup takes two model calls. First the assistant writes the arguments for `lookup_asset`. The harness executes the existing lookup and appends its result to the conversation. Then the assistant writes its final JSON answer. The independent asset verifier compares that answer with the requested asset's record. A valid lookup can still lead to a reward of zero. A malformed call produces a typed error observation. A truncated generation or missing probability ends collection without assigning a reward. [Task and verifier](../experiment/asset_task.py) · [Companion harness](hosted.py)
 
@@ -34,7 +36,7 @@ PY
 | 3/0 | 2 | 1/12 | 1/6 |
 | 3/1 | 1 | 1/12 | 1/12 |
 
-The two fragments of attempt 1 sum to 1/4. Each attempt's final reward supplies one advantage, computed by subtracting the group's mean and dividing by its sample standard deviation plus `1e-6`. For the fixture's rewards `[0, 0, 1, 1]`, the first two advantages are approximately −0.866 and the last two are +0.866. As an optional alteration, give all four attempts reward 1. The batch then has zero advantage at every position and the runner stops before backward. [Batch construction](grpo.py)
+The two fragments of attempt 1 sum to 1/4. Each attempt's final reward supplies one advantage, computed by subtracting the group's mean and dividing by its sample standard deviation plus `1e-6`. For the fixture's rewards `[0, 0, 1, 1]`, the first two advantages are approximately −0.866 and the last two are +0.866. As an optional alteration, give all four attempts reward 1. The batch then has zero advantage at every position and this historical runner stops before backward. The current calculator recipe instead retains constant groups and completes its scheduled optimizer call. [Batch construction](grpo.py) · [Current calculator learning signal](../docs/workshop/tinker-calculator.md#4-find-the-learning-signal)
 
 For a prompt `[31, 32, 33]` and sampled tokens `[42, 43]`, the model input is `[31, 32, 33, 42]`. The next-token targets are `[32, 33, 42, 43]` and the mask is `[0, 0, 1, 1]`. The first action is predicted at the last prompt position. On the next turn the tool observation enters the new prompt. Its targets get zero advantage. Each action keeps its original token ID and behavior log probability, even if rendering the next prompt changes the previous turn's serialization. Each served model call produces its own fragment.
 

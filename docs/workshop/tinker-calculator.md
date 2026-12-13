@@ -1,5 +1,7 @@
 # Run on Tinker · Train a calculator agent
 
+**Tinker route** · [Choose Modal or Tinker](choose-your-route.md) · [Shared learning guide](../learning/README.md)
+
 Can an agent decide when to call a calculator, learn from the answer it eventually gives, and still use its tools after you reload its weights? Measure the starting policy, train it twice, then give the same questions to a fresh sampling client. You can work through data preparation, the calculator and the training arithmetic on a CPU before connecting an account.
 
 | Capability | Run on Modal | Run on Tinker |
@@ -7,13 +9,44 @@ Can an agent decide when to call a calculator, learn from the answer it eventual
 | Who runs the agent? | A worker runs AutoGen, the MCP calculator and the verifier. | Your Linux client runs AutoGen, the same MCP calculator and verifier. Thinking Machines runs inference and differentiates the model. |
 | What changes during training? | Dense Llama 3.2 3B Instruct parameters. PPO-MC has a separate scalar value head. | Rank-8 attention LoRA on Qwen3.5-4B. PPO-MC has a separate LoRA client and a scalar read from two logits. |
 | What can you inspect? | Native role files, worker identities, W&B histories and paired case results. | Local JSONL with exact histories, tokens, sampled log probabilities, training rows, provider receipts and paired results. A fresh interpreter can identify a sampler by its checkpoint path. |
-| What has run? | Both algorithms completed all 384 episodes. [Modal report](../READER_QUALIFICATION_2026-12-13.md) | Both algorithms completed all 384 workshop episodes. A separate eight-episode feasibility run validated the critic before the full runs. [Tinker report](../TINKER_QUALIFICATION_2026-12-13.md) |
+| What has run? | 192 episodes per algorithm, 384 combined. [Modal report](../READER_QUALIFICATION_2026-12-13.md) | 192 workshop episodes per algorithm, 384 combined. A separate eight-episode feasibility run exercised the critic before the full runs. [Tinker report](../TINKER_QUALIFICATION_2026-12-13.md) |
 
 The same case panel and loss accounting let you study both methods. Differences in the base model, tokenizer, tool syntax, parameters, optimizer rates and serving engines prevent a controlled backend speed or accuracy comparison. Such a comparison would first need a common model, adapter, renderer and objective on both services. CMU's SkyRL Tinker-compatible API on Modal is another deployment. [Shared concepts](../learning/README.md) · [Run on Modal](../READER_TRAINING.md)
 
+## Itinerary
+
+Follow the steps below in one Linux client environment. The local exercises prepare you to inspect the hosted run; paid model execution starts in Step 6. If you are already following the Modal workshops, start this route at Step 1 so the client dependencies, plans and evidence paths agree.
+
+| Step | What you do | Check before continuing |
+|---|---|---|
+| [1 · Set up the CPU client](#1-set-up-the-cpu-client) | Install the local agent, renderer and loss dependencies | The pinned client versions and renderer load; the isolated verifier can run |
+| [2 · Freeze the questions and recipes](#2-freeze-the-questions-and-the-two-recipes) | Prepare calculator data and plans for both algorithms | Case identities, source, parameters and episode counts match your chosen allocation |
+| [3 · Follow a tool call](#3-follow-a-tool-call-through-the-verifier) | Replay the agent and verifier locally with scripted model responses | Observations reach the next prompt and the verifier scores the final answer |
+| [4 · Find the learning signal](#4-find-the-learning-signal) | Inspect masks, episode weights, GRPO advantages and the PPO-MC critic | Numerical checks pass and you can explain which targets train each role |
+| [5 · Check access and budget](#5-check-the-credited-account-and-reserve-the-batch) | Verify your own Tinker account, credit coverage and storage | The cumulative ledger covers the batch and any outstanding work |
+| [6 · Dispatch, refresh and save](#6-dispatch-refresh-and-save) | Run the diagnostic, then the two full workshops | Role updates, refreshed samplers and terminal states are acknowledged |
+| [7 · Read the result and trace an episode](#7-read-the-paired-result-and-trace-one-episode) | Inspect local receipts, reward chains and independent actor evaluation | 192 episodes per full algorithm, zero evaluation updates and paired outcomes |
+| [8 · Recover and retain evidence](#8-recover-and-retain-evidence) | Reconcile interruptions, verify exports and review expiry | Last accepted operation, retained state and remaining charges are known |
+
+## Scope and limits
+
+- **Local execution:** the agent, calculator, verifier and custom-loss calculations run on your CPU client. It must remain running and connected during hosted work. The verifier requires Linux isolation with Bubblewrap and `/usr/bin/python3.12`; installing an uv-managed interpreter alone does not create that system path. This is not a native Windows or macOS walkthrough.
+- **Account funding:** the current accounting guard admits credit-backed allocations, including the bounded same-day exception explained in Step 5 when grant expiry is unknown. It caps cumulative exposure at $250 or the smaller verified balance. A cash-only or pay-as-you-go-only account is not supported by the unchanged guard. The author's grant is not available to readers, and choosing an existing paid storage plan does not remove the credit requirement. [Accounting implementation](../../companion/accounting.py)
+- **Model and critic:** this qualified recipe fixes Qwen3.5-4B and rank-8 attention LoRA. The pinned Tinker 0.40.1 interface exposes no native scalar value-head factory, so PPO-MC learns a separate causal logit-difference critic. Its updates and reload were demonstrated, but useful value calibration is unestablished. The provider does not expose an immutable served-weight revision or physical GPU-worker identity. [Qualification and SDK review](../TINKER_QUALIFICATION_2026-12-13.md)
+- **Scheduling:** the current runner collects episodes sequentially, uses one fixed seed schedule and runs the two recipes separately. It is not a qualified parallel multi-seed launcher. A service's ability to accept concurrent requests does not establish correct experiment scheduling or cost accounting for a new campaign. [Collection loop](../../companion/workshop.py) · [Fixed recipe](../../companion/recipe.py)
+- **Evidence and recovery:** JSONL journals and checkpoints provide the evidence for this route. W&B is not required or wired into this companion. Independent actor evaluation uses a new local process and sampler client, without proving that the provider allocated a new physical worker. PPO-MC training recovery was demonstrated at a sealed collection boundary; arbitrary interrupted optimizer calls must still be reconciled before resubmission.
+- **Storage and results:** the default checkpoint TTL is six hours. The seven-day retention recorded for the December run was a separate extension. Downloaded LoRA adapters omit optimizer moments, and successful export does not demonstrate serving them on another inference stack. One seed, two updates and the reused panel establish execution, not reliable learning or generalization. [Retention and recovery](#8-recover-and-retain-evidence)
+
 ## 1. Set up the CPU client
 
-Use a Linux/WSL2 shell with Git, uv, Python 3.12, `/usr/bin/python3.12`, and Bubblewrap (`bwrap`). The original Calc-X scorer parses numerical expressions with SymPy. The adapter runs it in an isolated subprocess with read-only dependencies. Your computer needs network access for setup and a few GB for dependencies and exports. You can use this path without Modal credentials, W&B or a gated Llama download.
+Use a Linux/WSL2 shell with Git, uv, Python 3.12, `/usr/bin/python3.12`, and Bubblewrap (`bwrap`). The original Calc-X scorer parses numerical expressions with SymPy. The adapter runs it in an isolated subprocess with read-only dependencies. Your computer needs network access for setup and a few GB for dependencies and exports. You can use this path without Modal credentials, W&B or a gated Llama download. Step 5 checks the account and budget. The runner checks the selected model's availability in Step 6 before creating the training clients.
+
+Check the two system prerequisites in the existing Workbench before installation. Expect a path for `bwrap` and a Python 3.12 version. If either is missing, configure it in that Linux environment before continuing. The harness check in Step 3 also tests whether that environment permits the required isolation.
+
+```bash
+command -v bwrap
+/usr/bin/python3.12 --version
+```
 
 ```bash
 git clone https://github.com/amulyaparthasarathy/agent-lightning-grpo-ppo.git
@@ -143,7 +176,7 @@ cp "$W/review-template.json" "$review"
 
 When a credit-only operator explicitly authorizes a single UTC day with unknown grant expiry, set `expiry` to JSON `null`, `operator_verified_credit_only_today` and `no_payment_method` to `true`, and `authorization_date_utc` to the verified UTC date. Keep `covered_operations_verified` false if grant-specific terms are unavailable. Record the balance and monitor accepted operations, applicable charges, delayed usage and storage. Stop submitting if the credits disappear, billing is restricted or costs are uncovered.
 
-Use offset-aware ISO timestamps, `free` or `existing-paid` for the storage plan, and a reference to your private evidence. For each earlier unsettled attempt record its ID and your provider reconciliation in `reconciled_attempts`. Check outstanding work and competing account usage before submitting a replacement. Leave ambiguous charges reserved. Submitting a batch atomically reserves its maximum token exposure plus the stated non-token allowance. The assignment ceiling is the lower of $250 and the verified initial eligible balance net of existing obligations. A successful review records facts and submits no model work.
+Use offset-aware ISO timestamps, `free` or `existing-paid` for the storage plan, and a reference to your private evidence. For each earlier unsettled attempt record its ID and your provider reconciliation in `reconciled_attempts`. Check outstanding work and competing account usage before submitting a replacement. Leave ambiguous charges reserved. Submitting a batch atomically reserves its maximum token exposure plus the stated non-token allowance. The current guard caps the assignment at the lower of $250 and the verified initial eligible balance net of existing obligations. This is an implementation ceiling, not a requirement to have or spend $250, and it does not grant access to the author's credits. Use your own funded allocation. A successful review records facts and submits no model work.
 
 ## 6. Dispatch, refresh and save
 
@@ -285,7 +318,7 @@ fixed="$W/ppo-mc-$(git rev-parse --short HEAD).json"
 
 The CPU client checks that the numerical recipe, panel, verifier, model configuration and client lock still match. It feeds every completed episode's accepted samples through the current renderer, agent, calculator and verifier, comparing the exact prompt, sampling settings, agent messages and terminal answer. A mismatch fails before a new financial reservation or service session. A successful recovery opens the sealed role states with their optimizer moments. It also opens the original collection sampler and consumes any retained partial-collection turns at the same prompt and seed. The first unseen turn requires a new provider request. The original and replacement journals and financial holds survive independently. [Replay checks](../../companion/replay.py)
 
-Terminal adapters download into `actor-export/` and, for PPO-MC, `critic-export/`. The export event records each file's byte count and SHA-256. Keep the exports, plans and receipts together. The rank-8 export contains adapter tensors and a PEFT configuration. Keep the base model name and tokenizer revision from the plan alongside them. The downloaded adapters omit the optimizer moments. External weights support later use of the adapter. The hosted native states carry optimizer state for their TTL. Check the provider-reported expiry of every state and the remaining storage obligation. The recipe requests a six-hour TTL. Back up exports before expiry and retain private evidence while charges settle.
+Terminal adapters download into `actor-export/` and, for PPO-MC, `critic-export/`. The export event records each file's byte count and SHA-256. Keep the exports, plans and receipts together. The rank-8 export contains adapter tensors and a PEFT configuration. Keep the base model name and tokenizer revision from the plan alongside them. The downloaded adapters omit the optimizer moments. External weights preserve the adapter for later use, but loading and serving it on another inference stack remains a separate compatibility check. The hosted native states carry optimizer state for their TTL. Check the provider-reported expiry of every state and the remaining storage obligation. The recipe requests a six-hour TTL; the December qualification's seven-day terminal retention was separately arranged and does not apply to a new run. Back up exports before expiry and retain private evidence while charges settle.
 
 ```bash
 "$PY" - "$ATTEMPT" <<'PY'
@@ -315,3 +348,5 @@ read -r -p 'Private reconciliation evidence reference: ' receipt
 ```
 
 Results, optimizer receipts, credit application and first-time-reader usability answer different questions. Publish the redacted counts, methods and measured limits. Keep raw account identities and signed download URLs private.
+
+**Workshop complete** when you can trace a scored episode to its update, identify the independently evaluated checkpoint, explain the paired changes and account for retained artifacts and outstanding charges. Return to the [shared results lesson](../learning/07-read-the-experiment-results.md) to interpret the measurements, or [compare the two training routes](choose-your-route.md) before choosing another experiment.
