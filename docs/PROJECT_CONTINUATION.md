@@ -12,8 +12,7 @@ Read [AGENTS.md](../AGENTS.md), then the [project plan](PROJECT_PLAN.md). This f
 
 **Account recheck, December 13 at 09:08 UTC.** On PR #22 head `d045e3b6e21ed25500361c3b1a957a4f5206bfca` the CLI and SDK independently authenticated to the same organization using the stored Workbench login with `TINKER_API_KEY` unset. The service reported Qwen3.5-4B trainable and sampleable. Read-only billing, storage and outstanding-work checks succeeded. The regenerated local feasibility and both workshop plans matched their frozen inputs at this head. The existing CPU results still apply. Private readbacks are retained outside Git.
 
-**Next action.** Obtain the remaining eligible grant balance after obligations, its exact expiry with timezone and grant-specific operation coverage from the account's Billing page or award notice. The available SDK billing methods expose usage and projected storage rates. The initial credit ceiling remains unverified. Once the grant terms establish headroom, refresh the readbacks, reserve the eight-episode PPO-MC feasibility batch in the existing ledger and proceed under the standing mandate. The assignment has zero submitted batches, charges or outstanding exposure. No hosted session or checkpoint was created. Modal remains closed.
-
+**December 13 live execution.** The operator verified $250 available, $0 due and no payment card, and authorized credit-only dispatch today without an exact expiry. At source `53cf511` the eight-episode feasibility passed. Both exported adapters were checked and the independent critic prediction matched exactly. The full GRPO allocation started with the diagnostic hold intact. Next, finish the two 192-episode allocations, verify final exports and reconcile delayed billing. [Measured diagnostic](TINKER_QUALIFICATION_2026-12-13.md)
 
 ### Prior Modal workshop delivery
 

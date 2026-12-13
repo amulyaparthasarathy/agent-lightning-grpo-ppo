@@ -93,14 +93,14 @@ For a successful episode with an old value of 0.4 the return is 1 and the raw ad
 
 ## 5. Check the credited account and reserve the batch
 
-Authenticate locally using the SDK or the Workbench secret mechanism. Keep account records under the private workshop directory. These readbacks identify the organization and current storage. The SDK billing usage view reports gross estimated usage and can lag. Use the account's Billing → Balance and grant terms for eligible credit, exact expiry and continuing obligations.
+Authenticate locally using the SDK or the Workbench secret mechanism. Keep account records under the private workshop directory. These readbacks identify the organization and current storage. The SDK billing usage view reports gross estimated usage and can lag. Check Billing → Balance for available credit and due amounts. Record a documented grant expiry when available. For this qualification the owner verified the balance and explicitly authorized credit-only operation that day, with no payment method and free storage. The deadline in the ledger describes the dispatch window, not a promised grant expiry.
 
 ```bash
 export TK="$(dirname "$PY")/tinker"
 "$TK" auth login  # only when a credential is not already connected
 "$TK" --format json auth whoami > "$W/identity.json"
 "$TK" --format json billing checkpoint-storage > "$W/storage.json"
-end=$(date -u +%Y-%m-%dT%H:00:00Z)
+end=$(date -u -d '1 hour hence' +%Y-%m-%dT%H:00:00Z)
 start=$(date -u -d '48 hours ago' +%Y-%m-%dT%H:00:00Z)
 "$TK" --format json billing usage "$start" "$end" > "$W/usage.json"
 "$PY" -m companion.accounting status
@@ -127,6 +127,8 @@ cp "$W/review-template.json" "$review"
 "${EDITOR:-vi}" "$review"
 "$PY" -m companion.accounting review "$review"
 ```
+
+When a credit-only operator explicitly authorizes a single UTC day with unknown grant expiry, set `expiry` to JSON `null`, `operator_verified_credit_only_today` and `no_payment_method` to `true`, and `authorization_date_utc` to the verified UTC date. Keep `covered_operations_verified` false if grant-specific terms are unavailable. Record the balance and monitor accepted operations, applicable charges, delayed usage and storage. Stop submitting if the credits disappear, billing is restricted or costs are uncovered.
 
 Use offset-aware ISO timestamps, `free` or `existing-paid` for the storage plan, and a reference to your private evidence. For each earlier unsettled attempt record its ID and your provider reconciliation in `reconciled_attempts`. Check outstanding work and competing account usage before submitting a replacement. Leave ambiguous charges reserved. Submitting a batch atomically reserves its maximum token exposure plus the stated non-token allowance. The assignment ceiling is the lower of $250 and the verified initial eligible balance net of existing obligations. A successful review records facts and submits no model work.
 

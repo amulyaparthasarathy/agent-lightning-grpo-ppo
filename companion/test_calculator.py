@@ -219,6 +219,24 @@ class Method(unittest.TestCase):
 
 
 class Accounting(unittest.TestCase):
+    def test_same_day_credit_authority(self):
+        checked = "2026-12-13T22:30:00+00:00"
+        facts = dict(
+            checked_at=checked,
+            authorization_date_utc="2026-12-13",
+            operator_verified_credit_only_today=True,
+            storage_plan="free",
+            no_payment_method=True,
+        )
+        self.assertTrue(money.same_day_credit(facts))
+        for change in (
+            {"authorization_date_utc": "2026-12-12"},
+            {"operator_verified_credit_only_today": False},
+            {"no_payment_method": False},
+            {"storage_plan": "existing-paid"},
+        ):
+            self.assertFalse(money.same_day_credit({**facts, **change}))
+
     def test_hold_across_attempts_ambiguous_submissions_and_settlement(self):
         plan = dict(
             groups=GROUPS,

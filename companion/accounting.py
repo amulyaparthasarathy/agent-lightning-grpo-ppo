@@ -46,10 +46,13 @@ def timestamp(value):
 
 
 def same_day_credit(facts):
-    return (facts.get("operator_verified_credit_only_today") is True
-            and facts.get("storage_plan") == "free"
-            and facts.get("no_payment_method") is True
-            and facts.get("authorization_date_utc") == timestamp(facts["checked_at"]).astimezone(UTC).date().isoformat())
+    checked_day = timestamp(facts["checked_at"]).astimezone(UTC).date().isoformat()
+    return (
+        facts.get("operator_verified_credit_only_today") is True
+        and facts.get("storage_plan") == "free"
+        and facts.get("no_payment_method") is True
+        and facts.get("authorization_date_utc") == checked_day
+    )
 
 
 def review(facts):

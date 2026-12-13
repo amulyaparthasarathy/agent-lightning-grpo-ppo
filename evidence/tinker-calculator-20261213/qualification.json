@@ -1,0 +1,212 @@
+[
+  {
+    "source": "53cf511f0eba84b1f0c1bca65fd764077de2a1ec",
+    "provider_model": {
+      "arch": null,
+      "model_name": "Qwen/Qwen3.5-4B",
+      "tokenizer_id": "Qwen/Qwen3.5-4B"
+    },
+    "token_accounting": {
+      "prefill": 5016,
+      "sampled": 2944,
+      "training_upper_estimate": 41361,
+      "all_prefill_uncached_usd": 0.032456657
+    },
+    "critic_restore_max_absolute_delta": 0.0,
+    "plan": "13e7ab3acffef9442fc508e0622471a1fbe1c95d4b487212920841069f1787ca",
+    "kind": "feasibility",
+    "algorithm": "ppo-mc",
+    "start": "2026-12-13T12:29:13.733195+00:00",
+    "end": "2026-12-13T12:32:29.280807+00:00",
+    "stages": {
+      "baseline": {
+        "episodes": 2,
+        "correct": 2
+      },
+      "training-1": {
+        "episodes": 4,
+        "correct": 2
+      },
+      "checkpoint-eval": {
+        "episodes": 2,
+        "correct": 1
+      }
+    },
+    "episodes": 8,
+    "optimizer_calls": {
+      "actor": 1,
+      "critic": 1
+    },
+    "evaluation_updates": 0,
+    "paired": {
+      "ape210k__00587990": {
+        "before": 1,
+        "after": 0
+      },
+      "svamp__chal-520": {
+        "before": 1,
+        "after": 1
+      }
+    },
+    "gains": [],
+    "regressions": [
+      "ape210k__00587990"
+    ],
+    "training": [
+      {
+        "step": 1,
+        "group_rewards": {
+          "ape210k__00444672": [
+            0,
+            1,
+            1,
+            0
+          ]
+        },
+        "fragments": 6,
+        "action_tokens": 1791,
+        "cached_value_range": [
+          -5.25,
+          22.1875
+        ],
+        "updates": [
+          {
+            "role": "critic",
+            "loss": 8.62876033782959,
+            "optimizer_metrics": {
+              "unclipped_grad_l2:mean": 58.8860969543457
+            }
+          },
+          {
+            "role": "actor",
+            "loss": 0.005014978349208832,
+            "optimizer_metrics": {
+              "unclipped_grad_l2:mean": 0.39336511492729187
+            }
+          }
+        ]
+      }
+    ],
+    "trace": {
+      "episode": "training-1/ape210k__00444672/0",
+      "observations": [
+        [
+          {
+            "content": "6.0",
+            "is_error": false,
+            "name": "calculate"
+          }
+        ]
+      ],
+      "answer": "6 cm",
+      "reward": 0,
+      "rows": [
+        {
+          "context_targets": 388,
+          "generated": 437,
+          "token_weight": 0.0005605381165919282,
+          "first_sample_logp": -4.762561321258545,
+          "first_old_logp": -4.762561321258545,
+          "first_advantage": -0.5858479142189026,
+          "first_old_value": 3.5625
+        },
+        {
+          "context_targets": 438,
+          "generated": 9,
+          "token_weight": 0.0005605381165919282,
+          "first_sample_logp": -0.2170315384864807,
+          "first_old_logp": -0.2170315384864807,
+          "first_advantage": -0.6016520857810974,
+          "first_old_value": 3.625
+        }
+      ],
+      "total_weight": 0.24999999999999997,
+      "collection": 1,
+      "updates": [
+        "critic",
+        "actor"
+      ],
+      "gains": 0,
+      "regressions": 1,
+      "baseline_correct": 2,
+      "reload_correct": 1,
+      "tool_calls": [
+        {
+          "name": "calculate",
+          "arguments": {
+            "expression": "96/16"
+          }
+        }
+      ]
+    },
+    "critic_reload_count": 1,
+    "fresh_evaluation_process": true,
+    "checkpoints": [
+      {
+        "role": "actor",
+        "step": 0,
+        "type": "sampler",
+        "bytes": 28779298,
+        "expires": "2026-12-13T18:30:00.482217Z"
+      },
+      {
+        "role": "actor",
+        "step": 1,
+        "type": "training",
+        "bytes": 86209574,
+        "expires": "2026-12-13T18:30:57.882431Z"
+      },
+      {
+        "role": "critic",
+        "step": 1,
+        "type": "training",
+        "bytes": 86209574,
+        "expires": "2026-12-13T18:30:59.751272Z"
+      },
+      {
+        "role": "actor",
+        "step": 1,
+        "type": "sampler",
+        "bytes": 28779298,
+        "expires": "2026-12-13T18:31:10.197718Z"
+      },
+      {
+        "role": "actor",
+        "step": 1,
+        "type": "external",
+        "bytes": 28749996,
+        "expires": "2026-12-13T18:31:18.533792Z"
+      },
+      {
+        "role": "critic",
+        "step": 1,
+        "type": "external",
+        "bytes": 28749996,
+        "expires": "2026-12-13T18:31:20.664180Z"
+      }
+    ],
+    "exports": {
+      "actor": {
+        "adapter_config.json": {
+          "bytes": 933,
+          "sha256": "93adb2b242fd09f3b1d800073f191237672386be4a27e5e276953e518d25717d"
+        },
+        "adapter_model.safetensors": {
+          "bytes": 28749063,
+          "sha256": "0af2b76c9d4d7f18131308cdd279b74c8a732d46b5b0cd6e03ac60fbcfd1fa59"
+        }
+      },
+      "critic": {
+        "adapter_config.json": {
+          "bytes": 933,
+          "sha256": "93adb2b242fd09f3b1d800073f191237672386be4a27e5e276953e518d25717d"
+        },
+        "adapter_model.safetensors": {
+          "bytes": 28749063,
+          "sha256": "0368ef076a36e3e8f11922b7ec5f680dbe44d6cd79646de37efba5ac8bd5b28e"
+        }
+      }
+    },
+    "journal_sha256": "a21f25f0bd5298aa93c491f7c044b92ec9be53b5760316dc1f8fdd645105bbbf"
+  }
+]
