@@ -45,8 +45,15 @@ def timestamp(value):
     return t
 
 
+def same_day_credit(facts):
+    return (facts.get("operator_verified_credit_only_today") is True
+            and facts.get("storage_plan") == "free"
+            and facts.get("no_payment_method") is True
+            and facts.get("authorization_date_utc") == timestamp(facts["checked_at"]).astimezone(UTC).date().isoformat())
+
+
 def review(facts):
-    for field in ("account_reference", "evidence", "storage_plan", "expiry", "checked_at"):
+    for field in ("account_reference", "evidence", "storage_plan", "checked_at"):
         if not facts.get(field):
             raise ValueError(f"Missing verified account field {field}")
     for field in (
@@ -63,13 +70,15 @@ def review(facts):
         raise ValueError("Record gross prices before credits")
     if (
         facts["no_overage_required"] is not True
-        or facts["covered_operations_verified"] is not True
+        or (facts.get("covered_operations_verified") is not True and not same_day_credit(facts))
         or facts["storage_plan"] not in ("free", "existing-paid")
         or facts["storage_headroom_bytes"] <= 0
         or facts["storage_free_slots"] <= 0
     ):
         raise ValueError("Verify credit coverage, storage and overage settings")
-    if timestamp(facts["expiry"]) <= timestamp(facts["checked_at"]):
+    if not facts.get("expiry") and not same_day_credit(facts):
+        raise ValueError("An expiry or explicit same-day credit authorization is required")
+    if facts.get("expiry") and timestamp(facts["expiry"]) <= timestamp(facts["checked_at"]):
         raise ValueError("Credit has expired")
     with transaction() as db:
         first = db.execute("SELECT facts FROM reviews ORDER BY id LIMIT 1").fetchone()
@@ -125,10 +134,12 @@ def reserve(attempt, plan_hash, plan, remaining_eval=None, start_step=0):
             slots = 1
         if facts["storage_free_slots"] < slots or facts["storage_headroom_bytes"] < slots * 10**9:
             raise ValueError("Insufficient checkpoint storage headroom")
-        deadline = min(
-            now + timedelta(hours=8),
-            timestamp(facts["expiry"]) - timedelta(seconds=plan["ttl_seconds"] + 1800),
-        )
+        deadline = now + timedelta(hours=8)
+        if same_day_credit(facts):
+            day_start = timestamp(facts["checked_at"]).astimezone(UTC).replace(hour=0, minute=0, second=0, microsecond=0)
+            deadline = min(deadline, day_start + timedelta(days=1))
+        if facts.get("expiry"):
+            deadline = min(deadline, timestamp(facts["expiry"]) - timedelta(seconds=plan["ttl_seconds"] + 1800))
         if cost > limit or deadline <= now:
             raise ValueError("Insufficient unreserved credit or expiry margin")
         db.execute(
