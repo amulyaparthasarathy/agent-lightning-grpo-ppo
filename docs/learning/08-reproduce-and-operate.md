@@ -1,5 +1,7 @@
 # 8. Run and adapt an agent-training workflow
 
+Choose [Run on Modal](../READER_TRAINING.md) or [Run on Tinker](../workshop/tinker-calculator.md) for the calculator workshop. Both routes have live GRPO and learned-critic PPO-MC evidence.
+
 **Start the [reader-owned cloud workshop](../READER_TRAINING.md) for hands-on operation.** It takes you from a clean checkout and your own accounts through model preparation, baseline evaluation, training, fresh-worker checkpoint evaluation and evidence collection. Workshop 2 is an optional local rehearsal. This chapter connects those operations to the mechanics and historical results you already studied.
 
 | Reader path | Start here | What you take away |

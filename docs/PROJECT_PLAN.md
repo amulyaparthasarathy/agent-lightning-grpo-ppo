@@ -1,6 +1,6 @@
 # Project plan: training language models for agent use
 
-**Version 1.5, December 12, 2026 UTC.** This is the shared implementation plan for the owner, ChatGPT, Codex, and other contributing agents. [Current continuation](PROJECT_CONTINUATION.md) records progress and the next action. [Agent instructions](../AGENTS.md) provide the session entry point.
+**Version 1.6, December 13, 2026 UTC.** This is the shared implementation plan for the owner, ChatGPT, Codex, and other contributing agents. [Current continuation](PROJECT_CONTINUATION.md) records progress and the next action. [Agent instructions](../AGENTS.md) provide the session entry point.
 
 ## 1. Goal and completion standard
 
@@ -41,10 +41,10 @@ The repository is already public. This is an educational revision of that public
 | Reuse completed experiments | Treat the evidence map in Section 4 as source material, not work to rerun. |
 | Add task-specific breadth through recovery PPO-MC | M5 preparation is deferred until separately assigned by the owner. M6 execution requires separate authorization of the resulting proposal. |
 | Defer the proposed SFT experiment | PR #14 stays a separate optional intervention. Its proposed budget and CPU results are not full-size execution authority or evidence. |
-| Keep new execution bounded | No automatic extra seeds, longer runs, final-panel evaluation, retries, or changes to the learning algorithm. |
+| Keep new execution bounded | Preserve the selected seed and workload. For the Tinker workshop, reconcile accepted work and reserve exposure before cause-directed technical recovery. |
 | Maintain durable continuity | Keep stable direction here and mutable progress in `PROJECT_CONTINUATION.md`. Update both only when their respective content changes. |
 | Adopt CMU-inspired practical teaching | Supply complete runnable examples, expected outputs, reproducible figures, and interpretation exercises within the existing structure. |
-| Keep one active implementation workstream | The owner selects the next experimental objective after core guide closeout. Preserve the implemented, locally tested hosted-Tinker companion in PR #22 pending that decision. [Scope and decision](#hosted-tinker-companion) |
+| Keep one active implementation workstream | The owner selected and completed calculator GRPO and learned-critic PPO-MC on hosted Tinker in PR #22. Closeout remains open; new execution requires a new assignment. [Scope and decision](#hosted-tinker-companion) |
 
 The owner authorized creation, revision, and merge of PR #15 after final review. It does not turn every future milestone into an unrestricted implementation or spending mandate. An agent continues the work assigned by the owner and preserves any applicable standing authorization.
 
@@ -239,7 +239,7 @@ Introduce the following ownership comparison in Modules 3/9, and link the [seque
 |---|---|---|---|
 | Existing lab | Harness, Agent Lightning adapters, matched GRPO/PPO-MC | VERL and vLLM | Modal |
 | CMU assignment | scottyrl harness and student training/data code | Tinker-compatible API, SkyRL, Megatron, vLLM | Modal |
-| Hosted-Tinker companion (locally tested) | Our adapted harness, verifier, advantages, loss, and evaluation | Thinking Machines' service through the Tinker API | Managed by Thinking Machines |
+| Hosted Tinker calculator (live-qualified) | Our adapted harness, verifier, advantages, loss, and evaluation | Thinking Machines' service through the Tinker API | Managed by Thinking Machines |
 
 CMU's [deployment guide](https://github.com/cmu-agents/assignment-3/blob/88d1b1fa2aea58938d6d251847ce5559c4ac6558/skyrl_tinker_modal/README.md) uses Tinker-compatible APIs on Modal. These are different layers, not interchangeable providers. Hosted Tinker's [current overview](https://tinker-docs.thinkingmachines.ai/tinker/) describes LoRA training; its [model catalog](https://tinker-docs.thinkingmachines.ai/tinker/models.json) did not establish support for this lab's exact pinned Llama checkpoint at the November 26 review. The companion proposal records its own model selection.
 
@@ -249,9 +249,9 @@ A loss named `ppo` is an actor surrogate, not proof that this lab's learned-crit
 
 ### Hosted-Tinker companion
 
-The owner reports a $250 credit grant that may expire December 15, 2026. The remaining balance, exact expiry and grant-specific eligibility are unverified. Published prices can support a cost estimate. Only account-specific evidence can establish available credit and applicable terms.
+[PR #22](https://github.com/amulyaparthasarathy/agent-lightning-grpo-ppo/pull/22) delivers the comparable calculator workshop. Retain the frozen Modal question groups, independent verifier, bounded agent loop and whole-collection reductions. Each algorithm requires 64 baseline episodes, two 8 × 4 training collections and 64 independent reload episodes. Each makes two actor optimizer calls. PPO-MC also makes two learned critic calls using cached pre-update values. Report provider, model, adapter, value parameterization and observability differences. [Learner path](workshop/tinker-calculator.md)
 
-The original parallel preparation produced a runnable GRPO companion and one bounded proposal. The owner now prefers sequential execution. Preserve `hosted-tinker-grpo` in [PR #22](https://github.com/amulyaparthasarathy/agent-lightning-grpo-ppo/pull/22) until the owner selects and authorizes further work. The companion reports local tests, including mocked sampling and optimization. Hosted behavior remains unqualified and the proposed $0.02 gross maximum is unauthorized. The [continuation](PROJECT_CONTINUATION.md) records its executable source and review head. Keep the recovery PPO-MC goal independent of the companion.
+The owner authorized cumulative gross Tinker exposure up to the lesser of USD 250 and verified eligible starting credit after obligations. On December 13 the owner verified $250 available, $0 due and no payment card and explicitly authorized same-day dispatch with unknown grant expiry and unpublished coverage terms. Check operation acceptance, pricing, delayed usage and free storage headroom. Stop new paid work on a billing restriction, unavailable credits or evidence of uncovered charges. Count probes, incomplete submissions, recovery, evaluation, retention and export in one persistent ledger. Reserve delayed and outstanding charges before each batch. No funds, paid plan changes, overage or new Modal dispatch. Keep the historical asset proposal and Modal closeout. Both calculator algorithms completed the declared workload, with qualification evidence reviewed in PR #22. The dated report records the source repair and optimizer-state continuation, paired results, exports, free retention and outstanding billing hold. The calculator qualification is closed to further paid dispatch. Recovery-specific PPO-MC and PR #14 stay deferred. [Qualification report](TINKER_QUALIFICATION_2026-12-13.md)
 
 ## 4. Existing experiments to teach from
 
@@ -311,7 +311,7 @@ Acceptance: examples and formulas match the actual masks, normalization, advanta
 
 ### M3. Make execution and task adaptation teachable
 
-Develop Modules 9–10 from the existing reader and adaptation procedures. Keep the canonical commands in one maintained procedure and link from the narrative instead of creating conflicting copies. Show the three reader paths explicitly, and explain backend ownership. The hosted companion stays paused during this work.
+Develop Modules 9–10 from the existing reader and adaptation procedures. Keep the canonical commands in one maintained procedure and link from the narrative instead of creating conflicting copies. Show the three reader paths explicitly, and explain backend ownership. The completed Tinker assignment extends these modules through the calculator workshop.
 
 Acceptance: steps identify the terminal/environment, prerequisites, exact input, expected output/evidence, cost boundary, and relevant failure diagnosis. Public readers can complete the offline route without private resources. Paid commands are explained and locally checked where applicable; running them is not a documentation acceptance gate. The local client and remote GPU dependencies remain separate.
 
@@ -447,8 +447,8 @@ The plan owns intent and acceptance criteria. The continuation owns present prog
 Continue amulyaparthasarathy/agent-lightning-grpo-ppo using AGENTS.md,
 docs/PROJECT_PLAN.md, and docs/PROJECT_CONTINUATION.md.
 Inspect live GitHub and local changes first. The core guide is complete.
-The owner selects the next experimental objective. Keep Tinker, recovery
-PPO-MC and other deferred work paused pending a specific assignment.
+Reconcile the qualified calculator Tinker assignment's delayed usage and applied credits, and review artifact retention. Keep outstanding gross usage reserved until reconciled. Await the owner's next experimental objective.
+Keep Modal closed and recovery-specific PPO-MC deferred.
 Update the continuation with actual work, checks, authority, and one next action.
 ```
 
@@ -456,7 +456,7 @@ That instruction points an agent to the plan. It does not itself authorize paid 
 
 ## 9. Deferred work and reopening conditions
 
-Witness SFT execution or merge, additional recovery GRPO seeds, the full recovery study, extended PPO studies, final-panel model evaluation, other alternative backends, resumed-training qualification and new deployment or export campaigns remain deferred. The [bounded hosted-Tinker companion](#hosted-tinker-companion) remains paused in PR #22 pending an owner decision. Hosted execution requires a separate owner decision on its exact proposal.
+Witness SFT execution or merge, additional recovery GRPO seeds, the full recovery study, extended PPO studies, final-panel model evaluation, other alternative backends, resumed-training qualification and new deployment or export campaigns remain deferred. The completed [calculator Tinker assignment](#hosted-tinker-companion) exported its own adapters and retained its evidence. New paid dispatch requires a new assignment.
 
 Do not keep these as mandatory unfinished tasks in the educational release. Mention them as possible future work with their uncertainties. Reopen one only when its learning or engineering value justifies the time/cost and the owner selects it.
 

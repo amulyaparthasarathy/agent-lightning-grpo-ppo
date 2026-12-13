@@ -1,5 +1,7 @@
 # Run agent training in your own Modal environment
 
+Choose [Run on Tinker](workshop/tinker-calculator.md) for the live-qualified Qwen LoRA route, or continue below for the live-qualified Modal workshop. Both use the calculator case panel.
+
 **Start with [Workshop 1 · Prepare the local workspace](workshop/01-local-workspace.md), then follow Workshops 3–9.** You will create your own training allocation, prepare a model and calculator tasks, measure a baseline, train, and inspect an independent evaluation of the saved weights. The instructions assume basic Python and a Unix terminal, with the reinforcement-learning explanations linked when they become useful.
 
 The recipe pairs group relative policy optimization (GRPO) and a Monte Carlo form of proximal policy optimization (PPO-MC) using the same pinned Llama 3.2 3B Instruct model. Each algorithm gets a 64-case baseline, two training updates and a separate 64-case checkpoint evaluation. A supervisor schedules the six stages on one GPU lane. You will use the existing public reader client throughout. The [eight chapters](learning/README.md) explain the mechanics and measured results.

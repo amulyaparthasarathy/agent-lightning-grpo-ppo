@@ -6,6 +6,18 @@ Read [AGENTS.md](../AGENTS.md), then the [project plan](PROJECT_PLAN.md). This f
 
 ## Resume here
 
+**Live-qualified and reviewed for integration.** [PR #22](https://github.com/amulyaparthasarathy/agent-lightning-grpo-ppo/pull/22) delivers the [hosted Tinker calculator workshop](workshop/tinker-calculator.md). Main was verified at PR #31 merge `62afaf7b7a029b973f935b765926cd8a9d18c531`. The original companion at `7ef1355`, implementation at `4686e9b` and account recheck at `d045e3b` led to the live runs at `53cf511` and PPO-MC recovery at `ede6236`. No Modal workload was dispatched.
+
+**Runs and recovery.** Eight PPO-MC diagnostic episodes preceded 192 GRPO and 192 PPO-MC workshop episodes. Both algorithms took two actor steps, PPO-MC also took two critic steps, and evaluation took zero. GRPO scored 51 → 55 out of 64. PPO-MC scored 51 → 53. A parallel tool envelope interrupted PPO-MC during collection 2. The corrected single-call adapter replayed all 101 completed episodes, restored both role optimizers and reused all nine returned samples from the partial collection. The independent terminal critic readback and both actor reload evaluations succeeded. The original 20 focused CPU tests, two accounting tests, new harness regression and three reload tests are recorded in the [dated report](TINKER_QUALIFICATION_2026-12-13.md).
+
+**Financial and artifact disposition.** Starting eligible credit was $250, with no card. The owner authorized credit-only operations on December 13 with unknown expiry. The account usage API returned zero event rows. Posted usage and applied credits were still unobservable. Total outstanding gross reservations are $12.493639. All sessions closed. Private attempt archives and verified adapters are on persistent Workbench storage. The two terminal samplers and three role states have verified free retention through December 20 UTC. Temporary snapshots retain their six-hour TTL.
+
+**Independent merge review.** Review of `0ca4e45f7da9ff585c341932bff63262ab056b51` inspected the calculator adapter, objective and critic implementation, source-bound replay and recovery, accounting guards, tests, workshop and committed evidence. The two execution revisions remain distinct; the subsequent changes to `accounting.py` and `workshop.py` are formatting only. Independent aggregate checks reconciled 392 episodes (including the eight-episode feasibility run), all paired case scores and gains/regressions, collection rewards, optimizer counts, finite metrics, the three published fragment examples and their episode weights (1/32 for each full workshop, 1/4 for feasibility), token-cost arithmetic, $12.493639 in reservations and 316,187,303 retained checkpoint bytes. GitHub returned no combined commit status contexts. No fresh local test suite was run in this review because direct Git cloning was unavailable. The reported execution and CPU tests are Codex's recorded results, not rerun results. No private raw journals, provider account state or actual adapter files were independently queried. No new cloud operations were submitted. No merge blocker was found; final documentation-only cleanup directs fresh readers to the canonical checkout and closes the completed execution assignment.
+
+**Next action.** Reconcile delayed usage and applied credits against the existing ledger when visible. Review the Modal retention deadline and Tinker's terminal checkpoint retention through December 20 at 13:23 UTC. The completed Modal and Tinker workloads are closed to further paid dispatch. Await the owner's next experimental objective.
+
+### Prior Modal workshop delivery
+
 **Public cloud-workshop refinement.** [PR #29](https://github.com/amulyaparthasarathy/agent-lightning-grpo-ppo/pull/29) implements the owner's December 12 assignment to make this public repository the place a reader recreates the experiment in their own environment. Begin at the [workshop index](READER_TRAINING.md). The main route goes from Workshop 1 directly to Workshops 3–9; Workshop 2 is optional local practice. Shared session setup and recovery support either route. The learner content and local walkthrough were validated at `108a6fdb44b575ed1cadb68d5abd83e33f5340cc`; the subsequent continuation-only commit records those results.
 
 **Implementation scope.** Improve the existing public matched reader workflow in place. Its launcher is `scripts/reader_training.py`. The calculator allocation runs six stages across GRPO and PPO-MC, including a baseline, two-update training, and fresh-worker reload for each. The older private repository's separate Phase 1 workshop and spending proposals do not define this public allocation.
@@ -14,7 +26,7 @@ Read [AGENTS.md](../AGENTS.md), then the [project plan](PROJECT_PLAN.md). This f
 
 **Independent merge review.** Review of head `ecd4e0884b34612aedb262425c61eb03c18e870d` found no blocker. The reader overlay matches the successful execution source. Forty-three reader contract/evidence tests and twenty-two dependency/readback tests passed with network transport denied. The real-wheel fixture regression was skipped because its local fixtures were unavailable. The provenance test initially rejected the review's shallow clone, then passed after the canonical history was fetched. All 93 local file links in changed Markdown resolved, and `git diff --check` passed. Aggregate episode counts, paired outcomes, hosted metric counts, checkpoint byte totals and cost arithmetic reconciled. GitHub reported no attached CI checks. This review did not requery Modal or W&B, inspect the private raw trace collection, or launch compute.
 
-**Closeout and next action.** All five owned apps stopped. Gross posted usage for both attempts was $5.74908409 at 04:14 UTC. Accounting holds for delayed billing, one-day storage and collection total $2.82. The $40 Modal assignment is closed to dispatch. Review retained checkpoints, failed-attempt evidence and charges by **December 14 at 01:47 UTC**. The next research action is to review the exact hosted-Tinker proposal in PR #22 for a separate paid decision. The companion passed nine local tests in its own worktree. PR #30 continues to track multi-seed and parallel execution.
+**Closeout and next action.** All five owned apps stopped. Gross posted usage for both attempts was $5.74908409 at 04:14 UTC. Accounting holds for delayed billing, one-day storage and collection total $2.82. The $40 Modal assignment is closed to dispatch. Review retained checkpoints, failed-attempt evidence and charges by **December 14 at 01:47 UTC**. The earlier two-cent asset proposal is historical. The calculator assignment above records the completed Tinker authorization, not a new dispatch mandate. The companion passed nine local tests in its own worktree. PR #30 continues to track multi-seed and parallel execution.
 
 **Previous workshop integration.** [PR #28](https://github.com/amulyaparthasarathy/agent-lightning-grpo-ppo/pull/28) merged at `975fb1eaac662aa3b5524f2d5d30dfde04e0fb4d`. Its merge record identifies the final head `82d6aab7a98047432122e5656e7ab78ed04aa147` and two checked practice-plan hashes. The prior independent review and its monitoring correction remain recorded below.
 
@@ -34,7 +46,7 @@ The earlier M7 walkthrough found no blocking documentation gap at that time. Fir
 
 ### Hosted-Tinker companion prepared locally
 
-Preserve `hosted-tinker-grpo` in [PR #22](https://github.com/amulyaparthasarathy/agent-lightning-grpo-ppo/pull/22). Executable source `111ed8518ce28a26bf641376e09ab343b6aa17ce`, PR head `7ef13551d27b66a75310a3dc35ae5476406ee919`. The companion reports nine local tests with real tokenizer/SDK inputs and mocked service operations. It has no hosted execution. Its proposed $0.02 gross maximum is unauthorized. The reported grant balance, expiry and eligibility remain unverified. The optional Tinker SDK 0.40.1 is on main through PR #19. CMU’s SkyRL deployment on Modal uses Tinker-compatible APIs. [Companion scope and provider comparison](PROJECT_PLAN.md#cmu-and-tinker-references)
+The historical asset implementation is in [PR #22](https://github.com/amulyaparthasarathy/agent-lightning-grpo-ppo/pull/22). Executable source `111ed8518ce28a26bf641376e09ab343b6aa17ce`, PR head `7ef13551d27b66a75310a3dc35ae5476406ee919`. The companion reports nine local tests with real tokenizer/SDK inputs and mocked service operations. It has no hosted execution. Its $0.02 asset-only proposal was superseded by the calculator assignment. The reported grant balance, expiry and eligibility remain unverified. The optional Tinker SDK 0.40.1 is on main through PR #19. CMU’s SkyRL deployment on Modal uses Tinker-compatible APIs. [Companion scope and provider comparison](PROJECT_PLAN.md#cmu-and-tinker-references)
 
 ## Repository snapshot and delivery
 
@@ -78,7 +90,7 @@ Preserve `hosted-tinker-grpo` in [PR #22](https://github.com/amulyaparthasarathy
 5. Witness SFT PR #14, additional recovery GRPO seeds, long studies, and final-panel model evaluation are deferred.
 6. A functional pipeline is not a promise of useful learning, fresh-holdout generalization, or arbitrary-seed reproducibility.
 7. Provide a complete copyable reference path and optional challenges; reproduce figures from existing public evidence. A notebook, if added, shares the command-line calculations.
-8. Hosted Tinker is the next research priority. Paid execution awaits a separate mandate. Recovery-specific PPO-MC remains deferred.
+8. The calculator assignment completed bounded hosted Tinker execution. New paid work requires a new assignment. Recovery-specific PPO-MC remains deferred.
 9. The public cloud workshop is the primary execution path. Local rehearsal remains optional; required session setup and recovery must work without a practice plan.
 
 ## Milestone ledger
@@ -115,9 +127,9 @@ The December V2 calculator ran at `26b91c36d491ac0ad3964d01e57b534113ad727b`. Ea
 
 ## Authority, cost, and retention
 
-The December documentation assignment ended with PR #29. The subsequent personal-workspace Modal assignment authorized $40 gross for the public calculator workshop. The [December 13 closeout](READER_QUALIFICATION_2026-12-13.md#evidence-and-resource-closeout) covers both allocations. PR #22 is locally prepared and awaits an explicit paid Tinker budget. PR #14, recovery M5/M6, additional seeds and the final-panel evaluation remain deferred.
+The December documentation assignment ended with PR #29. The subsequent personal-workspace Modal assignment authorized $40 gross for the public calculator workshop. The [December 13 closeout](READER_QUALIFICATION_2026-12-13.md#evidence-and-resource-closeout) covers both allocations. PR #22 now carries the calculator assignment with its own cumulative ledger. PR #14, recovery M5/M6, additional seeds and the final-panel evaluation remain deferred.
 
-**New paid dispatch authority: zero.** Historical ceilings, financial holds and reported credits provide no spending authority.
+**Tinker calculator authority.** The December 13 assignment used one $250 cumulative credit-only ceiling. All four attempts are accounted for. Keep delayed costs reserved and use the closeout report to reconcile applied credits. No new Modal dispatch, paid plan changes or overage.
 
 The closed pilot's recorded accounting is historical, not a new billing query:
 

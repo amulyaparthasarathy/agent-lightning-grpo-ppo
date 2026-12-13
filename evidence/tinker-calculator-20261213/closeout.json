@@ -1,0 +1,63 @@
+{
+  "billing": {
+    "checked_at": "2026-12-13T13:23:54.905063+00:00",
+    "query_from": "2026-12-13T00:00:00+00:00",
+    "query_to": "2026-12-13T14:00:00+00:00",
+    "buckets": 0,
+    "estimated_gross_usd": {},
+    "by_operation_usd": {},
+    "unpriced_buckets": {},
+    "invoice_rates_through": null,
+    "storage_effective_rate": 0.0,
+    "credit_applied_usd": null
+  },
+  "starting_available_usd": 250,
+  "starting_due_usd": 0,
+  "batch_holds_usd": [
+    "1.270779",
+    "2.716978",
+    "5.334236",
+    "3.171646"
+  ],
+  "held_usd": "12.493639",
+  "unspent_closeout_reserve_usd": 25,
+  "uncached_journal_estimate_usd": "0.859710884",
+  "free_retention": [
+    {
+      "algorithm": "grpo",
+      "role": "actor-sampler",
+      "checkpoint_type": "sampler",
+      "size_bytes": 28779298,
+      "expires": "2026-12-20T13:23:46.712648+00:00"
+    },
+    {
+      "algorithm": "grpo",
+      "role": "actor",
+      "checkpoint_type": "training",
+      "size_bytes": 86209574,
+      "expires": "2026-12-20T13:23:48.049727+00:00"
+    },
+    {
+      "algorithm": "ppo-mc",
+      "role": "actor-sampler",
+      "checkpoint_type": "sampler",
+      "size_bytes": 28779283,
+      "expires": "2026-12-20T13:23:49.249302+00:00"
+    },
+    {
+      "algorithm": "ppo-mc",
+      "role": "actor",
+      "checkpoint_type": "training",
+      "size_bytes": 86209574,
+      "expires": "2026-12-20T13:23:50.436423+00:00"
+    },
+    {
+      "algorithm": "ppo-mc",
+      "role": "critic",
+      "checkpoint_type": "training",
+      "size_bytes": 86209574,
+      "expires": "2026-12-20T13:23:51.648579+00:00"
+    }
+  ],
+  "active_owned_sessions": 0
+}

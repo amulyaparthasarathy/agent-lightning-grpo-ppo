@@ -28,3 +28,7 @@ This attribution notice does not change any license. Original lab material
 has the separate scopes described in LICENSING.md. The original historical Git objects remain private and are not part of this
 publication. Every published source commit contains these corrected notices;
 PUBLICATION_PROVENANCE.json maps the original identities to this snapshot.
+
+The calculator verifier in companion/eval_utils.py is copied from Microsoft's
+Agent Lightning examples/calc_x/eval_utils.py at cbc56e41e0eab643aa71d195e92e5bba652fa683.
+Its upstream attribution is retained. See experiment/LICENSE-AgentLightning.txt.
