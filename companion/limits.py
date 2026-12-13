@@ -1,5 +1,7 @@
 """Bound SDK 0.40.1 HTTP submissions, including transport retries, in this CLI process."""
 from contextlib import contextmanager
+from contextvars import ContextVar
+import time
 from threading import Lock
 from unittest.mock import patch
 
@@ -48,3 +50,68 @@ def request_limits(reload, journal):
 
     with patch.object(httpx.AsyncClient, "send", bounded_send):
         yield
+
+
+_batch_deadline = ContextVar("calculator_batch_deadline", default=None)
+
+
+def wait_for_receipt(future):
+    """Wait on the original submission through the reserved deadline; never recreate its request."""
+    deadline = _batch_deadline.get() or time.time() + 600
+    return future.result(timeout=max(0, deadline-time.time()))
+
+
+@contextmanager
+def calculator_limits(caps, deadline, journal):
+    """Count each actual SDK training/sampling submission, including hidden retries."""
+    import hashlib
+    import json
+    import time
+
+    caps = dict(caps)
+    seen = set()
+    total = 0
+    failed = False
+    lock = Lock()
+    send = httpx.AsyncClient.send
+
+    async def guarded(client, request, **kwargs):
+        nonlocal failed, total
+        route = request.url.path.rsplit("/", 1)[-1]
+        if route not in caps:
+            with lock:
+                total += 1
+                if total > 100000:
+                    raise RuntimeError("Control traffic limit exceeded")
+            return await send(client, request, **kwargs)
+        body = await request.aread()
+        fingerprint = hashlib.sha256(body).hexdigest()
+        with lock:
+            if failed or time.time() >= deadline or caps[route] <= 0 or (route,fingerprint) in seen:
+                raise RuntimeError(f"Blocked duplicate, expired or unreserved {route} submission")
+            seen.add((route,fingerprint))
+            caps[route] -= 1
+            journal("http_submit", route=route, fingerprint=fingerprint)
+        try:
+            kwargs["follow_redirects"] = False
+            response = await send(client, request, **kwargs)
+            response.raise_for_status()
+            content = await response.aread()
+            try:
+                operation = json.loads(content).get("request_id")
+            except (ValueError, AttributeError, UnicodeError):
+                operation = None
+            journal("http_accept", route=route, fingerprint=fingerprint, operation=operation)
+            return response
+        except BaseException:
+            with lock:
+                failed = True
+            journal("http_unresolved", route=route, fingerprint=fingerprint)
+            raise
+
+    token = _batch_deadline.set(deadline)
+    try:
+        with patch.object(httpx.AsyncClient, "send", guarded):
+            yield
+    finally:
+        _batch_deadline.reset(token)

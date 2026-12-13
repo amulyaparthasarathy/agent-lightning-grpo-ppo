@@ -8,7 +8,6 @@ import math
 import os
 from pathlib import Path
 import subprocess
-import sys
 
 from huggingface_hub import snapshot_download
 import tinker
@@ -27,8 +26,6 @@ TTL = 3600
 RANK = 8
 UPDATES = 2
 ROOT = Path(__file__).resolve().parents[1]
-OUT = ROOT / ".local" / "hosted-tinker-asset-v1"
-MODULE = "companion.hosted"
 LOOKUP = ('For the lookup_asset tool, output only its JSON arguments: one string field '
           'named asset_id. The tool runs once. Then answer the asset question.')
 FINAL = "Lookup result: {}\nReturn only the requested final JSON object."
@@ -222,38 +219,10 @@ def check_source(source):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("action", choices=["prepare-renderer", "run", "_reload"])
-    parser.add_argument("--source")
-    parser.add_argument("--handoff")
-    args = parser.parse_args()
-    if args.action == "prepare-renderer":
-        tok = tokenizer(download=True)
-        print(f"{MODEL} {RENDERER} eos={tok.eos_token_id}")
-        return
-    check_source(args.source)
-    if not os.environ.get("TINKER_API_KEY"):
-        parser.error("TINKER_API_KEY is required for hosted execution")
-    if os.getenv("TINKER_CREDENTIAL_CMD"):
-        parser.error("Use TINKER_API_KEY as the sole credential source")
-    if os.getenv("TINKER_BASE_URL"):
-        parser.error("Use the SDK's hosted endpoint")
-    tok = tokenizer()
-    if args.action == "run":
-        OUT.mkdir(mode=0o700, parents=True, exist_ok=False)
-        record(OUT, "start", source=args.source, model=MODEL, renderer=RENDERER, seed=SEED)
-    def journal(route):
-        record(OUT, "http_submit", route=route, process=os.getpid())
-
-    with request_limits(args.action == "_reload", journal), tinker.ServiceClient() as service:
-        rest = tinker.RestClient()
-        if args.action == "_reload":
-            reload(service, rest, tok, OUT, args.source, args.handoff)
-            return
-        digest = collect(service, rest, tok, OUT, args.source)
-    if digest is not None:
-        subprocess.run([sys.executable, "-m", MODULE, "_reload", "--source", args.source,
-                        "--handoff", digest], cwd=ROOT, check=True)
-    print((OUT / "result.json").read_text(), end="")
+    parser.add_argument("action", choices=["prepare-renderer"], help="Hosted calculator runs use companion.workshop")
+    parser.parse_args()
+    tok = tokenizer(download=True)
+    print(f"{MODEL} {RENDERER} eos={tok.eos_token_id}")
 
 
 if __name__ == "__main__":

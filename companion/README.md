@@ -1,5 +1,7 @@
 # One hosted-Tinker GRPO update, twice
 
+For the active calculator assignment, follow [Run on Tinker](../docs/workshop/tinker-calculator.md). This page documents the earlier two-case asset diagnostic and its historical proposal.
+
 An asset lookup takes two model calls. First the assistant writes the arguments for `lookup_asset`. The harness executes the existing lookup and appends its result to the conversation. Then the assistant writes its final JSON answer. The independent asset verifier compares that answer with the requested asset's record. A valid lookup can still lead to a reward of zero. A malformed call produces a typed error observation. A truncated generation or missing probability ends collection without assigning a reward. [Task and verifier](../experiment/asset_task.py) · [Companion harness](hosted.py)
 
 ## See one batch locally
@@ -42,4 +44,4 @@ The trainer sums the token-wise clipped probability-ratio objective. Multiplying
 
 The historical asset run used Llama-3.2-3B-Instruct, the AutoGen/MCP harness, the VERL/FSDP actor update and vLLM on Modal. Both its baseline and reload scored 64/64. This companion reuses the asset registry, data generator, lookup and strict terminal verifier. Its two-call text protocol fixes one lookup slot and returns the observation in a user message. It uses hosted Qwen3.5-4B with rank-8 attention LoRA, a different tokenizer, indexed sampling seeds, the hosted AdamW implementation, and a two-case development comparison. The numerical kernels, trainable parameters, action format and case counts differ. A successful run would qualify the collection-to-reload interface. Two development scores cannot establish improvement, reproduce historical trajectories, or rank the backends. [Historical qualification](../docs/PHASE3_QUALIFICATION_2026-11-24.md) · [Model and rendering example](https://tinker-docs.thinkingmachines.ai/tinker/quickstart/)
 
-Local tests use scripted model outputs, including a deliberately wrong final answer. They exercise the real renderer, verifier, tensors and a subprocess boundary. The hosted optimizer, checkpoint service, served probabilities and model behavior await a separate decision. [Exact execution proposal](PROPOSAL.md)
+Local tests use scripted model outputs, including a deliberately wrong final answer. They exercise the real renderer, verifier, tensors and a subprocess boundary. The original proposal records the historical limits and source. Current calculator runs use the cumulative workshop ledger. [Historical execution proposal](PROPOSAL.md)

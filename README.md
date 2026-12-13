@@ -1,6 +1,6 @@
 # Agent Lightning: GRPO and PPO-MC
 
-**Recreate the experiment with the [reader-owned cloud workshop](docs/READER_TRAINING.md).** Use your existing Linux, WSL2 or Unix Workbench terminal to configure your own Modal resources, prepare the model and calculator tasks, evaluate a baseline, train with GRPO and PPO-MC, and evaluate each saved checkpoint on a fresh worker. You will inspect the actual tool interactions, rewards, updates and results at each stage.
+Choose **[Run on Modal](docs/READER_TRAINING.md)** for the live-qualified dense Llama calculator workshop or **[Run on Tinker](docs/workshop/tinker-calculator.md)** for the CPU-tested Qwen LoRA implementation. Both follow a baseline, two collections of agent interactions, GRPO or learned-critic PPO-MC updates, and an independent checkpoint evaluation. Hosted Tinker qualification is pending.
 
 For the concepts behind the procedure, [Chapter 1](docs/learning/01-agent-training-and-frameworks.md) introduces the model and harness. The [eight-chapter guide](docs/learning/README.md) follows one calculator answer through verification, training and independent evaluation. This lab compares group relative policy optimization (GRPO) and a Monte Carlo configuration of proximal policy optimization (PPO-MC).
 

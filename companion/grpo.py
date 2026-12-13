@@ -21,10 +21,10 @@ class Turn:
     logprobs: list[float]
     stop: str
 
-    def validate(self):
-        if self.stop != "stop" or not self.sequence_id:
+    def validate(self, *, prompt_limit=PROMPT_LIMIT, output_limit=OUTPUT_LIMIT, stops=("stop",)):
+        if self.stop not in stops or not self.sequence_id:
             raise ValueError("Incomplete sampled turn")
-        if not 0 < len(self.prompt) <= PROMPT_LIMIT or not 0 < len(self.tokens) <= OUTPUT_LIMIT:
+        if not 0 < len(self.prompt) <= prompt_limit or not 0 < len(self.tokens) <= output_limit:
             raise ValueError("Invalid prompt or generation length")
         if any(type(t) is not int or t < 0 for t in self.prompt + self.tokens):
             raise ValueError("Invalid token ID")
