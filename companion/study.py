@@ -15,7 +15,9 @@ def main(argv=None):
     plan.add_argument("--phase", choices=spec.PHASES, default="main")
     plan.add_argument("--seed", type=int, required=True)
     plan.add_argument("--out", type=Path, required=True)
-    plan.add_argument("--binding", type=Path, help="private JSON with organization_id, account_id, project_id")
+    plan.add_argument(
+        "--binding", type=Path, help="private JSON with organization_id, account_id, project_id"
+    )
     for name in ("validate", "status", "train", "evaluate"):
         sub = subs.add_parser(name)
         sub.add_argument("--plan", type=Path, required=True)
@@ -34,27 +36,41 @@ def main(argv=None):
     args = parser.parse_args(argv)
     try:
         if args.command == "plan":
-            p = spec.freeze(args.algorithm, args.seed, args.phase,
-                            binding=spec.read(args.binding) if args.binding else None)
+            p = spec.freeze(
+                args.algorithm,
+                args.seed,
+                args.phase,
+                binding=spec.read(args.binding) if args.binding else None,
+            )
             with args.out.open("x") as f:
                 json.dump(p, f, indent=2, allow_nan=False)
                 f.write("\n")
             result = spec.workload(p)
         else:
-            execute = args.command in ("train", "evaluate")
-            p = spec.validate(spec.read(args.plan), dispatch=execute)
+            p = spec.validate(spec.read(args.plan))
             if args.command == "validate":
                 result = spec.workload(p)
             elif args.command == "status":
                 from companion.study_execution import status
+
                 result = status(p, args.run_dir)
             else:
                 from companion.study_execution import execute as run
+
                 verifier = Path(__file__).with_name("eval_utils.py").resolve()
-                cases = spec.load_inputs(p, args.data, args.final_file, verifier)
-                result = run(p, cases, args.run_dir, action=args.command, verifier=verifier,
-                             authorization=args.authorization, review=args.review, until=getattr(args, "until", None),
-                             panel=getattr(args, "panel", "development"), step=getattr(args, "step", None))
+                result = run(
+                    p,
+                    args.run_dir,
+                    data_dir=args.data,
+                    final_file=args.final_file,
+                    action=args.command,
+                    verifier=verifier,
+                    authorization=args.authorization,
+                    review=args.review,
+                    until=getattr(args, "until", None),
+                    panel=getattr(args, "panel", "development"),
+                    step=getattr(args, "step", None),
+                )
     except (OSError, KeyError, ValueError, RuntimeError) as error:
         parser.exit(2, f"{error}\n")
     print(json.dumps(result, indent=2, allow_nan=False))

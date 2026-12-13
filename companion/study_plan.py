@@ -33,7 +33,7 @@ def question_groups(ids, ordering_seed, updates):
     schedule = []
     for pass_index in range((updates + 31) // 32):
         ordered = sorted(ids, key=lambda cid: (digest([VERSION, ordering_seed, pass_index, cid]), cid))
-        schedule.extend(ordered[i:i + 8] for i in range(0, 256, 8))
+        schedule.extend(ordered[i : i + 8] for i in range(0, 256, 8))
     return schedule[:updates]
 
 
@@ -53,9 +53,14 @@ def freeze(algorithm, run_seed, phase="main", *, source=None, binding=None):
     for k in ("organization_id", "account_id", "project_id"):
         binding.setdefault(k, None)
     ids = [binding[k] for k in ("organization_id", "account_id", "project_id")]
-    if (binding["project_name"] != "agentic-rl-lab" or binding["project_id"] == binding["project_name"]
-            or (any(x is not None for x in ids)
-                and not all(isinstance(x, str) and re.fullmatch(r"[a-zA-Z0-9_@.+:-]{1,200}", x) for x in ids))):
+    if (
+        binding["project_name"] != "agentic-rl-lab"
+        or binding["project_id"] == binding["project_name"]
+        or (
+            any(x is not None for x in ids)
+            and not all(isinstance(x, str) and re.fullmatch(r"[a-zA-Z0-9_@.+:-]{1,200}", x) for x in ids)
+        )
+    ):
         raise ValueError("Freeze all three provider identifiers together; use the actual project ID")
     qualified = read(CONFIG)
     if algorithm == "grpo":
@@ -63,39 +68,68 @@ def freeze(algorithm, run_seed, phase="main", *, source=None, binding=None):
     target = evaluations[-1]
     legacy, final = read(LEGACY)["files"], read(MANIFEST)
     seed_streams = streams(run_seed, ALGORITHMS[algorithm == "ppo-mc"])
-    groups = question_groups(legacy["train_main.parquet"]["case_ids"], seed_streams["paired_question_order"], target)
+    groups = question_groups(
+        legacy["train_main.parquet"]["case_ids"], seed_streams["paired_question_order"], target
+    )
     logical_id = f"tinker-{phase}-{algorithm}-s{run_seed}"
     plan = dict(
-        **qualified, study_id=VERSION, kind=VERSION, logical_run_id=logical_id,
-        phase=phase, source=source, algorithm=algorithm, run_seed=run_seed, seeds=seed_streams,
-        target_updates=target, groups=groups, schedule_sha256=digest(groups), group_size=8,
-        evaluation_steps=list(evaluations), evaluation=legacy["eval_main.parquet"]["case_ids"],
-        final_evaluation=final["case_ids"], final_evaluation_steps=[] if phase == "diagnostic" else [0, target],
-        final_panel=final["version"], final_rows_sha256=final["rows_sha256"],
+        **qualified,
+        study_id=VERSION,
+        kind=VERSION,
+        logical_run_id=logical_id,
+        phase=phase,
+        source=source,
+        algorithm=algorithm,
+        run_seed=run_seed,
+        seeds=seed_streams,
+        target_updates=target,
+        groups=groups,
+        schedule_sha256=digest(groups),
+        group_size=8,
+        evaluation_steps=list(evaluations),
+        evaluation=legacy["eval_main.parquet"]["case_ids"],
+        final_evaluation=final["case_ids"],
+        final_evaluation_steps=[] if phase == "diagnostic" else [0, target],
+        final_panel=final["version"],
+        final_rows_sha256=final["rows_sha256"],
         datasets={"legacy": file_hash(LEGACY), "final": file_hash(MANIFEST)},
-        primary="terminal", secondary="highest development successes, earliest scheduled step breaks ties",
+        primary="terminal",
+        secondary="highest development successes, earliest scheduled step breaks ties",
         normalization="sample SD GRPO with zero constant groups; PPO-MC valid-generated-token whitening",
         episode_weighting="equal total generated-token weight per real episode",
-        parameter_update_mode="rank-8 attention LoRA", provider="tinker",
+        parameter_update_mode="rank-8 attention LoRA",
+        provider="tinker",
         harness_sha256=file_hash(ROOT / "companion/calculator.py"),
         objectives_sha256=file_hash(ROOT / "companion/objectives.py"),
-        binding=binding, ttl_seconds=604800, segment_max_updates=10, segment_max_seconds=43200,
-        concurrency=1, cumulative_cap_usd=200, minimum_headroom_usd=25,
+        binding=binding,
+        ttl_seconds=604800,
+        segment_max_updates=10,
+        segment_max_seconds=43200,
+        concurrency=1,
+        cumulative_cap_usd=200,
+        minimum_headroom_usd=25,
         retention="initial, scheduled milestones, terminal and latest; verify successor before retiring predecessor",
     )
     group = f"calc-v1-tinker-{phase}-{algorithm}-{digest([source, qualified, binding])[:10]}"
-    plan["wandb"] = dict(id=digest(plan)[:24], name=logical_id, group=group,
-                         entity="amulyap-stanford-university", project="agentic-rl-lab")
+    plan["wandb"] = dict(
+        id=digest(plan)[:24],
+        name=logical_id,
+        group=group,
+        entity="amulyap-stanford-university",
+        project="agentic-rl-lab",
+    )
     return {**plan, "protocol_sha256": digest(plan)}
 
 
 def validate(plan, *, dispatch=False):
-    expected = freeze(plan["algorithm"], plan["run_seed"], plan["phase"],
-                      source=plan["source"], binding=plan["binding"])
+    expected = freeze(
+        plan["algorithm"], plan["run_seed"], plan["phase"], source=plan["source"], binding=plan["binding"]
+    )
     if digest(plan) != digest(expected):
         raise ValueError("Frozen condition or protocol hash differs from the declared recipe")
     if dispatch:
         from companion.hosted import check_source
+
         check_source(plan["source"])
         if not all(plan["binding"].values()):
             raise ValueError("A hosted run needs a frozen account, organization and project ID")
@@ -104,26 +138,38 @@ def validate(plan, *, dispatch=False):
 
 def load_inputs(plan, data_dir, final_file, verifier):
     from companion.recipe import freeze as qualified_recipe
+
     fixture, cases = qualified_recipe(data_dir, verifier, plan["algorithm"])
     for key in read(CONFIG):
         if fixture[key] != plan[key]:
             raise ValueError(f"Qualified client, model, data or objective differs: {key}")
     final = read(final_file)
-    if digest(final) != plan["final_rows_sha256"] or [r["case_id"] for r in final] != plan["final_evaluation"]:
+    if (
+        digest(final) != plan["final_rows_sha256"]
+        or [r["case_id"] for r in final] != plan["final_evaluation"]
+    ):
         raise ValueError("Final panel content or order differs")
     return {**cases, **{row["case_id"]: row for row in final}}
 
 
 def workload(plan):
     return {
-        "logical_run_id": plan["logical_run_id"], "protocol_sha256": plan["protocol_sha256"],
-        "schedule_sha256": plan["schedule_sha256"], "actor_updates": plan["target_updates"],
+        "logical_run_id": plan["logical_run_id"],
+        "protocol_sha256": plan["protocol_sha256"],
+        "schedule_sha256": plan["schedule_sha256"],
+        "actor_updates": plan["target_updates"],
         "critic_updates": plan["target_updates"] if plan["algorithm"] == "ppo-mc" else 0,
         "training_episodes": 32 * plan["target_updates"],
         "development_episodes": len(plan["evaluation"]) * len(plan["evaluation_steps"]),
         "final_episodes": len(plan["final_evaluation"]) * len(plan["final_evaluation_steps"]),
-        "hosted_binding_frozen": all(plan["binding"].values()), "dispatch_authorized": False,
-        "dependencies": ["pinned CPU client and local renderer", "verified Calc-X inputs and final rows",
-                         "separate owner authorization and account review", "shared budget ledger"],
-        "max_updates_per_segment": plan["segment_max_updates"], "concurrency": plan["concurrency"],
+        "hosted_binding_frozen": all(plan["binding"].values()),
+        "dispatch_authorized": False,
+        "dependencies": [
+            "pinned CPU client and local renderer",
+            "verified Calc-X inputs and final rows",
+            "separate owner authorization and account review",
+            "shared budget ledger",
+        ],
+        "max_updates_per_segment": plan["segment_max_updates"],
+        "concurrency": plan["concurrency"],
     }

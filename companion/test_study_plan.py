@@ -12,8 +12,9 @@ from experiment.matched_contract import digest
 class ProtocolTests(unittest.TestCase):
     def test_full_shuffled_passes_and_declared_workload(self):
         schedules = []
-        total = dict(training_episodes=0, development_episodes=0, final_episodes=0,
-                     actor_updates=0, critic_updates=0)
+        total = dict(
+            training_episodes=0, development_episodes=0, final_episodes=0, actor_updates=0, critic_updates=0
+        )
         for seed in (11, 22, 33):
             grpo, ppo = [plans.freeze(a, seed) for a in ("grpo", "ppo-mc")]
             self.assertEqual(grpo["groups"], ppo["groups"])
@@ -21,7 +22,7 @@ class ProtocolTests(unittest.TestCase):
             self.assertEqual(len(set(v for v in ppo["seeds"].values())), len(ppo["seeds"]))
             ids = set(plans.read(LEGACY)["files"]["train_main.parquet"]["case_ids"])
             for i in range(0, 96, 32):
-                self.assertEqual({x for g in grpo["groups"][i:i+32] for x in g}, ids)
+                self.assertEqual({x for g in grpo["groups"][i : i + 32] for x in g}, ids)
             self.assertTrue(all(len(g) == len(set(g)) == 8 for g in grpo["groups"]))
             self.assertNotEqual(grpo["groups"][:32], grpo["groups"][32:64])
             self.assertEqual(digest(grpo["groups"]), grpo["schedule_sha256"])
