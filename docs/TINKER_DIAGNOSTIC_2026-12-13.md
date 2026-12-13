@@ -29,7 +29,7 @@ The binding changed only the provider binding, W&B group and ID, and derived pro
 
 ## Admission evidence
 
-The December 13 readbacks were taken in the original credit-bearing organization. The grant record specifies USD cents. Its access schedule is $250 from 2026-10-31 21:00 UTC until **2027-11-01 21:00 UTC**, exclusive. The live balance was **$249.155761756**. One aggregate automated invoice deduction of **$0.844238244** matched the sum of priced usage. The grant is scoped to one contract and the product, tag and usage-specifier filters were empty. There was no diagnostic usage.
+The December 13 readbacks were taken in the original credit-bearing organization. The grant record specifies USD cents. Its access schedule is $250 from 2026-10-31 21:00 UTC until **2027-11-01 21:00 UTC**, exclusive. The live balance was **$249.155761756**. During this execution review the owner independently read **$249.16 available to spend** in the dashboard, matching the provider ledger to the displayed cent. One aggregate automated invoice deduction of **$0.844238244** matched the sum of priced usage. The grant is scoped to one contract and the product, tag and usage-specifier filters were empty. There was no diagnostic usage.
 
 | Check | Result |
 |---|---|
