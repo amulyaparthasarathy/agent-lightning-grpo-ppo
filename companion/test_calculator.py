@@ -88,6 +88,16 @@ class Harness(unittest.TestCase):
         self.assertEqual(requests[1]["messages"][-1]["content"], "10.079368399158986")
         self.assertEqual(ep.reward, 0)
 
+    def test_parallel_envelopes_match_modal_single_call_response(self):
+        calls = "".join(
+            f"<tool_call><function=calculate><parameter=expression>{expr}</parameter></function></tool_call>"
+            for expr in ("7+5", "99+99")
+        )
+        ep, requests = self.replay([calls, "### ANSWER: 12 ###"])
+        self.assertEqual(requests[1]["messages"][-1]["content"], "12")
+        self.assertEqual(len(requests[1]["messages"][-2]["tool_calls"]), 1)
+        self.assertEqual(ep.reward, 1)
+
     def test_tool_error_then_tool_then_reflection(self):
         def call(expression):
             return f"<tool_call>\n<function=calculate>\n<parameter=expression>\n{expression}\n</parameter>\n</function>\n</tool_call>"

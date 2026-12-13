@@ -14,7 +14,7 @@ import httpx
 import tinker
 import torch
 
-from companion import accounting, recovery
+from companion import accounting, recovery, replay
 from companion.calculator import calculator_workbench, play
 from companion.hosted import MODEL, RANK, check_source, record, sampler, tokenizer, write
 from companion.limits import calculator_limits, wait_for_receipt
@@ -113,18 +113,20 @@ def export(rest, checkpoint, directory, emit):
     emit("export", checkpoint=checkpoint["tinker_path"], files=inventory)
 
 
-async def collect(plan, cases, ids, repeats, stage, policy, sample_client, tok, verifier, emit):
+async def collect(plan, cases, ids, repeats, stage, policy, sample_client, tok, verifier, emit, retained=None):
     episodes = []
     async with calculator_workbench() as bench:
         for cid in ids:
             for attempt in range(repeats):
                 # Both evaluations use identical seeds as well as identical question order.
                 stream = seed(plan["seeds"]["actor_sampling"], stage if repeats > 1 else "eval", cid, attempt)
-                episodes.append(
-                    await play(
-                        tok, sample_client, bench, policy, cases[cid], stage, attempt, stream, verifier, emit
-                    )
-                )
+                identity = f"{stage}/{cid}/{attempt}"
+                transcript = retained.get(identity) if retained else None
+                client = replay.ReceiptSampler(sample_client, transcript, policy, emit) if transcript else sample_client
+                episode = await play(tok, client, bench, policy, cases[cid], stage, attempt, stream, verifier, emit)
+                if transcript:
+                    client.verify(episode)
+                episodes.append(episode)
     return episodes
 
 
@@ -152,8 +154,18 @@ def produce(service, rest, plan, cases, tok, verifier, out, emit):
     if critic is not None and critic.get_info().model_id == actor.get_info().model_id:
         raise ValueError("Actor and critic share a training identity")
     steps = len(plan["groups"])
+    partial_file = out / "partial-collection.json"
+    partial = load(partial_file) if partial_file.exists() else None
     for step in range(start, steps + 1):
-        snapshot = save(actor, rest, "sampler", "actor", step, plan, out, emit)
+        retained = None
+        if partial and step == start:
+            snapshot = partial["snapshot"]
+            if metadata(rest, snapshot["tinker_path"]).model_dump(mode="json") != snapshot:
+                raise ValueError("Retained collection sampler metadata changed")
+            retained = partial["episodes"]
+            emit("checkpoint", role="actor", step=step, checkpoint=snapshot, reused=True)
+        else:
+            snapshot = save(actor, rest, "sampler", "actor", step, plan, out, emit)
         policy = snapshot["tinker_path"]
         if step == steps:
             break
@@ -165,7 +177,7 @@ def produce(service, rest, plan, cases, tok, verifier, out, emit):
             baseline = {e.case_id: e.reward for e in evaluated}
         ids = plan["groups"][step]
         episodes = asyncio.run(
-            collect(plan, cases, ids, 4, f"training-{step + 1}", policy, sampling, tok, verifier, emit)
+            collect(plan, cases, ids, 4, f"training-{step + 1}", policy, sampling, tok, verifier, emit, retained)
         )
         rows = fragments(episodes, policy, ids)
 
@@ -326,7 +338,11 @@ def main():
     parser.add_argument("--plans", type=Path, required=True, help="Frozen plan JSON")
     parser.add_argument("--diagnostic", action="store_true")
     parser.add_argument("--attempt", type=Path, help="Existing attempt directory for independent reload")
+    parser.add_argument("--replay-repair", action="store_true",
+                        help="Audit a source repair by replaying every completed episode before restoring")
     args = parser.parse_args()
+    if args.replay_repair and args.action != "recover-training":
+        parser.error("--replay-repair requires recover-training")
     verifier = args.verifier.resolve()
     plan, cases = freeze(args.data, verifier, args.algorithm, args.diagnostic)
     if args.action == "plan":
@@ -358,7 +374,9 @@ def main():
         print(f"Attempt {out}", flush=True)
         remaining = recover_reload(args.attempt.resolve(), out, plan) if is_reload else None
         if args.action == "recover-training":
-            start_step = recovery.recover(args.attempt.resolve(), out, plan)
+            prior = args.attempt.resolve()
+            repair = asyncio.run(replay.verify_repair(prior, plan, cases, tok, verifier)) if args.replay_repair else None
+            start_step = recovery.recover(prior, out, plan, repair)
         accounting.reserve(out.name, digest(plan), plan, remaining_eval=remaining, start_step=start_step)
     deadline = accounting.begin_phase(out.name, digest(plan), "reload" if is_reload else "run")
     limits = caps(plan, is_reload)

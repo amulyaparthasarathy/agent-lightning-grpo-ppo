@@ -28,12 +28,11 @@ PARAM = re.compile(r"<parameter=([^<>\s]+)>\n?(.*?)\n?</parameter>", re.S)
 def decode_call(text, enabled, identity):
     if not enabled or "<tool_call>" not in text:
         return text
-    matches = list(CALL.finditer(text))
-    if not matches:  # An unfinished tool envelope is ordinary assistant text.
+    # Modal sends parallel_tool_calls=False. vLLM 0.22 exposes only the first call.
+    match = CALL.search(text)
+    if not match:  # An unfinished tool envelope is ordinary assistant text.
         return text
-    if len(matches) > 1:
-        raise ValueError("Parallel tool requests exceed the frozen protocol")
-    name, body = matches[0].groups()
+    name, body = match.groups()
     args = dict(PARAM.findall(body))
     if PARAM.sub("", body).strip() or len(args) != len(PARAM.findall(body)):
         raise ValueError("Malformed tool argument envelope")
