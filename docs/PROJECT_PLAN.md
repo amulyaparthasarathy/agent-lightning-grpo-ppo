@@ -1,6 +1,6 @@
 # Project plan: training language models for agent use
 
-**Version 1.5, December 12, 2026 UTC.** This is the shared implementation plan for the owner, ChatGPT, Codex, and other contributing agents. [Current continuation](PROJECT_CONTINUATION.md) records progress and the next action. [Agent instructions](../AGENTS.md) provide the session entry point.
+**Version 1.6, December 12, 2026.** This is the shared implementation plan for the owner, ChatGPT, Codex, and other contributing agents. [Current continuation](PROJECT_CONTINUATION.md) records progress and the next action. [Agent instructions](../AGENTS.md) provide the session entry point.
 
 ## 1. Goal and completion standard
 
@@ -461,3 +461,21 @@ Witness SFT execution or merge, additional recovery GRPO seeds, the full recover
 Do not keep these as mandatory unfinished tasks in the educational release. Mention them as possible future work with their uncertainties. Reopen one only when its learning or engineering value justifies the time/cost and the owner selects it.
 
 If the owner changes a priority, update the decision table and continuation with the reason and affected milestones. Preserve already-completed evidence. The purpose of the plan is to carry the project forward, not to force every earlier proposal to be executed.
+
+### Reader-owned multi-seed and parallel execution
+
+**Status: deferred enhancement, not a prerequisite for the current workshop qualification.** The owner identified this as a future public-repository capability on December 12, 2026. The next action remains a clean reader-owned calculator qualification using the existing fixed seed and one GPU lane, including live confirmation of the requested Volume v2 backend.
+
+The current [reader contract](../experiment/reader_contract.py) fixes the reference seed at 9001, uses two updates per algorithm, and rejects concurrency other than one. The [historical exploratory design](PHASE2_EXPLORATORY.md) and [r03 closeout](PHASE2_CLOSEOUT_2026-11-15.md) provide evidence and design lessons for three paired seeds and a two-lane scheduler, not a supported arbitrary-seed public launcher. Volume v2 provisioning alone does not qualify simultaneous experiments or expand the execution contract.
+
+Consider a separately versioned reader-owned study profile that exposes a frozen seed list, training-update count and bounded GPU-lane count. Preserve the simple reference workshop and its defaults. Reuse the existing seed-stream derivation, stage scheduling, ownership checks, checkpoint/reload evidence and historical scheduler where appropriate; inspect the actual code before deciding which pieces to extend. Start with isolated allocations or disjoint output paths. Share prepared model/data only after validating their immutable identities and read-only use; do not share mutable checkpoint paths, run identities or reservation keys.
+
+| Proposed qualification increment | Acceptance evidence |
+|---|---|
+| Two paired seeds, one lane | Unique seed/job/stage and W&B identities; independent start from the pinned base; complete baseline, training and fresh-worker reload for both algorithms at each seed. |
+| Two paired seeds, two lanes | Verified V2 backend and distinct writes; actual overlapping GPU execution (not just requested concurrency); no duplicate dispatch or cross-run checkpoint contamination; complete results for every planned seed, including failures. |
+| Bounded configurable seed list and lane count | Deterministic plan expansion; aggregate reservations for compute, builds, storage, retries and collection; capacity-aware admission and owned cancellation; per-seed reporting and paired descriptive statistics. |
+
+Use an offline plan/test increment before any paid qualification. Test duplicate identities, changed profiles, output collisions, concurrent registry access, partial failures, ambiguous submissions, terminal recovery and budget enforcement. Measure observed concurrency, wall time, resource-hours, costs and storage growth separately. Keep scientific outcomes, including zero-signal groups or regressions, without seed substitution or outcome-driven reruns. Document the optional study workflow with the same command/inspection/completion pattern as the public workshop.
+
+Reopen this enhancement only after the single-seed reader qualification is closed and the owner selects it. This note grants no execution authority, changes no runtime settings and does not reopen the historical matched campaign or other deferred experiments.
