@@ -67,6 +67,11 @@ def synthetic_run(directory):
                 until=step,
                 panel=None,
                 step=None,
+            ),
+        )
+        _publish(
+            out / "pricing.json",
+            dict(
                 prices=dict(prefill_per_m="0.1", sample_per_m="0.5", train_per_m="0.737"),
                 non_token_upper_usd="1.00",
             ),
@@ -432,6 +437,12 @@ class TrackingTests(unittest.TestCase):
         )
         self.assertEqual([r["key"] for r in records], ["reservation-x", "reservation-y", "settlement-y"])
         self.assertEqual(records[-1]["metrics"]["observed_credits_usd"], "0.100000")
+        denied = dict(attempt="never-submitted", state="admission_denied", submitted={}, session_ids=[])
+        self.assertEqual(tracking.accounting_rows(path, {"protocol_sha256": "p"}, [denied]), [])
+        with self.assertRaisesRegex(ValueError, "No accounting record"):
+            tracking.accounting_rows(
+                path, {"protocol_sha256": "p"}, [dict(denied, submitted={"asample": 1})]
+            )
 
 
 if __name__ == "__main__":

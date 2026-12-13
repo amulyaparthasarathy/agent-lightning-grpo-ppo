@@ -74,6 +74,7 @@ def config(plan):
                 "normalization",
                 "episode_weighting",
                 "group_size",
+                "questions_per_update",
                 "attempts",
             )
         }
@@ -216,6 +217,12 @@ def accounting_rows(ledger, plan, attempts):
                 (attempt["attempt"], plan["protocol_sha256"]),
             ).fetchone()
             if row is None:
+                if (
+                    attempt.get("state") == "admission_denied"
+                    and not attempt["submitted"]
+                    and not attempt["session_ids"]
+                ):
+                    continue
                 raise ValueError("No accounting record for this protocol and execution attempt")
             held, gross, covered = row
             rows.append(
@@ -259,6 +266,10 @@ def study_package(plan, directory, include_final=False, ledger=None):
             continue
         read_journal(path, stages, attempts, plan=plan, include_final=include_final)
         meta = attempts[-1]
+        # A genuine hold has a separate immutable price receipt after admission.
+        pricing = path.parent / "pricing.json"
+        if pricing.exists():
+            inputs = {**inputs, **read(pricing)}
         meta.update(
             segment_id=inputs["segment_id"],
             action=inputs["action"],
