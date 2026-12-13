@@ -24,6 +24,7 @@ class ProtocolTests(unittest.TestCase):
         for seed in (11, 22, 33):
             grpo, ppo = [plans.freeze(a, seed) for a in ("grpo", "ppo-mc")]
             self.assertEqual(grpo["groups"], ppo["groups"])
+            self.assertEqual((grpo["questions_per_update"], grpo["group_size"]), (8, 4))
             self.assertNotEqual(grpo["seeds"]["actor_sampling"], ppo["seeds"]["actor_sampling"])
             self.assertEqual(len(set(ppo["seeds"].values())), len(ppo["seeds"]))
             ids = set(plans.read(LEGACY)["files"]["train_main.parquet"]["case_ids"])
