@@ -16,7 +16,7 @@ The same case panel and loss accounting let you study both methods. Differences 
 Use a Linux/WSL2 shell with Git, uv, Python 3.12, `/usr/bin/python3.12`, and Bubblewrap (`bwrap`). The original Calc-X scorer parses numerical expressions with SymPy. The adapter runs it in an isolated subprocess with read-only dependencies. Your computer needs network access for setup and a few GB for dependencies and exports. You can use this path without Modal credentials, W&B or a gated Llama download.
 
 ```bash
-git clone --branch hosted-tinker-grpo https://github.com/amulyaparthasarathy/agent-lightning-grpo-ppo.git
+git clone https://github.com/amulyaparthasarathy/agent-lightning-grpo-ppo.git
 cd agent-lightning-grpo-ppo
 # In an existing checkout, start here.
 umask 077
