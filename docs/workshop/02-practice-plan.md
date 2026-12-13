@@ -1,5 +1,7 @@
 # Optional Workshop 2 · Make and inspect an offline practice plan
 
+**Modal route** · [Itinerary](../READER_TRAINING.md#itinerary) · [Choose Modal or Tinker](choose-your-route.md)
+
 Use the same local Bash terminal, repository root and reader session from [Workshop 1](01-local-workspace.md#3-create-the-local-reader-session). This optional exercise runs without accounts, downloads or a GPU. You can skip it and continue directly to [Workshop 3](03-provider-accounts.md) for cloud execution. A **profile** supplies values to the client. A **plan** is the client's saved description of the proposed work. Predict whether a plan with example identities and no prepared files can start training.
 
 ## 1. Save a plan for the calculator

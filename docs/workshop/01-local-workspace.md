@@ -1,5 +1,9 @@
 # Workshop 1 · Prepare the local workspace
 
+**Modal route** · [Itinerary](../READER_TRAINING.md#itinerary) · [Choose Modal or Tinker](choose-your-route.md)
+
+This page installs the Modal reader client. Tinker readers should start with the [Tinker CPU client setup](tinker-calculator.md#1-set-up-the-cpu-client), which also installs the local agent and custom-loss dependencies.
+
 Use a local Bash terminal on Linux, WSL2 or an existing Unix Workbench. By the end you will have a clean, identifiable checkout, a working reader client and a saved local session for the cloud workshop. Git and uv need network access for the initial clone and any uncached Python or package downloads. This page needs no provider account and submits no cloud work. [Install uv](https://docs.astral.sh/uv/getting-started/installation/)
 
 ## 1. Open the repository root

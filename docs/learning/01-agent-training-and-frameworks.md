@@ -29,6 +29,8 @@ The calculator study compares group relative policy optimization (GRPO) with a M
 
 With a trainer-owned interaction loop, the trainer constructs each next model input itself. Here the harness owns the loop. The trainer needs a way to recover what the actor actually saw and generated on *each call*, and which attempt earned the final reward.
 
+The table and diagram below describe the **Modal route** and the historical calculator study. The Tinker route preserves the bounded AutoGen/MCP interaction and verifier but connects them to a different training service, as described next.
+
 | When | Component and responsibility |
 |---|---|
 | Start an attempt | Agent Lightning's local controller starts the harness. AutoGen manages the conversation and uses the Model Context Protocol (MCP) to call the calculator. |
@@ -55,6 +57,12 @@ flowchart TD
 The study used the instruction-tuned Llama 3.2 3B actor. The pinned upstream starter defaults to Qwen2.5-1.5B-Instruct. For the executed setup, follow [the calculator harness](https://github.com/amulyaparthasarathy/agent-lightning-grpo-ppo/blob/89fe32f92f29209803c13264baed951713741d42/experiment/observed_calc_agent.py#L301), [gateway and controller configuration](https://github.com/amulyaparthasarathy/agent-lightning-grpo-ppo/blob/89fe32f92f29209803c13264baed951713741d42/experiment/launch.py#L294), and [matched worker registration](https://github.com/amulyaparthasarathy/agent-lightning-grpo-ppo/blob/89fe32f92f29209803c13264baed951713741d42/experiment/matched_runtime.py#L263). The [source map](source-map.md) distinguishes the lab implementation from the upstream design and paper.
 
 </details>
+
+## How the Tinker route implements the same loop
+
+In [Run on Tinker](../workshop/tinker-calculator.md), your CPU client runs AutoGen, the calculator and the verifier. Its provider adapter records the actual prompt and generated tokens on each model call. A local collection builder creates training rows and computes advantages and episode weights. Tinker serves the hosted policy, propagates derivatives of the client-defined loss into the model's LoRA parameters, applies optimizer steps and saves checkpoints. This route does not run the Agent Lightning gateway, VERL trainer or vLLM server from the Modal workflow. [Calculator adapter](../../companion/calculator.py) · [Losses and training rows](../../companion/objectives.py) · [Hosted lifecycle](../../companion/workshop.py)
+
+Both routes teach the same questions: what did the actor see, what did it generate, what score did the completed attempt earn, and which update consumed that experience? Their implementations differ in the model, tokenizer, trainable parameters and critic. [Compare the routes and their limitations](../workshop/choose-your-route.md) before choosing which infrastructure you want to operate.
 
 **Check your understanding.** The tool returned the right number, yet the actor wrote the wrong answer. Which component would you train from this attempt? The actor chose what to write after seeing the number. Its output is behavior the trainer can adjust. The calculator already did the requested arithmetic.
 

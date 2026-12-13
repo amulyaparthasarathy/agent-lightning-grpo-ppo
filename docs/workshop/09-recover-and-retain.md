@@ -1,5 +1,9 @@
 # Workshop 9 · Recover your terminal, stop owned work and retain evidence
 
+**Modal route** · [Itinerary](../READER_TRAINING.md#itinerary) · [Choose Modal or Tinker](choose-your-route.md)
+
+These commands recover the reader session and inspect or cancel its existing Modal allocation. They do not resume model optimization from a native checkpoint. Tinker's separately qualified optimizer recovery uses [its own commands and state](tinker-calculator.md#8-recover-and-retain-evidence).
+
 Use this page when a shell closes, a submission is ambiguous, or the allocation is finished. Restoring local variables is offline. Checking provider state, cancelling calls and collecting from storage are online operations for your own allocation.
 
 ## Restore the local session

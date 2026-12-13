@@ -2,6 +2,8 @@
 
 Turn the [calculator episode](02-follow-one-calculator-task.md) into training rows. By the end you should be able to point to the model output that predicts the first token of the final answer, and account for every generated token exactly once.
 
+The alignment and equal-episode weighting apply to both workshops. The merge-or-split procedure below describes Agent Lightning on Modal. The Tinker workshop keeps one row per model call, including when prompts could be merged. That representation changes the row count, but each real episode still receives the same total loss weight. [Tinker fragment construction](../../companion/objectives.py)
+
 ## Follow the synthetic task into token space
 
 In our example, the actor requested `calculate({"expression": "(7+5)*3"})`, saw the calculator return `36`, then wrote `### ANSWER: 36 ###`. The verifier gave the episode a reward of 1. The harness called the model twice. Each time, the model saw a different history.
@@ -85,7 +87,7 @@ flowchart TD
     I --> W[Pool generated-token counts by rollout]
 ```
 
-For the same prefix question in a service-based training loop, see the [Tinker sequence-extension tutorial](https://tinker-docs.thinkingmachines.ai/tutorials/advanced/sequence-extension/).
+The lab's [Tinker implementation](../../companion/objectives.py) always retains separate call rows. It concatenates each call's exact prompt and sampled tokens, shifts inputs and targets once, and starts the action slice at `len(prompt) - 1`. Prompt and observation targets have zero direct loss weight. Its episode weight counts generated tokens across all calls, so the equation below still applies. The provider's [sequence-extension tutorial](https://tinker-docs.thinkingmachines.ai/tutorials/advanced/sequence-extension/) discusses another approach; it is not the row-merging behavior of this workshop.
 
 ## Equal weight for each real rollout
 

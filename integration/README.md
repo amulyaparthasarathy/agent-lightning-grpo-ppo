@@ -1,10 +1,10 @@
 # Optional: connect the existing Workbench to local inference
 
-This is only for local inference clients on the Surface Ultra. The cloud
-Agent Lightning training path works without this patch. It does not turn the
+This is only for local inference clients on the Surface Ultra. Both the
+[Modal and Tinker workshops](../docs/workshop/choose-your-route.md) work without this patch. It does not turn the
 existing GGUF server into a trainable Agent Lightning backend.
 
-This is an optional patch for a **different repository**, not a prerequisite for the generic [Modal client setup](../README.md#2-local-client-setup). Its `.devcontainer` paths refer to that external target; this lab has no container definition of its own. Historical machine names and patch instructions below identify that specific setup.
+This is an optional patch for a **different repository**, not a prerequisite for the [Modal client setup](../docs/workshop/01-local-workspace.md) or [Tinker CPU setup](../docs/workshop/tinker-calculator.md#1-set-up-the-cpu-client). Its `.devcontainer` paths refer to that external target; this lab has no container definition of its own. Historical machine names and patch instructions below identify that specific setup.
 
 ## What changes
 

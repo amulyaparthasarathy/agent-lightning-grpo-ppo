@@ -1,0 +1,103 @@
+# Choose Modal or Tinker
+
+Both routes teach the same sequence: let an agent attempt a task, verify the outcome, turn its actions into training data, update the policy, and evaluate a saved checkpoint independently. **Choose the execution provider and the learning algorithm separately.** GRPO and learned-critic PPO-MC are implemented on both providers.
+
+Choose **[Modal](../READER_TRAINING.md)** if you want to operate and understand Agent Lightning, VERL, vLLM, GPU images, persistent Volumes and native checkpoints. Choose **[Tinker](tinker-calculator.md)** if you want to focus on the agent, training data and objectives while a hosted service performs model sampling and parameter updates. For that narrower infrastructure goal, start with Tinker if you have the eligible credits its current runner requires. Neither route needs a local GPU. You can study the [shared chapters](../learning/README.md) and public evidence without a training-provider account.
+
+## What stays the same?
+
+The calculator workshops use the same selected question panel, calculator tool, bounded AutoGen/MCP interaction and independent answer verifier. The agent can answer directly, request a calculation, inspect an observation and continue within the declared limits. A successful tool call does not guarantee a correct final answer.
+
+For **each algorithm**, the full workshop contains:
+
+| Stage | Episodes | Learning operation |
+|---|---:|---|
+| Baseline | 64 | Evaluate the initial policy; no optimizer calls |
+| Training | 64 | Two collections, each with eight questions and four attempts per question; two actor steps, plus two critic steps for PPO-MC |
+| Independent checkpoint evaluation | 64 | Load the saved actor and evaluate the same 64 questions; no optimizer calls |
+| **Total per algorithm** | **192** | **384 episodes for both algorithms** |
+
+Both recipes preserve generated-action masks, equal total weight per real episode across its fragments, the declared clipping rules, and a policy refresh between collections. GRPO uses normalized differences within each four-attempt reward group. PPO-MC uses a separately learned value prediction, terminal Monte Carlo returns and advantages cached before the critic update. Uniform-reward GRPO groups stay in the scheduled update with zero advantages. These shared choices let you compare the learning mechanics. The small Tinker feasibility run is separate from the full workshop.
+
+The [Modal effective settings](training-settings.md) and [Tinker effective settings](tinker-calculator.md#2-freeze-the-questions-and-the-two-recipes) state the exact recipes. Training question groups match, while Tinker fixes the recorded GRPO order where two cases arrived in another order in the Modal PPO collection. Identical seed numbers do not imply identical sampled text across the two stacks.
+
+## What changes with the provider?
+
+**Dense training** updates the model's full trainable weights. **LoRA**, or low-rank adaptation, learns small adapter matrices while the base weights stay frozen. This changes which parameters can learn and which files must be saved; both choices can use GRPO or PPO-MC.
+
+| Decision | Modal workshop | Tinker workshop |
+|---|---|---|
+| Model and trainable parameters | Pinned Llama 3.2 3B Instruct; dense updates | Hosted Qwen3.5-4B; rank-8 attention LoRA adapters |
+| Where the agent runs | AutoGen, calculator and verifier run on the remote worker | AutoGen, calculator and verifier run in your CPU client environment |
+| Training and sampling | Agent Lightning connects the harness to VERL/FSDP and vLLM on one H100 stage at a time | The lab client constructs trajectories and differentiable custom losses; Tinker performs hosted model forward/backward, optimization and sampling |
+| PPO-MC critic | Separate model with a scalar value head | Separate LoRA training client predicts value as the difference between the log probabilities of two fixed tokens; this is a different value parameterization |
+| Preparing training rows | Agent Lightning's exact-prefix merging can combine compatible calls and split incompatible contexts | One training fragment per sampled model call; episode weights span all fragments |
+| Accounts and funding | Modal GPU access, Hugging Face access to the gated Llama weights, a writable W&B project and your own budget | Tinker model access and verified eligible credit coverage under the current runner's guard; no Modal, W&B or gated Llama credentials required |
+| Local prerequisites | Git, uv, Python 3.12 and a Linux/WSL client or existing compatible container | Git, uv, Python 3.12, CPU PyTorch, Bubblewrap and `/usr/bin/python3.12` for the isolated verifier; use the documented Linux/WSL setup |
+| What you operate | Resource profile, image/dependency stack, asset preparation, GPU stages, Volume and evidence collection | CPU process, data/renderer, hosted training clients, operation journal, checkpoints and evidence exports |
+| Persistence | Native role checkpoints and run artifacts on a Modal Volume; collected evidence and W&B metrics | Hosted sampler/training-state checkpoints plus local journals and downloaded adapter exports |
+| Cost accounting | GPU/CPU/memory time, builds, storage and applicable transfer | Hosted sampling/training operations and applicable checkpoint storage/export; record outstanding submissions and delayed billing |
+
+Tinker here means **Thinking Machines' hosted service**. A Tinker-compatible API deployed on Modal, such as the separate CMU example discussed in [Chapter 1](../learning/01-agent-training-and-frameworks.md), is a different deployment. The Tinker route in this repository does not require you to deploy that stack.
+
+## Follow one complete path
+
+Read [Chapter 1](../learning/01-agent-training-and-frameworks.md) for the model/harness distinction. Then follow the numbered itinerary for your chosen route. The table maps the same milestones across providers; Modal's itinerary still determines the order of its numbered workshops. Each route provides its own variables, plans and credential checks. Switching providers requires that route's setup and a new plan.
+
+| Milestone | Modal path | Tinker path |
+|---|---|---|
+| Prepare the client | [Workshop 1](01-local-workspace.md); [Workshop 2](02-practice-plan.md) is optional local practice | [Step 1: CPU client](tinker-calculator.md#1-set-up-the-cpu-client) |
+| Understand inputs and learning | [Profile and allocation](04-profile-and-allocation.md), [effective settings](training-settings.md), shared Chapters 2–6 | [Steps 2–4](tinker-calculator.md#2-freeze-the-questions-and-the-two-recipes): freeze data, inspect the tool loop and derive the loss |
+| Establish access and budget | [Workshop 3: accounts](03-provider-accounts.md), [preparation](05-prepare-assets.md) and [preflight](06-bind-and-preflight.md) | [Step 5: account and batch reservation](tinker-calculator.md#5-check-the-credited-account-and-reserve-the-batch) |
+| Train and evaluate the checkpoint | [Workshop 7: launch and monitor](07-launch-and-monitor.md), then [Workshop 8: collect and verify](08-collect-and-verify.md) | [Step 6: dispatch](tinker-calculator.md#6-dispatch-refresh-and-save), then [Step 7: paired results and episode evidence](tinker-calculator.md#7-read-the-paired-result-and-trace-one-episode) |
+| Recover and retain | [Workshop 9](09-recover-and-retain.md) | [Step 8](tinker-calculator.md#8-recover-and-retain-evidence) |
+
+**Completion means inspecting evidence**, including case counts, tool observations and independent rewards, acknowledged optimizer steps, policy refreshes, checkpoint identity, paired outcomes and resource disposition. A passing setup check alone does not complete the workshop. After either route, [Chapter 7](../learning/07-read-the-experiment-results.md) explains how to interpret what changed.
+
+## Limitations to understand before running
+
+### Comparable methods do not establish a provider ranking
+
+The models, tokenizers, renderers, dense versus LoRA parameter updates, learning rates, context limits and critic implementations differ. Modal serves a 4,096-token context; the Tinker recipe admits at most 2,048 prompt plus 1,024 generated tokens per call. The same textual task can therefore lead to different tokens and actions. These are two teaching implementations with declared differences. Their score changes do not isolate the effect of a provider or prove that GRPO is better than PPO-MC.
+
+The December 13 qualifications establish operation on one fixed panel and seed schedule. They do not establish reliable policy improvement, critic calibration, statistical superiority or generalization to new tasks. The earlier three-seed Modal calculator study is a separate experiment. Its results do not supply missing Tinker seeds. See the [Modal report](../READER_QUALIFICATION_2026-12-13.md), [Tinker report](../TINKER_QUALIFICATION_2026-12-13.md) and [historical study](../PHASE2_CLOSEOUT_2026-11-15.md).
+
+### Parallel seeds are a future extension
+
+The current Modal reader contract enforces **one GPU lane**. Actual Volume v2 creation and serial cross-worker checkpoint reads passed, but simultaneous GPU writers remain untested. A v2 Volume alone does not make this workflow a qualified parallel experiment runner. This concerns the lab's tested workflow, not a general limit on the provider's storage service.
+
+The Tinker recipe fixes its seed and question schedule, and its collector runs episodes sequentially. Independent training clients and provider concurrency capabilities do not establish that this lab's budgeting, evidence and recovery work correctly for concurrent seeds. Neither workshop offers a qualified parallel-seed switch. That extension needs explicit seed schedules, isolated run/checkpoint/output identities, safe shared accounting, provider capacity checks and an end-to-end concurrency test. Do not reuse one writable run directory across concurrent jobs. [Modal contract](../../experiment/reader_contract.py) · [Tinker recipe](../../companion/recipe.py) · [Tinker collector](../../companion/workshop.py)
+
+### Reload, resumed training and export are different checks
+
+**Modal:** the qualification saved native actor/critic state and evaluated the saved actor in a distinct worker. It did not test resuming training from those optimizer states. The evidence collector does not download the large native checkpoints; retaining a result JSON is not retaining model state. Image-cache resolution and a fresh FlashAttention compilation were observed, but a fully cold rebuild of every parent layer remains untested.
+
+**Tinker:** independent actor reload and a critic prediction readback passed. The interrupted PPO-MC run also restored both role training states after collection 1 and completed collection 2 with verified replay of retained work. This establishes that specific recovery, not arbitrary recovery from an unknown optimizer outcome. Tinker did not expose optimizer-moment arrays for independent bitwise comparison or a distinct physical GPU-worker identity. Downloaded adapter hashes were verified; running those adapters in an independent local inference engine was not qualified. Adapter exports do not retain the hosted optimizer moments.
+
+Sampler checkpoints support inference. Continuing training requires the correct training-state checkpoint and reconciliation of accepted operations. Follow the route's recovery procedure before resubmitting work.
+
+### Model access, client compatibility and retention are part of the recipe
+
+The Modal reader validates a fixed model/parser/worker combination. Its successful H100 execution does not qualify replacing the GPU, model or package versions. Tinker uses a pinned SDK and renderer with a provider-reported model ID; the API did not expose an immutable served-weight revision. Its token-based critic is a lab implementation, not evidence that the pinned API offers Modal's native scalar-head interface. Both recipes require new checks when those assumptions change.
+
+The Tinker verifier requires working Bubblewrap namespaces and the documented system Python path. Native Windows/macOS execution and every CPU architecture were not qualified by the reported runs. Use the stated Linux/WSL setup and pass its scripted verifier checks before model dispatch. Neither route needs a local CUDA stack.
+
+Set a retention period for your own run. The Tinker recipe requests a **six-hour checkpoint TTL by default**; the operator separately extended selected December 13 checkpoints to seven days. That extension is not a default for new readers. Modal Volumes and downloaded files have their own storage and backup obligations. Verify exports before deleting the source, and use current account pricing and storage limits. The qualification's historical credits, budget and retention dates do not apply to your account.
+
+### Funding and cost measurements have boundaries
+
+The current Tinker runner requires **eligible credit coverage**, storage headroom and no uncovered overage. Its cumulative guard caps exposure at the lesser of **USD 250 and verified starting eligible credits after other obligations**. The author's historical grant is not an offer of credits to readers, and a cash-funded Tinker account alone does not satisfy this guard. Supporting general pay-as-you-go funding would require a separate accounting-policy change. Read [Step 5](tinker-calculator.md#5-check-the-credited-account-and-reserve-the-batch) for the normal credit review and the narrowly scoped same-day authorization case. [Implemented accounting policy](../../companion/accounting.py)
+
+The Modal report contains posted usage at a stated readback time. The Tinker report contains a recorded-token estimate and gross reservations while posted usage and applied credits were still unavailable. Those different measurements do not establish an end-to-end price comparison. Include preparation, failed attempts, recovery, evaluation and retention when budgeting your own run.
+
+### Calculator is the shared live-qualified task
+
+Asset-status and recovery have separate historical Modal evidence and limitations. The earlier Tinker asset companion is a small diagnostic with a different interaction protocol, not a second complete Tinker task workshop. Start with calculator before using the [task adaptation guide](../TASK_ADAPTATION.md).
+
+## Evidence and next reading
+
+- [Modal December 13 qualification](../READER_QUALIFICATION_2026-12-13.md) and [public measurements](../../evidence/reader-qualification-20261213.json).
+- [Tinker December 13 qualification](../TINKER_QUALIFICATION_2026-12-13.md) and [public case, update and export records](../../evidence/tinker-calculator-20261213/qualification.json).
+- [Shared learning guide](../learning/README.md) for the derivations and [source map](../learning/source-map.md) for implementation references.
+
+Choose your next action: **[start Modal Workshop 1](01-local-workspace.md)**, **[start Tinker Step 1](tinker-calculator.md#1-set-up-the-cpu-client)**, or **[study the mechanics locally](../learning/README.md)**.

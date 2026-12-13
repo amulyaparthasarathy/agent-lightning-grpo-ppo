@@ -1,6 +1,6 @@
 # Run agent training in your own Modal environment
 
-Choose [Run on Tinker](workshop/tinker-calculator.md) for the live-qualified Qwen LoRA route, or continue below for the live-qualified Modal workshop. Both use the calculator case panel.
+**Modal route.** Start with [Choose your training route](workshop/choose-your-route.md) if you are deciding between providers. Continue here to operate the Agent Lightning, VERL and vLLM stack on Modal, or follow [Run on Tinker](workshop/tinker-calculator.md) for hosted Qwen LoRA training. Both methods are live-qualified on the calculator panel. Each route has its own client setup, account requirements, plans and recovery commands.
 
 **Start with [Workshop 1 · Prepare the local workspace](workshop/01-local-workspace.md), then follow Workshops 3–9.** You will create your own training allocation, prepare a model and calculator tasks, measure a baseline, train, and inspect an independent evaluation of the saved weights. The instructions assume basic Python and a Unix terminal, with the reinforcement-learning explanations linked when they become useful.
 
@@ -26,13 +26,22 @@ The [historical calculator qualification](READER_QUALIFICATION_2026-11-19.md) an
 
 Bring Bash on Linux or WSL2 (an existing Unix Workbench works), Git, uv, an editor, and network access for the initial clone and uncached packages or Python 3.12. A local GPU is not required. The client setup stays separate from the remote CUDA/training stack.
 
-For cloud execution, you also need a Modal workspace with GPU access, individual access to the gated Hugging Face model, a writable W&B project, and a budget covering compute, builds, collection and retention. The example $148 allocation is a planning worksheet. It grants no spending authority and sets no provider cap. Workshops 3–4 connect your account names and resource choices to that allocation before setup creates anything.
+For this Modal route, you also need a workspace with GPU access, individual access to the gated Hugging Face model, a writable W&B project, and a budget covering compute, builds, collection and retention. The example $148 allocation is a planning worksheet. It grants no spending authority and sets no provider cap. Workshops 3–4 connect your account names and resource choices to that allocation before setup creates anything. Tinker uses its own account and local evidence files; the Modal/Hugging Face/W&B credential setup below is not a prerequisite for that route.
+
+## Limits to understand before starting
+
+- The reference reader supports the pinned Llama model, two updates and one GPU stage at a time. New Volume v2 storage was observed in the December run. Multiple concurrent GPU writers and parallel multi-seed execution remain unqualified; Volume v2 alone does not change the supervisor's single-lane schedule.
+- Native actor and critic checkpoints contain training state, but this Modal workshop qualifies independent evaluation reload. It does not demonstrate resumed optimizer-state training. Terminal-session recovery in Workshop 9 recovers the existing allocation's status and evidence.
+- The image build used normal provider caches. A completely cold build of every parent layer, fresh-account access and future capacity are not established by a previous success. Build failures and retained storage can incur costs.
+- One seed, two updates and a reused evaluation panel establish the workflow. They do not establish reliable improvement, generalization or a ranking of Modal against Tinker. The routes use different base models and trainable parameters.
+
+See the [route comparison](workshop/choose-your-route.md) for the alternatives and the [qualification reference](workshop/evidence-reference.md) for source-bound measurements.
 
 After client installation, the optional practice plan runs without network access. The separate [asset exercise](TASK_ADAPTATION.md#run-the-local-checks) installs a locked CPU environment and uses local sockets. Neither is a requirement for the cloud route.
 
 ## Itinerary
 
-Follow the cloud route in this order. Run one operation, inspect its outcome and continue at the page's completion checkpoint. `submitted` means the provider accepted work, not that it finished.
+Follow the Modal route in this order. Run one operation, inspect its outcome and continue at the page's completion checkpoint. `submitted` means the provider accepted work, not that it finished. The Tinker route has a [separate itinerary](workshop/tinker-calculator.md#itinerary); do not combine its plans or commands with this reader client.
 
 | Workshop | What you do | What you inspect before continuing |
 |---|---|---|

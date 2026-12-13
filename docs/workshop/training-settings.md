@@ -1,5 +1,9 @@
 # Effective training settings
 
+**Modal route** · [Itinerary](../READER_TRAINING.md#itinerary) · [Choose Modal or Tinker](choose-your-route.md)
+
+These tables describe the Llama/Agent Lightning/VERL recipe running on Modal. The [Tinker recipe](tinker-calculator.md#2-freeze-the-questions-and-the-two-recipes) shares the calculator panels and loss accounting while using Qwen attention LoRA, different fixed learning rates and a different critic parameterization. Use the effective settings for the route you are executing.
+
 ## From profile to evidence
 
 ```mermaid

@@ -51,14 +51,14 @@ episode reward: 1.0
 
 Imagine storing just `(question, 36, 1.0)`. That would lose the model's first choice and the input that made its second choice possible.
 
-On a live rollout the gateway captures the prompt and sampled response for each call, including the actual token IDs (numbers representing pieces of text). The rollout manager groups both calls under one rollout ID. For our example, the first call would have no individual reward. The last call would carry `1.0`, also stored as the final reward of the rollout.
+On a live Modal rollout the gateway captures the prompt and sampled response for each call, including the actual token IDs (numbers representing pieces of text). The rollout manager groups both calls under one rollout ID. For our example, the first call would have no individual reward. The last call would carry `1.0`, also stored as the final reward of the rollout.
 
-The adapter can now build training rows that preserve what the model saw before each action. The tool observation conditions the later answer. Only generated action positions contribute directly to the policy loss, the quantity the trainer optimizes. [Rollout manager](https://github.com/microsoft/agent-lightning/blob/cbc56e41e0eab643aa71d195e92e5bba652fa683/agentlightning/verl/agl_rollout_manager.py#L470) · [Training rows and masks](03-trajectories-tokens-and-fragments.md#follow-the-synthetic-task-into-token-space)
+The adapter can now build training rows that preserve what the model saw before each action. The tool observation conditions the later answer. Only generated action positions contribute directly to the policy loss, the quantity the trainer optimizes. Modal uses Agent Lightning's event and rollout machinery. Tinker's CPU adapter records the episode and terminal verifier result directly, then builds a row for each model call. Both preserve one episode identity across those calls. [Modal rollout manager](https://github.com/microsoft/agent-lightning/blob/cbc56e41e0eab643aa71d195e92e5bba652fa683/agentlightning/verl/agl_rollout_manager.py#L470) · [Tinker calculator adapter](../../companion/calculator.py) · [Training rows and masks](03-trajectories-tokens-and-fragments.md#follow-the-synthetic-task-into-token-space)
 
 One reward does not say how good the request was in isolation. The trainer estimates an **advantage**, how well the sampled behavior did relative to a **baseline**, a comparison value. GRPO compares rewards from several attempts at the same question. PPO-MC compares the outcome with the critic's prediction. The trainer gathers attempts into a **collection** for one update. The optimizer uses the loss calculated over that collection to adjust model weights. That can change the probability of requesting this calculation or giving this answer the next time the model sees a similar history. [GRPO advantages and loss](04-grpo-step-by-step.md) · [PPO-MC advantages and loss](05-ppo-mc-step-by-step.md) · [Optimization and weight refresh](06-one-complete-training-update.md)
 
 <details>
-<summary>Follow the same steps in the recorded experiment's source</summary>
+<summary>Follow the same steps in the recorded Modal experiment's source</summary>
 
 ```mermaid
 %%{init: {"sequence": {"width": 100, "actorMargin": 20, "wrap": true}}}%%

@@ -2,6 +2,8 @@
 
 How can a correct calculator answer teach the actor what to do next time? Follow four attempts at `(7+5)*3` from their final scores to one actor loss. You can check the whole calculation with Python on a CPU.
 
+Both calculator workshops use the group statistics, action weighting and clipped actor objective explained here. The pinned source citations describe Modal's matched runtime. Tinker implements these calculations in [client-defined objectives](../../companion/objectives.py), including asymmetric ratio clipping and dual clipping, and applies them to attention LoRA parameters. It recomputes pre-update actor probabilities separately from sampling probabilities and retains constant-reward groups. The [effective Tinker recipe](../workshop/tinker-calculator.md#2-freeze-the-questions-and-the-two-recipes) records its different model and optimizer settings.
+
 In [Chapter 3](03-trajectories-tokens-and-fragments.md), the actor requested the calculation, saw the tool return `36`, and wrote the correct final answer. Call that episode D. Now imagine sampling three other attempts at the **same question** from the same policy. Keeping the question fixed means a high score cannot come from drawing an easier problem. Different choices can still lead to different final answers. Suppose A, B and C each earn 0 and D earns 1. These four synthetic episodes form one comparison group.
 
 **Predict.** If all four had succeeded, what could their rewards tell us about which attempt to favor? If only D succeeded, should it get twice as much influence just because the adapter stored it in two fragments?

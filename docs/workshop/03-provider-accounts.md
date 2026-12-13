@@ -1,5 +1,7 @@
 # Workshop 3 · Configure Modal, Hugging Face and W&B
 
+**Modal route** · [Itinerary](../READER_TRAINING.md#itinerary) · [Choose Modal or Tinker](choose-your-route.md)
+
 Continue here from [Workshop 1](01-local-workspace.md) to run the experiment in your own environment. Workshop 2 is an optional rehearsal. Use a provider browser for account actions and the local Bash terminal at the checkout root for the locked Modal client. You will select or create provider identities and a W&B project and configure a Secret. This page submits no worker. Fresh-account access, capacity and charges depend on your providers. The steps below follow their published documentation. Keep the session directory printed in Workshop 1 for Workshop 4. If you changed terminals, [restore the local session](09-recover-and-retain.md#restore-the-local-session).
 
 A Modal **workspace** is the account space that owns and pays for resources. An **environment** is a named namespace inside it. A **Secret** is a named set of private key/value pairs that Modal can inject into a worker. Keep these three destinations straight.

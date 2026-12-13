@@ -1,6 +1,6 @@
 # Agent Lightning: bounded course experiment
 
-Publication note: this is a retained historical training runbook, not a qualified reader-owned execution recipe. The [public source map](../docs/learning/source-map.md#public-source-representations) supplies attributed code equivalents; private course/account/artifact locators are archival only. Start with the root README's two standard-library commands.
+Publication note: this is a retained historical **Modal** training runbook. For a new calculator experiment, [choose Modal or Tinker](../docs/workshop/choose-your-route.md), then follow that route's current workshop. The [public source map](../docs/learning/source-map.md#public-source-representations) supplies attributed code equivalents; private course/account/artifact locators below are archival only. The [shared learning guide](../docs/learning/README.md) also provides credential-free exercises.
 
 **Current result, November 15, 2026:** the [r03 closeout](../docs/PHASE2_CLOSEOUT_2026-11-15.md) supersedes pre-execution status below. Six matched study runs completed at executed source `5fb6adfd48ee245509f7dff3ab1d849fcf707d86`. This runbook preserves the historical Phase 1 procedure; it is not permission for a new cloud run.
 

@@ -1,5 +1,18 @@
 # Evidence to retain
 
+## Current calculator workshops
+
+Both providers have completed the baseline, training and independent checkpoint-evaluation path for GRPO and learned-critic PPO-MC. The [route selection guide](../docs/workshop/choose-your-route.md) explains what is comparable and what differs.
+
+| Route | Qualification and public evidence | Scope |
+|---|---|---|
+| Modal | [December 13 report](../docs/READER_QUALIFICATION_2026-12-13.md), [stage and checkpoint measurements](reader-qualification-20261213.json) | 384 episodes, actual Volume v2, six GPU stages, fresh-worker evaluation and W&B readback |
+| Tinker | [December 13 report](../docs/TINKER_QUALIFICATION_2026-12-13.md), [paired cases and update receipts](tinker-calculator-20261213/qualification.json), [closeout](tinker-calculator-20261213/closeout.json) | 384 workshop episodes plus eight feasibility episodes, independent reload and specific PPO-MC training-state recovery |
+
+These are small operational qualifications with different models and parameterizations. They do not establish a provider ranking or reliable learning. Public summaries and selected examples are not the full private journals or model weights. The older records below keep their original source identities.
+
+## Historical experiments
+
 The closed seed-2001 pilot has separate P01 and P02 receipts and a raw-trace diagnosis of P02 development decisions and class-conditional training signal. [Pilot evidence](phase4c-functional-pilot/) · [Learning diagnosis and offline reproduction](../docs/PHASE4C_PILOT_LEARNING_DIAGNOSIS.md)
 
 **Phase 4A offline verification, November 24, 2026:** [`phase4a-offline-20261124/`](phase4a-offline-20261124/README.md) holds prompt-budget measurements, a replay of recorded prompt token counts, candidate plan identities and a scripted calibration report. It contains no live model result; see the [verification report](../docs/PHASE4A_VERIFICATION.md).
@@ -14,7 +27,9 @@ This directory contains small, reviewed records from actual runs: [GRPO smoke an
 
 After each useful experiment, preserve the source commit, resolved configuration, model revision, dataset-selection hashes, actual completed step count, environment manifest, evaluation summary, selected trajectories, failures, and checkpoint identity. Record whether an output is synthetic, local-only, or from an actual model run. Missing results remain missing.
 
-Modal keeps run records under `/data/runs/NAME` and submission/build receipts under `/data/submissions/NAME` in the `cs329z-agent-lightning` Volume. Use the runbook's `export` action and `modal volume get` to retain an evidence archive. The archive excludes native checkpoints and model weights; those remain in the Volume unless you export them separately.
+For a new **Modal** run, use your profile's Volume and output paths and the [collection and verification procedure](../docs/workshop/08-collect-and-verify.md). The evidence collector excludes native checkpoints and model weights; those remain in the Volume unless separately preserved. The older `/data/runs/NAME`, `/data/submissions/NAME` and `cs329z-agent-lightning` names belong to the historical runbook, not a new reader's allocation.
+
+For a new **Tinker** run, retain the local operation journal, plan, result and export hashes as well as the provider checkpoint identities. Sampler and training-state checkpoints have different purposes and explicit expiry. Follow [Tinker recovery and retention](../docs/workshop/tinker-calculator.md#8-recover-and-retain-evidence) before closing the assignment. Local output is not automatically uploaded to W&B or stored in a Modal Volume.
 
 Keep a separate durable copy of useful evidence and any checkpoints you need. A local directory, cloud Volume, W&B view, or ignored file is not by itself a backup. Confirm the export is readable before deleting runtime storage. Never commit credentials or company/customer data.
 

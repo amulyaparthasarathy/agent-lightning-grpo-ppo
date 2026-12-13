@@ -1,5 +1,7 @@
 # Workshop 5 · Create storage and prepare model and data
 
+**Modal route** · [Itinerary](../READER_TRAINING.md#itinerary) · [Choose Modal or Tinker](choose-your-route.md)
+
 Use your funded allocation, clean checkout and local Bash client from Workshop 4. You need the selected `MODAL_PROFILE`, `reader_profile`, `reader_dir` and `prep_plan`. If the terminal changed, [restore the session](09-recover-and-retain.md#restore-the-local-session). By the end, your own Volume will hold the pinned model and fixed task files, and you will have inspected a local manifest that identifies them.
 
 The **Volume** is persistent storage shared by the workers. The **registry** is a Modal Dict, a key/value store for reservations, call identities and progress. All commands on this page run in your local terminal. The `prepare` command submits the download and preparation work to Modal.

@@ -1,5 +1,7 @@
 # Preservation qualification and export evaluation
 
+**Historical Modal preservation reference.** These contracts and status statements belong to the earlier preservation workflow, whose completed results are in the [November 14 closeout](PRESERVATION_CLOSEOUT_2026-11-14.md). They are not shared setup requirements for the current workshops. For a new experiment, [choose Modal or Tinker](workshop/choose-your-route.md) and use that route's collection, recovery and retention instructions.
+
 PR #6 introduced the gates and runtime interfaces described below. The owner has since approved the [worker continuation](PRESERVATION_EXECUTION.md), which adds transfer, verification, restoration, conversion and durable continuation code plus three review corrections. Read-only preflight has begun; no backup, tensor conversion, inference, release or replication has executed. The existing training Secret remains unchanged.
 
 ## Complete-scope backup qualification
