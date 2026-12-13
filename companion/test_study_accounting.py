@@ -136,7 +136,15 @@ class AccountTest(unittest.TestCase):
         if not folder.exists():
             folder.mkdir(parents=True)
             (folder / "attempt.json").write_text(
-                json.dumps({"plan": self.plan["protocol_sha256"], "attempt": name})
+                json.dumps(
+                    {
+                        "plan": self.plan["protocol_sha256"],
+                        "attempt": name,
+                        "step": 0,
+                        "panel": "development",
+                        "until": options["train_steps"],
+                    }
+                )
             )
             (folder / "events.jsonl").touch()
         return study.segment(self.plan, name, **options)
@@ -144,6 +152,180 @@ class AccountTest(unittest.TestCase):
     def receipt(self, attempt):
         folder = self.directory / "attempts" / attempt
         (folder / "events.jsonl").write_text('{"event":"fixture"}\n')
+
+    def operating(self):
+        self.auth.update(
+            checkpoint_policy=study.study_funding.POLICY,
+            checkpoint_contingency_usd=20,
+            cash_cap_usd=50,
+            diagnostic_cap_usd=105,
+            diagnostic_admit_before=(self.now + timedelta(days=1)).isoformat(),
+            diagnostic_complete_by=(self.now + timedelta(days=2)).isoformat(),
+        )
+        self.review.update(
+            known_operations_credit_eligible=True,
+            published_rates_match=True,
+            usage_reconciled=True,
+            no_unexplained_charges=True,
+            free_storage_verified=True,
+            payment_evidence="fixture",
+            checkpoint_price_evidence="fixture",
+            storage_price_evidence="fixture",
+            storage_rate_usd_per_gb_month=0,
+            known_non_token_upper_usd=0,
+            non_token_upper_usd=None,
+            checkpoint_operation_rate_usd=None,
+            campaign_cash_payments_usd=0,
+            unused_campaign_prepaid_usd=0,
+            unpriced_operations=["checkpoint_save", "checkpoint_load", "checkpoint_rotation"],
+            campaign_checkpoint_fees_observed_usd=0,
+            auto_recharge_mode="off",
+        )
+        del self.review["no_overage_required"], self.review["covered_operations_verified"]
+
+    def refreshed(self, **fields):
+        self.review.update(checked_at=datetime.now(UTC).isoformat(), **fields)
+
+    def test_shared_contingency_admission_and_attributed_settlement(self):
+        self.operating()
+        with self.admit("A", initial=True, eval_cases=0):
+            self.assertEqual(
+                study.reserved_prices(self.plan, "A")["campaign_admission_micro_usd"]["operating_exposure"],
+                ledger.micro(20),
+            )
+        self.review["reconciled_attempts"]["A"] = "fixture closed"
+        self.refreshed(campaign_checkpoint_fees_observed_usd=3)
+        with self.admit("B"):
+            pass
+        value = study.account_status()
+        self.assertEqual(value["unresolved_checkpoint_reserve_usd"], "17.000000")
+        self.assertEqual(value["unsettled_observed_checkpoint_fees_usd"], "3.000000")
+        study.settle(
+            "A",
+            {
+                "attempt": "A",
+                "protocol_sha256": self.plan["protocol_sha256"],
+                "gross_usd": 3,
+                "applied_credit_usd": 1,
+                "final_checkpoint_fee_usd": 3,
+                "all_operations_billed": True,
+                "storage_liability_closed": True,
+                "billing_evidence": "fixture final",
+                "applied_credit_evidence": "fixture closed",
+                "session_closure_evidence": "fixture",
+            },
+        )
+        value = study.account_status()
+        self.assertEqual(value["study_noncredit_service_usd"], "2.000000")
+        self.assertEqual(value["unsettled_observed_checkpoint_fees_usd"], "0.000000")
+        self.assertEqual(value["unresolved_checkpoint_reserve_usd"], "17.000000")
+
+    def test_denied_fee_observation_survives_rollback_and_blocks_stale_readback(self):
+        self.operating()
+        old = self.review.copy()
+        self.refreshed(campaign_checkpoint_fees_observed_usd=20)
+        with self.assertRaisesRegex(ValueError, "exhausted"), self.admit():
+            self.fail()
+        self.review = old
+        with self.assertRaisesRegex(ValueError, "Stale"), self.admit():
+            self.fail()
+        with ledger.transaction() as db:
+            self.assertEqual(db.execute("SELECT COUNT(*) FROM batches").fetchone(), (4,))
+
+    def test_known_tariffs_payment_mode_and_original_headroom(self):
+        self.operating()
+        original = self.review.copy()
+        for change, msg in [
+            ({"storage_rate_usd_per_gb_month": None}, "storage rate"),
+            ({"checkpoint_operation_rate_usd": ".01"}, "tariff"),
+            ({"unpriced_operations": ["training"]}, "tariff"),
+            ({"no_unexplained_charges": False}, "payment evidence"),
+            ({"auto_recharge_mode": "unknown"}, "automatic payment"),
+            ({"auto_recharge_mode": "threshold", "auto_recharge_threshold_usd": 230}, "replenishment"),
+            ({"eligible_usd": 40, "direct_paid_fallback_verified": True}, "headroom"),
+            ({"campaign_cash_payments_usd": 31}, "paid fallback"),
+        ]:
+            self.review = original.copy()
+            self.refreshed(**change, billing_resolution_evidence="fixture recheck")
+            with self.subTest(change=change), self.assertRaisesRegex(ValueError, msg), self.admit():
+                self.fail()
+
+    def test_prepaid_cash_is_not_service_gross(self):
+        self.operating()
+        self.review.update(campaign_cash_payments_usd=40, unused_campaign_prepaid_usd=40)
+        with self.admit(initial=True, eval_cases=0):
+            receipt = study.reserved_prices(self.plan, "A")["campaign_admission_micro_usd"]
+            self.assertEqual(receipt["cash_exposure"], ledger.micro(40))
+            self.assertEqual(receipt["operating_exposure"], ledger.micro(20))
+
+    def test_observation_after_expiry_can_record_unresolved_work(self):
+        self.operating()
+        self.auth["expires_at"] = self.now.isoformat()
+        self.refreshed(no_outstanding_provider_work=False, campaign_checkpoint_fees_observed_usd=21)
+        study.record_operating_review(self.plan, self.auth, self.review)
+        with ledger.transaction() as db:
+            self.assertEqual(
+                db.execute("SELECT fees FROM operating_observations").fetchone(), (ledger.micro(21),)
+            )
+            self.assertEqual(db.execute("SELECT COUNT(*) FROM batches").fetchone(), (4,))
+
+    def test_conflicting_bill_requires_resolution_and_excess_known_charge_halts(self):
+        self.operating()
+        self.refreshed(checkpoint_operation_rate_usd="0.001")
+        with self.assertRaisesRegex(ValueError, "tariff"), self.admit():
+            self.fail()
+        self.refreshed(checkpoint_operation_rate_usd=None)
+        with self.assertRaisesRegex(ValueError, "resolution"), self.admit():
+            self.fail()
+        self.refreshed(billing_resolution_evidence="fixture corrected tariff scope")
+        with self.admit(initial=True, eval_cases=0):
+            pass
+        study.settle(
+            "A",
+            {
+                "attempt": "A",
+                "protocol_sha256": self.plan["protocol_sha256"],
+                "gross_usd": ".01",
+                "applied_credit_usd": ".01",
+                "final_checkpoint_fee_usd": 0,
+                "all_operations_billed": True,
+                "storage_liability_closed": True,
+                "billing_evidence": "fixture final",
+                "applied_credit_evidence": "fixture applied",
+                "session_closure_evidence": "fixture",
+            },
+        )
+        self.refreshed()
+        with self.assertRaisesRegex(ValueError, "exceeded its bound"), self.admit("B"):
+            self.fail()
+
+    def test_zero_token_recovery_requires_cause_and_has_finite_count(self):
+        self.operating()
+        with self.assertRaises(RuntimeError), self.admit(initial=True, eval_cases=0):
+            raise RuntimeError("synthetic initialization failure")
+        self.review["reconciled_attempts"]["A"] = "fixture cause"
+        self.refreshed()
+        with self.assertRaisesRegex(ValueError, "recovery"), self.admit("B", initial=True, eval_cases=0):
+            self.fail()
+        self.refreshed(recovery_evidence="fixture resolved checkpoint error")
+        with self.admit("B", initial=True, eval_cases=0):
+            pass
+        self.review["reconciled_attempts"]["B"] = "fixture closed"
+        self.refreshed()
+        with self.assertRaisesRegex(ValueError, "recovery"), self.admit("C", initial=True, eval_cases=0):
+            self.fail()
+
+    def test_operating_caps_deadline_and_scheduled_endpoints(self):
+        self.operating()
+        self.auth["diagnostic_cap_usd"] = "19.999999"
+        with self.assertRaisesRegex(ValueError, "allowance"), self.admit(initial=True, eval_cases=0):
+            self.fail()
+        self.auth["diagnostic_cap_usd"] = 105
+        with self.assertRaisesRegex(ValueError, "endpoint"), self.admit("B", train_steps=1, eval_cases=0):
+            self.fail()
+        self.auth["diagnostic_admit_before"] = self.now.isoformat()
+        with self.assertRaisesRegex(ValueError, "lease"), self.admit("C"):
+            self.fail()
 
     def test_bounds_and_new_workload(self):
         old_plan = {"groups": [range(8)] * 100, "attempts": 4, "evaluation": range(64), "max_turns": 3}
@@ -281,9 +463,7 @@ class AccountTest(unittest.TestCase):
                 study._tables(db)
                 plan = freeze("grpo", seed, phase, source="b" * 40, binding=self.binding)
                 auth = {
-                    "protocol_hashes": [
-                        p["protocol_sha256"] for p in study._paired_conditions(plan, phase)
-                    ]
+                    "protocol_hashes": [p["protocol_sha256"] for p in study._paired_conditions(plan, phase)]
                 }
                 facts = {
                     "phase_decision": {

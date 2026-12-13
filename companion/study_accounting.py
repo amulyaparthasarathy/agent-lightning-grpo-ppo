@@ -17,7 +17,7 @@ from datetime import UTC, datetime, timedelta
 from decimal import ROUND_FLOOR, Decimal
 from pathlib import Path
 
-from companion import accounting, study_plan
+from companion import accounting, study_funding, study_plan
 from experiment.matched_contract import digest, file_hash
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -210,14 +210,16 @@ def _verify_inputs(plan, auth, facts, now):
         or plan["protocol_sha256"] not in hashes
     ):
         raise ValueError("Frozen protocol is outside the campaign authorization")
+    funding_checks = (
+        () if study_funding.enabled(auth) else ("no_overage_required", "covered_operations_verified")
+    )
     if (
         not timedelta() <= now - checked < timedelta(hours=1)
         or not nonempty(facts, ("account_evidence", "project_name_id_evidence", "non_token_evidence"))
         or not all(
             facts.get(k) is True
             for k in (
-                "no_overage_required",
-                "covered_operations_verified",
+                *funding_checks,
                 "no_external_checkpoint_consumers",
                 "no_outstanding_provider_work",
             )
@@ -410,7 +412,10 @@ def _reserve(db, plan, attempt, auth, facts, train_steps, eval_cases, initial, r
     ):
         raise ValueError("Reservation requires the matching prepublished attempt with an empty journal")
     bound = accounting.micro(cost(tokens(plan["algorithm"], train_steps, eval_cases), facts))
-    bound += accounting.micro(facts["non_token_upper_usd"])
+    operating = study_funding.enabled(auth)
+    bound += accounting.micro(
+        facts["known_non_token_upper_usd"] if operating else facts["non_token_upper_usd"]
+    )
     _tables(db)
     first = _original(db, plan["binding"])
     _check_history(db)
@@ -424,8 +429,12 @@ def _reserve(db, plan, attempt, auth, facts, train_steps, eval_cases, initial, r
     if db.execute("SELECT * FROM study_runs WHERE logical=?", run[:1]).fetchone() != run:
         raise ValueError("Run protocol or canonical state directory changed")
     _check_local_evidence(db, run[1], Path(run[2]), facts.get("interrupted_attempts"))
-    if db.execute("""SELECT 1 FROM batches WHERE gross IS NOT NULL AND
-                    (covered IS NULL OR gross != covered OR evidence IS NULL OR trim(evidence)='')""").fetchone():
+    if db.execute(
+        """SELECT 1 FROM batches WHERE (NOT ? OR attempt NOT IN (SELECT attempt FROM study_segments))
+                    AND gross IS NOT NULL AND
+                    (covered IS NULL OR gross != covered OR evidence IS NULL OR trim(evidence)='')""",
+        (operating,),
+    ).fetchone():
         raise ValueError("An earlier gross charge lacks full verified credit coverage")
     unsettled = db.execute("SELECT attempt,held FROM batches WHERE gross IS NULL").fetchall()
     reconciled = facts["reconciled_attempts"]
@@ -447,7 +456,19 @@ def _reserve(db, plan, attempt, auth, facts, train_steps, eval_cases, initial, r
         current_credit - held - headroom,
         accounting.micro(auth["gross_cap_usd"], ROUND_FLOOR) - campaign,
     )
-    if bound > available:
+    if operating:
+        category = "init" if initial else "train" if train_steps else "evaluate"
+        if (
+            plan["phase"] == "diagnostic"
+            and eval_cases
+            and (eval_cases != 64 or manifest["panel"] != "development")
+        ):
+            raise ValueError("Diagnostic requires the scheduled 64-case development evaluation")
+        endpoint = 0 if initial else manifest["until"] if train_steps else manifest["step"]
+        study_funding.prepare(
+            db, plan, auth, facts, attempt, bound, original_credit, now, (category, endpoint)
+        )
+    elif bound > available:
         raise ValueError("Insufficient unreserved cumulative credit or campaign budget")
     db.execute(
         "INSERT INTO study_segments VALUES (?,?,?,?,?)",
@@ -458,6 +479,39 @@ def _reserve(db, plan, attempt, auth, facts, train_steps, eval_cases, initial, r
     return deadline
 
 
+def _observe_operating_review(plan, auth, facts):
+    if not study_funding.enabled(auth):
+        return
+    if (
+        plan["binding"] != auth["binding"]
+        or facts["binding"] != auth["binding"]
+        or plan["protocol_sha256"] not in auth["protocol_hashes"]
+        or auth.get("owner_approved") is not True
+        or not timedelta()
+        <= datetime.now(UTC) - accounting.timestamp(facts["checked_at"])
+        < timedelta(hours=1)
+        or not nonempty(facts, ("account_evidence", "project_name_id_evidence"))
+    ):
+        raise ValueError("Observation requires current verified account and frozen binding")
+    with accounting.transaction() as db:
+        if db.execute("SELECT 1 FROM sqlite_master WHERE name='study_authority'").fetchone():
+            frozen = db.execute("SELECT auth FROM study_authority").fetchone()
+            if frozen and json.loads(frozen[0]) != auth:
+                raise ValueError("Observation differs from frozen campaign authority")
+        _original(db, plan["binding"])
+        _check_history(db)
+        study_funding.observe(db, auth, facts)
+
+
+def record_operating_review(plan, auth, facts):
+    """Record an account observation without admitting a segment or opening a session."""
+    if not accounting.DB.is_file() or not study_funding.enabled(auth):
+        raise ValueError("Original operating ledger required")
+    with (accounting.STATE / "study-dispatch.lock").open("a") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        _observe_operating_review(plan, auth, facts)
+
+
 @contextmanager
 def segment(plan, attempt, *, train_steps, eval_cases, initial, authorization, review, run_dir):
     auth, facts = load(authorization), load(review)
@@ -465,6 +519,7 @@ def segment(plan, attempt, *, train_steps, eval_cases, initial, authorization, r
         raise ValueError("Original qualification account ledger is required for dispatch")
     with (accounting.STATE / "study-dispatch.lock").open("a") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        _observe_operating_review(plan, auth, facts)
         with accounting.transaction() as db:
             deadline = _reserve(db, plan, attempt, auth, facts, train_steps, eval_cases, initial, run_dir)
         active = ACTIVE.set((plan["protocol_sha256"], attempt, deadline))
@@ -492,8 +547,22 @@ def reserved_prices(plan, attempt):
             "SELECT facts FROM study_segments WHERE attempt=? AND protocol=?",
             (attempt, plan["protocol_sha256"]),
         ).fetchone()
-    facts = json.loads(row[0])
-    return {"prices": {k: facts[k] for k in PRICE_KEYS}, "non_token_upper_usd": facts["non_token_upper_usd"]}
+        auth = json.loads(db.execute("SELECT auth FROM study_authority").fetchone()[0])
+        facts = json.loads(row[0])
+        pricing = {
+            "prices": {k: facts[k] for k in PRICE_KEYS},
+            "non_token_upper_usd": facts["non_token_upper_usd"],
+        }
+        if study_funding.enabled(auth):
+            (receipt,) = db.execute(
+                "SELECT receipt FROM operating_admissions WHERE attempt=?", (attempt,)
+            ).fetchone()
+            pricing.update(
+                checkpoint_policy=study_funding.POLICY,
+                known_non_token_upper_usd=facts["known_non_token_upper_usd"],
+                campaign_admission_micro_usd=json.loads(receipt),
+            )
+        return pricing
 
 
 def _session(rest, plan, session_id, attempt=None):
@@ -649,6 +718,7 @@ def settle(attempt, evidence):
             ).fetchone()
             if previous is None or previous[0] != evidence["protocol_sha256"] or previous[1] is not None:
                 raise ValueError("Missing, mismatched or already settled study segment")
+            study_funding.record_fee(db, attempt, evidence, gross)
             record = json.dumps(evidence, allow_nan=False)
             db.execute("INSERT INTO study_settlements VALUES (?,?)", (attempt, record))
             db.execute(
@@ -674,6 +744,23 @@ def account_status(readback=False):
             return {"campaign_initialized": False, **totals}
         (raw,) = db.execute("SELECT auth FROM study_authority").fetchone()
         auth = json.loads(raw)
+        if study_funding.enabled(auth):
+            gross, credit, fees, held = study_funding.amounts(db)
+            payments, observed = db.execute(
+                "SELECT MAX(payments), MAX(fees) FROM operating_observations WHERE authority=?",
+                (digest(auth),),
+            ).fetchone()
+            totals.update(
+                study_gross_usd=usd(gross),
+                study_applied_credits_usd=usd(credit),
+                study_noncredit_service_usd=usd(gross - credit),
+                study_known_holds_usd=usd(held),
+                cash_payments_at_review_usd=usd(payments),
+                settled_checkpoint_fees_usd=usd(fees),
+                checkpoint_fees_at_review_usd=usd(max(fees, observed)),
+                unsettled_observed_checkpoint_fees_usd=usd(max(0, observed - fees)),
+                unresolved_checkpoint_reserve_usd=usd(max(0, study_funding.RESERVE - max(fees, observed))),
+            )
         if readback:
             import tinker
 
@@ -715,12 +802,21 @@ def main():
     status.add_argument(
         "--readback", action="store_true", help="Explicit hosted metadata lookup for pending deletes"
     )
+    observation = sub.add_parser(
+        "observe", help="Persist a fresh operating account review without admitting work"
+    )
+    for name in ("plan", "authorization", "review"):
+        observation.add_argument(name, type=Path)
     settlement = sub.add_parser(
         "settle", help="Record final gross usage and applied credit in the original ledger"
     )
     settlement.add_argument("attempt")
     settlement.add_argument("evidence", type=Path)
     args = parser.parse_args()
+    if args.action == "observe":
+        record_operating_review(load(args.plan), load(args.authorization), load(args.review))
+        print(json.dumps({"observed": True}))
+        return
     if args.action == "status":
         print(json.dumps(account_status(args.readback), indent=2))
         return
