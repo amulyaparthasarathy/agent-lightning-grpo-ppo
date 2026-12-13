@@ -17,14 +17,18 @@ Start with your own Tinker organization and project, confirm that its funding is
 
 ## What the current code supports
 
-The current [short-workshop accounting](../../companion/accounting.py) and [learning-study accounting](../../companion/study_accounting.py) implement the earlier credit-only policy. This documentation update does not enable standard billing in those runners.
+The short workshop and the default learning-study policy use verified prices and eligible credit. The original qualification account also has a scoped campaign policy for an undocumented checkpoint-operation fee. Its $200 operating ceiling includes a single $20 contingency and up to $50 paid fallback. The diagnostic counts the entire outstanding fee pool against its $105 ceiling. These are local operating controls. A delayed charge can exceed the assumption. [Short-workshop accounting](../../companion/accounting.py) · [Learning-study accounting](../../companion/study_accounting.py)
+
+For this campaign, record token rates and free storage separately. The provider documents a null estimated cost for checkpoint operations. Keep save, load and rotation counts with their journals. Keep the pool across attempts, recoveries and phase changes. An attributed posted fee moves that amount from uncertainty to a known liability. Final settlement needs operation-level billing, applied credit, session closure and closed storage obligations. An unchanged balance leaves the pool in place. [Billing field semantics](https://tinker-docs.thinkingmachines.ai/tinker/api-reference/types/billingusageevent/) · [Storage rates and limits](https://tinker-docs.thinkingmachines.ai/administration/checkpoint-storage-pricing/)
+
+Use `python -m companion.study_accounting status` to inspect holds, final gross, applied credit, non-credit service and cash payments. Keep a purchase of prepaid credit separate from gross service usage. Record a fresh private billing observation with `python -m companion.study_accounting observe PLAN AUTH REVIEW`, including after dispatch ends. An earlier readback cannot undo a later exhausted reserve. The runner initiates no top-ups. The account review must establish how automatic payments work and protect at least $25 after existing liabilities.
 
 | Current behavior | Consequence |
 |---|---|
 | Reservations depend on eligible credit and verified coverage | A credit card does not increase the runner's computed allowance. |
 | The short workshop has a narrowly scoped same-day exception requiring `no_payment_method=true` | An account with a card cannot truthfully use that exception. Preserve historical reviews, but do not copy their no-card assertion into a new review. |
 | The learning study requires a credit expiry and subtracts seven-day retention plus 30 minutes | That is a limitation of the current credit-only admission policy, not a universal deadline for Tinker accounts. |
-| Study continuation requires earlier settled gross charges to be fully credit-covered | Ordinary billing requires a tested admission and settlement policy for paid charges. |
+| Default credit-only continuation requires earlier settled gross charges to be fully credit-covered | Ordinary billing requires a tested admission and settlement policy for paid charges. |
 | The longer study requires the original qualification ledger and fixes its W&B destination | Public learners still need configurable account initialization and tracking destinations. |
 
 The offline exercises remain available. The current hosted commands require the funding checks their implementations actually enforce. A fake future expiry, an inaccurate no-card assertion or a replacement empty ledger does not establish a supported standard-account run.
