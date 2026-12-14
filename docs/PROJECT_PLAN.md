@@ -1,8 +1,8 @@
 # Project plan: training language models for agent use
 
-**Version 1.8, December 13, 2026 UTC.** This is the shared implementation plan for the owner, ChatGPT, Codex, and other contributing agents. [Current continuation](PROJECT_CONTINUATION.md) records progress and the next action. [Agent instructions](../AGENTS.md) provide the session entry point.
+**Version 1.9, December 14, 2026 UTC.** This is the shared implementation plan for the owner, ChatGPT, Codex, and other contributing agents. [Current continuation](PROJECT_CONTINUATION.md) records progress and the next action. [Agent instructions](../AGENTS.md) provide the session entry point.
 
-**December 14 execution update.** The original-account hosted Tinker diagnostic completed on seed 101. The grant expires in 2027. The results include separate GRPO and PPO-MC development histories and the score-independent decision for a balanced study. [Diagnostic results](TINKER_SEED101_RESULTS_2026-12-14.md) · [Current continuation](PROJECT_CONTINUATION.md#resume-here)
+**Completed Tinker diagnostic.** The original-account hosted Tinker diagnostic completed on seed 101. Its results include separate GRPO and PPO-MC development histories and the inputs to the score-independent balanced-study decision. Reconcile attributable final billing, then recalculate both study lengths with the remaining holds and capacity constraints. [Diagnostic results](TINKER_SEED101_RESULTS_2026-12-14.md) · [Current continuation](PROJECT_CONTINUATION.md#resume-here)
 
 The two-update qualification, seed-101 diagnostic and prospective three-seed study have distinct scopes. The original-account learning runner supports a bounded paid fallback and a single checkpoint-fee reserve. Configurable accounts and W&B destinations remain learner-portability requirements. The short workshop keeps its credit-only guard. [Accounts and budgets](workshop/tinker-accounts-and-budgets.md) · [Reader parallelism](https://github.com/amulyaparthasarathy/agent-lightning-grpo-ppo/pull/30)
 
@@ -152,7 +152,7 @@ This is the core of the guide. Deep explanations belong here, tied to the real i
 **9. Run your first real training experiment**
 
 - Question: What can I check locally, and what does a separately funded model run require?
-- Reuse: [current Chapter 8](learning/08-reproduce-and-operate.md), the [route chooser](workshop/choose-your-route.md), both provider workshops, and the December 13 [Modal](READER_QUALIFICATION_2026-12-13.md) and [Tinker](TINKER_QUALIFICATION_2026-12-13.md) qualifications.
+- Reuse: [current Chapter 8](learning/08-reproduce-and-operate.md), the [route chooser](workshop/choose-your-route.md), both provider workshops, and the [Modal](READER_QUALIFICATION_2026-12-13.md) and [Tinker](TINKER_QUALIFICATION_2026-12-13.md) workshop qualifications.
 - Begin with local client and session setup. Guide the reader directly through their own resources, plan/prepare/preflight/launch/status/collect/stop, baseline, training, and independent reload. Offer the existing credential-free practice commands as an optional branch.
 - For each command, state where it runs, its inputs, expected evidence, and the specific failure that stops progression. Keep local Python/client dependencies separate from remote CUDA/training dependencies.
 - Learner outcome: understand and reproduce the supported workflow within their own authorization. Do not make private operator artifacts a prerequisite.
@@ -462,7 +462,16 @@ The plan owns intent and acceptance criteria. The continuation owns present prog
 Continue amulyaparthasarathy/agent-lightning-grpo-ppo using AGENTS.md,
 docs/PROJECT_PLAN.md, and docs/PROJECT_CONTINUATION.md.
 Inspect live GitHub and local changes first. The core guide is complete.
-Read the current account snapshot and docs/workshop/tinker-accounts-and-budgets.md. The reported grant ends November 1, 2027; do not treat next week as its expiry. Preserve outstanding gross reservations. Follow the current assignment for diagnostic readiness and standard-account learner support; obtain a bounded execution authorization before model dispatch.
+The seed-101 diagnostic and its W&B verification are complete. Read the current
+continuation and docs/TINKER_SEED101_RESULTS_2026-12-14.md. Reconcile completed
+attempts in the existing private ledger, starting with the GRPO baseline
+development evaluation. Preserve holds until final gross, applied credits,
+checkpoint fees and session/storage closure are supported by provider evidence.
+Recalculate both balanced study lengths and their segment admission schedule
+under the recorded budget, time, capacity and score-independent decision rule.
+Reuse the existing authorization where it applies. Routine read-only evidence
+refreshes do not require another spending decision. New learner-account support
+remains a separate implementation task; this instruction grants no new budget.
 Keep Modal closed and recovery-specific PPO-MC deferred.
 Update the continuation with actual work, checks, authority, and one next action.
 ```
@@ -471,7 +480,7 @@ That instruction points an agent to the plan. It does not itself authorize paid 
 
 ## 9. Deferred work and reopening conditions
 
-Witness SFT execution or merge, additional recovery GRPO seeds, the full recovery study, extended PPO studies, final-panel model evaluation, other alternative backends, general recovery qualification and new deployment or export campaigns remain deferred. The completed [calculator Tinker assignment](#hosted-tinker-companion) tested its specific PPO-MC training-state recovery, exported its own adapters and retained its evidence. Parallel-seed operation and external adapter serving remain deferred capabilities. Standard-account Tinker funding is now the selected learner-portability direction, with requirements in [accounts and budgets](workshop/tinker-accounts-and-budgets.md); its runtime implementation remains pending. New implementation or paid dispatch follows the actual assignment.
+Witness SFT execution or merge, additional recovery GRPO seeds, the full recovery study, unassigned extended PPO studies and final-panel evaluations, other alternative backends, general recovery qualification and new deployment or export campaigns remain deferred. The balanced Tinker study follows its existing conditional mandate and the current settlement gates; neither design has been selected or launched. The completed [calculator Tinker assignment](#hosted-tinker-companion) tested its specific PPO-MC training-state recovery, exported its own adapters and retained its evidence. Parallel-seed operation and external adapter serving remain deferred capabilities. Standard-account Tinker funding is now the selected learner-portability direction, with requirements in [accounts and budgets](workshop/tinker-accounts-and-budgets.md); its runtime implementation remains pending. New implementation or paid dispatch follows the actual assignment.
 
 Do not keep these as mandatory unfinished tasks in the educational release. Mention them as possible future work with their uncertainties. Reopen one only when its learning or engineering value justifies the time/cost and the owner selects it.
 

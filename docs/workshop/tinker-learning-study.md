@@ -10,9 +10,9 @@ Choose this route to follow a policy through many updates, then compare each see
 
 **Current account scope.** Hosted learning-study execution continues the original qualification account and its existing accounting ledger, including earlier liabilities. Its plans fix the W&B destination to `amulyap-stanford-university/agentic-rl-lab`. There is no configurable public-learner account or W&B destination route for this study yet; changing the plan by hand fails validation, and creating an empty ledger does not establish a new allowance. The offline planning, trajectory and historical-results exercises remain usable without those accounts. The [short two-update workshop](tinker-calculator.md) has a separate recipe and accounting procedure.
 
-**Updated funding direction.** The intended learner default is a standard funded account without an expiring promotional grant as a prerequisite. The owner has reported adding a credit card to the existing account. The original account has an explicitly bounded operating policy for checkpoint fee uncertainty and paid fallback. New learner accounts still require separate implementation. [Accounts and budgets](tinker-accounts-and-budgets.md) records the current implementation gap and the next bounded change. A funded account still needs a finite campaign budget, an execution deadline and explicit checkpoint retention.
+**Funding requirements.** The intended learner default is a standard funded account without an expiring promotional grant as a prerequisite. The original account has an explicitly bounded operating policy for checkpoint fee uncertainty and paid fallback. New learner accounts still require separate implementation. [Accounts and budgets](tinker-accounts-and-budgets.md) records the current implementation gap and the next bounded change. A funded account still needs a finite campaign budget, an execution deadline and explicit checkpoint retention.
 
-The December 13 grant readback established validity through 2027. Every new diagnostic checkpoint used the reviewed seven-day retention period. The diagnostic report records the observed lifetimes and remaining accounting obligations. [Diagnostic closeout](../TINKER_SEED101_RESULTS_2026-12-14.md)
+The learning study gives checkpoints a seven-day retention period. Plan each run so its starting sampler survives through the terminal comparison. The [diagnostic closeout](../TINKER_SEED101_RESULTS_2026-12-14.md) records the observed lifetimes and remaining accounting obligations for that execution.
 
 ## Read the completed seed-101 comparison locally
 
@@ -63,7 +63,7 @@ calculate (5/6) / (5/12)
 2.0 1 1
 ```
 
-The calculator supplies an intermediate value. The verifier scores the completed answer. The same evidence file includes trajectories from updates 1, 10 and 20 for both methods.
+The calculator supplies an intermediate value. The verifier scores the completed answer. This excerpt reproduces the recorded tool interaction and verifier reward; it omits the original question, so it does not contain enough information to independently check why the final answer is 1. Use it to distinguish the tool observation from the final answer. The same evidence file includes trajectories from updates 1, 10 and 20 for both methods.
 
 ## Freeze the learning run
 
@@ -139,7 +139,7 @@ Expect 256 cases and digest `a06d5695449aceed21c5c0f48eaa189dc7b1e65d8d46218957e
 
 ## Operate a separately authorized segment
 
-**Hosted execution.** The [December 13 campaign record](../TINKER_DIAGNOSTIC_2026-12-13.md) records the original account’s dedicated project, the 14 frozen protocols and the diagnostic-only mandate. For a new campaign, first obtain an owner decision on its envelope and exact protocols. In the existing credit-bearing organization, the operator must verify the dedicated project's display name `agentic-rl-lab` and actual project ID. The JSON binding has `organization_id` (SDK organization URN), `account_id` (SDK user URN) and `project_id`. Use private files in the Workbench. Freeze at a clean source revision, before the owner approves the resulting hashes. Every later session passes the saved ID explicitly, including evaluation and recovery. The SDK reports the caller and the session's actual project. [Pinned client interface](https://tinker-docs.thinkingmachines.ai/tinker/api-reference/serviceclient/)
+**Hosted execution.** The [campaign operating record](../TINKER_CAMPAIGN_2026-12-13.md) preserves the original account's project binding, reviewed execution source and 14 frozen protocols. The [diagnostic results](../TINKER_SEED101_RESULTS_2026-12-14.md) record completion and the remaining settlement requirements. For a new campaign, first agree its envelope and exact protocols. When continuing an existing campaign, reuse its recorded authorization and phase-selection conditions; routine account readbacks and permitted recovery do not require repeating the spending decision. In the existing credit-bearing organization, the operator must verify the dedicated project's display name `agentic-rl-lab` and actual project ID. The JSON binding has `organization_id` (SDK organization URN), `account_id` (SDK user URN) and `project_id`. Use private files in the Workbench. Freeze at a clean source revision before approving the resulting hashes. Every later session passes the saved ID explicitly, including evaluation and recovery. The SDK reports the caller and the session's actual project. [Pinned client interface](https://tinker-docs.thinkingmachines.ai/tinker/api-reference/serviceclient/)
 
 ```bash
 # The earlier exercises used temporary storage. Keep paid state on the persistent Workbench.
@@ -240,7 +240,11 @@ Add `--ledger PATH` to a preview or sync to read posted charges and applied cred
 
 **The two hosted diagnostic runs passed readback.** After syncing each frozen ID, the operator compared its numerical history to the local journal package and fetched each table to compare its columns and cells. Both runs reached the server-side finished state. A repeat sync added zero rows, and the subsequent readback found the same unique journal keys and values. Follow these checks on future runs, including after a delayed acknowledgment. [W&B results and run links](../TINKER_SEED101_RESULTS_2026-12-14.md)
 
-## Proposed campaign and decision at update 10
+<a id="proposed-campaign-and-decision-at-update-10"></a>
+
+## Plan a balanced study and review its budget
+
+The command below reproduces the original illustrative proposal. For the completed diagnostic's next decision, use the [measured forecast and settlement requirements](../TINKER_SEED101_RESULTS_2026-12-14.md#balanced-study-decision). Its closeout totals include open diagnostic holds; recompute both study lengths after supported settlement.
 
 ```bash
 python3 -m companion.study_accounting proposal --prefill-per-m .10 --sample-per-m .50 \

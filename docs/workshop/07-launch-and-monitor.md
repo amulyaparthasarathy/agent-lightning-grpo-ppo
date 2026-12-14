@@ -39,7 +39,7 @@ reader status --plan "$train_plan"
 
 Read `operations.launch.submission` for the submission acknowledgment and call ID. Read `index.status` for the supervisor’s reported workflow state and `index.jobs` for the per-job stage records. `operations.launch.result` is not populated by this workflow, so a null value there is expected. Poll with the same query. Each job follows the sequence below. The supervisor uses one GPU lane across both jobs, even with concurrent-file support on Volume v2.
 
-The reader profile requires `bounds.concurrency=1`; changing it is not a supported way to launch parallel seeds. The December run qualified sequential GPU stages on v2, not multiple GPU writers. Several agent episodes can progress within a stage, which is different from running independent training jobs in parallel. [Contract](../../experiment/reader_contract.py) · [Worker settings](training-settings.md#where-the-recipe-runs)
+The reader profile requires `bounds.concurrency=1`; changing it is not a supported way to launch parallel seeds. The workshop qualification exercised sequential GPU stages on v2; multiple GPU writers remain untested. Several agent episodes can progress within a stage, which is different from running independent training jobs in parallel. [Contract](../../experiment/reader_contract.py) · [Worker settings](training-settings.md#where-the-recipe-runs)
 
 | Stage for each algorithm | Look for this evidence | If it is missing |
 |---|---|---|
