@@ -79,7 +79,7 @@ PPO-MC used 6 serial segments over 95.1 elapsed minutes, with 0 failed attempts.
 | [GRPO](https://wandb.ai/amulyap-stanford-university/agentic-rl-lab/runs/b3ae641fd09f0862e5731be4) | 36 | 1216 | 26 | finished | 0 |
 | [PPO-MC](https://wandb.ai/amulyap-stanford-university/agentic-rl-lab/runs/b43596f423386a764b638eb0) | 36 | 1404 | 26 | finished | 0 |
 
-The uploader reused each frozen logical ID. Readback matched journal values and every table’s columns and cells before and after the repeat sync. Reproduce the plot from the committed evidence with this command.
+The hosted links require W&B project access. The public evidence and plot are available without that access. The uploader reused each frozen logical ID. Readback matched journal values and every table’s columns and cells before and after the repeat sync. Reproduce the plot from the committed evidence with this command.
 
 ```bash
 python scripts/plot_tinker_seed101.py evidence/tinker-seed101-20261214/results.json /tmp/seed101.png
@@ -103,7 +103,7 @@ The account grant ledger showed an aggregate debit of $6.711489094 between pre-a
 |---|---:|
 | Diagnostic known-cost holds, 12 attempts | 55.742304 |
 | Shared unresolved fee reserve | 20.000000 |
-| Maximum diagnostic exposure, including reserve | 75.742304 of 105 |
+| Largest recorded diagnostic admission exposure, including reserve | 75.742304 of 105 |
 | Additional gross allowance available at closeout | 124.257696 of 200 |
 | Historical gross holds, separate from additional campaign | 12.493639 |
 | All account reservation holds, excluding the fee reserve | 68.235943 |
