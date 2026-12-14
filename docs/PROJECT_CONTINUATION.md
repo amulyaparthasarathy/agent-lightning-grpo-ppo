@@ -6,6 +6,12 @@ Read [AGENTS.md](../AGENTS.md), then the [project plan](PROJECT_PLAN.md). This f
 
 ## Resume here
 
+### Docent pilot admission · December 14, 2026 UTC
+
+The owner assigned the bounded live pilot on merged main `18fd9d387d0069d414c318864fa994fb67fdf700`. Branch `pilot/docent-live-validation` records the [execution proposal and validation record](workshop/docent-pilot-record.md). The existing bundle verified in the existing Workbench, the pinned SDK constructed fourteen transcripts and sixty messages, and all 44 focused offline tests passed. The local bundle has no hosted receipts. The service required authentication to list judge models. Account-specific model availability, terms, usage and cost remain unavailable. No collection or Reading was submitted.
+
+**Next Docent action.** Once the intended account credential and bounded Docent allowance are available, verify account coverage and reconcile the remote collection inventory before the first write. The owner has already assigned one fourteen-trace import and one fixed recovery Reading subject to this admission decision. Continue pending work by its saved ID. [Retained offline evidence](../evidence/docent-pilot-preflight-20261214.json)
+
 ### Optional Docent preparation and observability path
 
 **Prepared and verified offline; hosted validation is pending.** The owner ran the local lesson's five inspection commands successfully, then authorized this second implementation PR and merge, with real service validation to follow in Codex. [PR #41](https://github.com/amulyaparthasarathy/agent-lightning-grpo-ppo/pull/41), reviewed content commit `f39fcac257c1ed6b5a1412c7e072d5d4f3b24c25`, was built from public main `6c72d0b463b5cb18ae82826aef7a198bbf4aa87d`; the subsequent handoff commit adds only this review identity. The [observability guide](OBSERVABILITY.md) now connects the README, conceptual chapters and both workshops to local transcripts, paired outcomes, training receipts, W&B histories and the optional [Docent lesson](learning/labs/docent.md).

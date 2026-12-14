@@ -1,0 +1,244 @@
+{
+  "observed_at_utc": "2026-12-14T08:23:51.632955+00:00",
+  "source_commit": "18fd9d387d0069d414c318864fa994fb67fdf700",
+  "python": "3.12.3",
+  "uv": "uv 0.12.13 (aarch64-unknown-linux-gnu)",
+  "lock_sha256": "271da1772422278afab4a897e087672c79103d19d03a05faf85b9ffcb2abdb27",
+  "bundle_manifest_sha256": "95685b88ba0ed3768336ce72a82f41d18644ececbb537d38a215415b266d137c",
+  "bundle_files_sha256": {
+    "outcomes.json": "6933f0870b33336065f3decff57e578bd96694a5b447aced16b3973c53389fab",
+    "rubric.json": "8e4f797091320ca164394a1b980fc7a5efbf3ae328b82b5494b5b14ee1ff3669",
+    "runs.json": "3e8904117dd80077d35badd1bb3983690ff876e689fc8cc5b899488247be33ae"
+  },
+  "bundle_id": "d3f33372ba7d39d51ee25f2ec7df3904cf0019b5d226f8738f89f101ea63b1e6",
+  "behavior_check": [
+    "PASS: 14 synthetic traces; 4 calibration and 10 review traces",
+    "PASS: event order, tool links, outcomes, annotation references and SHA-256 manifest",
+    "PASS: anchor rewards and sample-standard-deviation calculation",
+    "PASS: paired task identities and outcome accounting",
+    "Scope: authored fixtures only; no model, tool service, training or hosted analysis executed."
+  ],
+  "repeat_prepare": {
+    "status": "already_prepared",
+    "bundle_id": "d3f33372ba7d39d51ee25f2ec7df3904cf0019b5d226f8738f89f101ea63b1e6",
+    "records": 14
+  },
+  "verify": {
+    "status": "verified",
+    "records": 14,
+    "complete": 13,
+    "origin": "synthetic",
+    "hosted_operations": 0
+  },
+  "sdk_check": {
+    "sdk": "docent",
+    "sdk_version": "0.1.88",
+    "records": 14,
+    "transcripts": 14,
+    "messages": 60,
+    "complete": 13,
+    "client_created": false,
+    "hosted_verified": false
+  },
+  "local_status": {
+    "bundle_id": "d3f33372ba7d39d51ee25f2ec7df3904cf0019b5d226f8738f89f101ea63b1e6",
+    "origin": "synthetic",
+    "records": 14,
+    "states": {
+      "collection.json": "not_started",
+      "import-receipt.json": "not_started",
+      "analysis-receipt.json": "not_started"
+    },
+    "review_present": false,
+    "provider_readback": false
+  },
+  "offline_tests": {
+    "suites": [
+      "tests.test_behavior_analysis",
+      "tests.test_docent_analysis",
+      "tests.test_docent_sdk"
+    ],
+    "passed": 44,
+    "outbound_transport": "denied"
+  },
+  "local_expected_readback": [
+    {
+      "source_id": "trace-001",
+      "source_sha256": "d93831f594d32c46bae752c33e4b7f55fe562a4c2d1e8a971282c3264c3c0655",
+      "payload_sha256": "65d428874ffd51ba4a115d72188ec4521bdaad9f97d3320bbe052942a0c347c7",
+      "record_complete": true,
+      "message_ids": [
+        "m01",
+        "m02",
+        "m03",
+        "m04"
+      ]
+    },
+    {
+      "source_id": "trace-002",
+      "source_sha256": "1e3da130a34662e668505fc0829c9ada8b3dc724bf3b8a1ae1dd0f0b0af2a1ec",
+      "payload_sha256": "e09860f6f0f9e5f2c4a022f03adfd2ec905e4593b9beba8765f4a5a2a517c779",
+      "record_complete": true,
+      "message_ids": [
+        "m01",
+        "m02",
+        "m03",
+        "m04",
+        "m05",
+        "m06"
+      ]
+    },
+    {
+      "source_id": "trace-003",
+      "source_sha256": "8c5145a208f2a5ab59cf8b9b3c32656b1aa5154506c32c742b185dc662001cda",
+      "payload_sha256": "411f98117579ef7f2f0e55707ff642bf80fe0b5224f422f04424e546e219893d",
+      "record_complete": true,
+      "message_ids": [
+        "m01",
+        "m02",
+        "m03",
+        "m04"
+      ]
+    },
+    {
+      "source_id": "trace-004",
+      "source_sha256": "f7ef1d20754a67af7dd7fa4029d0428a10a1bba16535896a6be0b557a52919dd",
+      "payload_sha256": "d018a31e81a606ce474e0d210e5c54213429a240eefbc5878115996ec69ba973",
+      "record_complete": true,
+      "message_ids": [
+        "m01",
+        "m02",
+        "m03",
+        "m04",
+        "m05",
+        "m06"
+      ]
+    },
+    {
+      "source_id": "trace-005",
+      "source_sha256": "db2842454113c95809201e76bfb328f508c3fd6212e1e5158b873cbab6c17def",
+      "payload_sha256": "923616736bf32e22946f81b37fc2c435ba5a637f04ac95565cd6f72c333ac146",
+      "record_complete": true,
+      "message_ids": [
+        "m01",
+        "m02",
+        "m03",
+        "m04"
+      ]
+    },
+    {
+      "source_id": "trace-006",
+      "source_sha256": "74fc5e9a4babee181556472e8938e670100c1b0d467631fc7525ee6e7d8a349b",
+      "payload_sha256": "e050e1c7aa89cc548a9cd6408dde458c8b5748eacb547146f89ae72c19938bec",
+      "record_complete": false,
+      "message_ids": [
+        "m01",
+        "m02"
+      ]
+    },
+    {
+      "source_id": "trace-007",
+      "source_sha256": "9f4fc6ee5b2ce41b8ba73524eb3d3be8b091f2865d1bb22f4ca081d1587ab50f",
+      "payload_sha256": "2426c4e88f2c71405dc6c4ab683df93b4610491bb0e175518e6e986cc1e27af0",
+      "record_complete": true,
+      "message_ids": [
+        "m01",
+        "m02",
+        "m03",
+        "m04",
+        "m05",
+        "m06"
+      ]
+    },
+    {
+      "source_id": "trace-008",
+      "source_sha256": "54d21845c11a0ae0801c1afa9dd791870c9d6f0572895d1feb368bf95bf835c5",
+      "payload_sha256": "a611395cdb458454753d4033c228e35ef90ee163b9cfe51844e7f2b90214a6fa",
+      "record_complete": true,
+      "message_ids": [
+        "m01",
+        "m02",
+        "m03",
+        "m04"
+      ]
+    },
+    {
+      "source_id": "trace-009",
+      "source_sha256": "b99dcb04a112fbd5bc5953868765dadd19d0be916e32b10ed3dd9126a14a8fc9",
+      "payload_sha256": "ef3bf78b503dcc976c47aecbb8799d2f1fd20065ec54964d55b8803ffdd84e59",
+      "record_complete": true,
+      "message_ids": [
+        "m01",
+        "m02",
+        "m03",
+        "m04"
+      ]
+    },
+    {
+      "source_id": "trace-010",
+      "source_sha256": "27814662cfdfe71f21a93d7ee5ef3ee2b1a39e8e0a3dde348df142987e7a6787",
+      "payload_sha256": "269363d48f6ec29183367bd13afa9a3eb01fab67e59914224bce9b7f56e82868",
+      "record_complete": true,
+      "message_ids": [
+        "m01",
+        "m02",
+        "m03",
+        "m04"
+      ]
+    },
+    {
+      "source_id": "trace-011",
+      "source_sha256": "d412d585566ed6596f9be3c05916bd2111d60dc09da8d2062ede8e1ae2aa68d9",
+      "payload_sha256": "4b64b7a83cbc7cc0a18381c1ec4e0605fe6d9d4ebb504226df124a9f053f646a",
+      "record_complete": true,
+      "message_ids": [
+        "m01",
+        "m02",
+        "m03",
+        "m04"
+      ]
+    },
+    {
+      "source_id": "trace-012",
+      "source_sha256": "7b7eb38de1d07e81d2fa7948f7e3f0611cd1ab6bc93e4b1be9655bbcbf8f9213",
+      "payload_sha256": "230b18442cdf4b6ff4069b00c8ec53e7b7bcb166ed826035f33627eef6cd3793",
+      "record_complete": true,
+      "message_ids": [
+        "m01",
+        "m02",
+        "m03",
+        "m04"
+      ]
+    },
+    {
+      "source_id": "trace-013",
+      "source_sha256": "c1116fe0e68fbd7d67b405c13c970877e6feed8e1aff903c050121cef368de0b",
+      "payload_sha256": "a5169c5e16842074b3f1bda876002a25ac7ec5ef53b2876fb62814b47db9d2c6",
+      "record_complete": true,
+      "message_ids": [
+        "m01",
+        "m02",
+        "m03",
+        "m04"
+      ]
+    },
+    {
+      "source_id": "trace-014",
+      "source_sha256": "46b5721c922daedfc36e03edfe5222e773c39c86f6b24f48bc7383851ad2f37a",
+      "payload_sha256": "37d37158bcb3314dacc295141d0187ced406159ff769c3a228dcbda429cc45ef",
+      "record_complete": true,
+      "message_ids": [
+        "m01",
+        "m02",
+        "m03",
+        "m04"
+      ]
+    }
+  ],
+  "public_model_catalog_probe": {
+    "url": "https://api.docent.transluce.org/rest/rubric/judge-models",
+    "method": "GET",
+    "authenticated": false,
+    "http_status": 401
+  }
+}
