@@ -2,7 +2,7 @@
 
 Can an automated analyst distinguish a useful retry from repeating an invalid request? Use Docent to investigate that question on the same fourteen synthetic traces you inspected in [From reward to behavior](behavior-analysis.md). The goal is to check the analyst against visible evidence, then decide whether its findings help you propose a better experiment.
 
-**The Workbench preparation checks passed. Hosted validation is pending.** The [pilot record](../../workshop/docent-pilot-record.md) gives the tested revision, the fourteen expected trace identities and the remaining account requirements. The [live-validation handoff](../../workshop/docent-live-validation.md) gives the procedure for checking an actual import and Reading.
+**The Workbench preparation checks passed. Hosted validation is pending.** The [pilot record](../../workshop/docent-pilot-record.md) gives the tested revision, the fourteen expected trace identities and the authenticated account and model checks. The first hosted import awaits approval to use the account’s free allowance. The [live-validation handoff](../../workshop/docent-live-validation.md) gives the procedure for checking an actual import and Reading.
 
 Run the commands from the repository root in the existing Workbench. Local preparation uses Python 3.12 and the standard library. The optional Docent client uses its own [uv project](../../../analysis/docent/pyproject.toml). The Modal and Tinker training environments do not need that dependency. The prepared Python commands are the reference path; a coding-agent plugin is optional.
 
