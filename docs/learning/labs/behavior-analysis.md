@@ -228,7 +228,7 @@ Keep the current study's final panel closed. Use the authored fixtures and alrea
 | Does a recurring behavior occur across many traces? | Fixed manual rubric, then an evaluated automated analysis if useful |
 | Did a proposed change improve behavior? | Controlled follow-up experiment |
 
-Docent is a possible optional extension for applying an inspectable behavior rubric to the same corpus. This release provides the local exercise, not a Docent integration or a verified hosted analysis. A future pilot should keep behavior inputs separate from reference labels and outcomes, retain citations to original messages, compare judgments with human review, and record uncertain or unsupported claims. Weave offers overlapping tracing and evaluation capabilities; neither service is required here.
+Continue with [Choose how to inspect an experiment](../../OBSERVABILITY.md) to connect this manual exercise to local records, W&B metrics and optional analysis tools. The [Docent lesson](docent.md) prepares the same corpus for a hosted investigation while keeping behavior inputs separate from reference labels and outcomes. Local preparation is available; live ingestion and analysis validation remain pending. The planned pilot checks message citations and human disagreements. Weave offers overlapping tracing and evaluation capabilities; neither service is required for this local lesson.
 
 For optional tool preparation, inspect a machine-readable behavior view:
 

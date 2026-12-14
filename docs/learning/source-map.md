@@ -18,7 +18,13 @@ These relative code links follow the checkout you are reading. Each qualificatio
 
 The [behavior-analysis lab](labs/behavior-analysis.md) adds an offline exercise shared by the Modal and Tinker routes. Its [fourteen authored traces](../../examples/behavior_analysis/synthetic_v1/) are original synthetic teaching data. Outcomes and the human answer key are separate from the trace view. The [standard-library reader and checks](../../tutorials/behavior_analysis.py) run with `python3 -m tutorials.behavior_analysis`; they do not invoke a model, provider or Docent SDK.
 
-The lab also derives selected counts from the [Tinker diagnostic summary](../../evidence/tinker-seed101-20261214/results.json) and inspects a [short-workshop PPO-MC record](../../evidence/tinker-calculator-20261213/workshop-ppo-mc-trace.json). These inputs retain their recorded experiment identities and limitations. Checking those records does not replay historical raw trajectories or establish fresh training results. The synthetic traces do not reconstruct those experiments or the earlier chapters' illustrative token arrays. Docent integration remains a later optional milestone.
+The lab also derives selected counts from the [Tinker diagnostic summary](../../evidence/tinker-seed101-20261214/results.json) and inspects a [short-workshop PPO-MC record](../../evidence/tinker-calculator-20261213/workshop-ppo-mc-trace.json). These inputs retain their recorded experiment identities and limitations. Checking those records does not replay historical raw trajectories or establish fresh training results. The synthetic traces do not reconstruct those experiments or the earlier chapters' illustrative token arrays.
+
+## Optional Docent preparation sources
+
+The [observability guide](../OBSERVABILITY.md) maps learner questions to local transcripts, deterministic comparisons, W&B histories and optional behavioral analysis. The [Docent lesson](labs/docent.md) uses the same original synthetic corpus, with a [standard-library preparation and verification module](../../tutorials/docent_analysis.py) and a separate [pinned SDK environment](../../analysis/docent/). It adds no training-runtime dependency or historical trace adapter.
+
+Bundle manifests and import receipts retain the source hashes and identities needed to trace an analysis back to its inputs. Behavior inputs, stored outcomes and human annotations have separate roles. Local schema and SDK contract checks are preparation evidence; hosted ingestion, Reading results, citations and repeated-import behavior require the [separate service pilot](../workshop/docent-live-validation.md). That live validation is pending. No new Docent judgments belong to the historical experiment evidence.
 
 ## Public source representations
 
