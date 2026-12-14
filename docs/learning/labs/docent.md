@@ -1,10 +1,56 @@
 # Investigate recovery with Docent
 
-Can an automated analyst distinguish a useful retry from repeating an invalid request? Use Docent to investigate that question on the same fourteen synthetic traces you inspected in [From reward to behavior](behavior-analysis.md). The goal is to check the analyst against visible evidence, then decide whether its findings help you propose a better experiment.
+Docent helps you investigate the behavior behind an agent's score. It brings transcripts, model-generated labels and cited explanations into one analysis, so you can:
 
-**Hosted pilot completed on fourteen synthetic traces.** The repeat import added zero runs. One Reading produced fourteen judgments, with label agreement on 2/4 calibration and 8/10 review traces. The [pilot record](../../workshop/docent-pilot-record.md) shows what the judge got wrong, how the collector recovered the original outputs and what the service metered.
+- **Find a pattern:** apply the same recovery question across a collection of runs.
+- **Inspect the evidence:** follow a judgment back to the messages behind it.
+- **Choose a useful follow-up:** compare interpretations with your own annotations before revising a prompt, harness or experiment.
+
+Here, the question is concrete: can an automated analyst distinguish a useful retry from repeating an invalid request? Use the same fourteen synthetic traces you inspected in [From reward to behavior](behavior-analysis.md).
+
+**A complete hosted example is available.** The [pilot record](../../workshop/docent-pilot-record.md) retains fourteen judgments, their citation checks and reported usage. You can study those results without another upload or model call, or follow this lesson to run your own bounded pilot.
 
 Run the commands from the repository root in the existing Workbench. Local preparation uses Python 3.12 and the standard library. The optional Docent client uses its own [uv project](../../../analysis/docent/pyproject.toml). The Modal and Tinker training environments do not need that dependency. The prepared Python commands are the reference path; a coding-agent plugin is optional.
+
+## Where Docent fits in this lab
+
+Docent is an optional analysis step after trajectories have been collected. This exercise imports the authored synthetic fixtures. It does not automatically forward Modal, Tinker or W&B records. The judge is a separate model that reads the recorded behavior; its output helps you investigate what to improve in a later experiment.
+
+```mermaid
+sequenceDiagram
+    participant W as Your Workbench
+    participant D as Hosted Docent
+    participant J as Configured judge model
+    W->>W: Prepare 14 synthetic traces
+    Note over W: Reference labels and rewards stay local
+    W->>D: Upload 60 messages and provenance metadata
+    D->>D: Select the 14 runs with DQL
+    D->>J: Recovery rubric, messages and selected metadata
+    J-->>D: Labels, explanations and evidence references
+    D-->>W: Collect the saved results
+    W->>W: Compare with local reference labels and rewards
+```
+
+The completed pilot selected `openai/gpt-5.4-mini` as its judge. The first cross-service arrow uploads the collection to Docent; the second supplies the Reading context to the configured model provider. A **Reading** is Docent's name for a model-based analysis step. **DQL**, the Docent Query Language, selects and counts the records without a model judgment.
+
+### What data is used
+
+| Data in this exercise | Stored in hosted Docent? | Included in this judge's context? |
+|---|---|---|
+| Task question, assistant text and final answer text, tool-call arguments, tool results and reported errors | Yes, as the recorded messages with their tool-call associations | Yes, for the selected trajectory |
+| Record-completeness flag and source message IDs | Yes | Yes, to distinguish missing evidence and identify supporting messages |
+| Corpus ID, neutral source trace ID, source hash and synthetic-origin marker | Yes, as provenance metadata | These metadata fields are excluded by the Reading configuration |
+| Recorded rewards, scored outcomes and reference labels | No; they stay local | No; they are joined to the saved judgments during local review |
+
+The agent's own answer is part of the uploaded conversation. The separate reference labels and recorded rewards are kept for the later comparison. Selecting metadata for the judge controls its context; it does not remove metadata already stored in Docent.
+
+### How the connection is configured
+
+The [optional environment](../../../analysis/docent/README.md) pins `docent==0.1.88`. `DOCENT_API_KEY` authenticates the client to Docent, while the explicit `--model` argument selects the analysis model. The [adapter](../../../tutorials/docent_sdk.py) imports one transcript per run, then requests one fixed recovery Reading over the fourteen imported IDs, with one judgment per run and a 512-token response limit. It uploads conversation records, not model weights or checkpoints. The results do not update the lab's reward function or policy.
+
+Inspect the prepared inputs and rubric before running the hosted commands below. The explicit `analyze --execute` operation approves and submits this fixed plan; it does not wait for an additional approval in the web UI.
+
+> **About hosted analysis.** This lesson uses public, authored synthetic traces. Hosted analysis shares the selected messages and metadata with Docent, and the configured Reading context with its model provider. Transluce's published Terms state that it does not use uploaded user data to train AI models. If you adapt the exercise to your own traces, use data you are permitted to share and review the [Trust Center and published terms](https://trust.transluce.org/resources) alongside your selected model provider's terms. The diagram and table above show the data involved in this exercise.
 
 ## Know which question each step answers
 
@@ -181,7 +227,7 @@ After the judgments are fixed, join them locally with outcome metadata to ask ho
 
 ## What this pilot establishes
 
-The [hosted results](../../workshop/docent-pilot-record.md#agent-review) show why a reviewer must check a claim against its cited messages. On trace-003 all three native links resolved, yet the judge called 36 an incorrect result for `(7 + 5) * 3`. Codex reviewed these outputs. A human walkthrough and judge performance on other workloads remain unmeasured.
+The [hosted results](../../workshop/docent-pilot-record.md#agent-review) make the review exercise concrete: the repeat import added zero runs, and one Reading produced fourteen judgments. Codex's review found label agreement on 2/4 calibration and 8/10 review traces. On trace-003 all three native links resolved, yet the judge called 36 an incorrect result for `(7 + 5) * 3`. Following those links lets you inspect and challenge the explanation. A human walkthrough and judge performance on other workloads remain unmeasured.
 
 Retain a compact receipt containing source hashes, the collection/object mapping, SDK and lock versions, prompt/schema/context identities, selected and returned counts, analysis IDs, reported service usage, raw judgments and human review. When a provider exposes only a model alias or omits cost fields, record that limitation rather than inventing an immutable model identity or a zero charge.
 

@@ -69,6 +69,8 @@ These commands need the retained run files; a fresh clone does not include the p
 
 ## Prepare the optional Docent exercise
 
+Docent helps you apply one behavior question across runs and inspect the messages behind each explanation. The lesson's [data-flow diagram](learning/labs/docent.md#where-docent-fits-in-this-lab) shows how the local fixtures, hosted collection, analysis model and learner review connect, with a short note on what is shared.
+
 After the manual lesson, prepare the same fourteen authored traces for Docent. This first step runs locally without a Docent account, SDK installation or network access:
 
 ```bash
