@@ -1,5 +1,7 @@
 # Tinker campaign operating record, December 13, 2026 UTC
 
+**Subsequent execution.** The December 13 Console readback resolved the payment setting. Both diagnostic arms then completed. The dated record below preserves the earlier admission decision. [Seed-101 results](./TINKER_SEED101_RESULTS_2026-12-14.md)
+
 **The seed-101 diagnostic stopped before its first reservation.** The dedicated project and Stanford credit balance were verified. The owner supplied a current dashboard value of $249.16. The authenticated grant record gave $249.155761756 and an exclusive expiry of November 1, 2027 at 21:00 UTC. Neither the readbacks available to the operator nor the supplied dashboard text established whether usage can trigger an automatic card replenishment, or its threshold and amount. The Console billing view required an interactive sign-in. No applicable provider-side project spending cap was established. The owner authorized a limited checkpoint-price contingency and required a stop for unresolved payment behavior. The accounting change and source supersession preceded all study work. [Earlier blocked execution](TINKER_DIAGNOSTIC_2026-12-13.md) · [Tinker billing setup](https://tinker-docs.thinkingmachines.ai/tinker/quickstart/) · [Provider service terms](https://thinkingmachines.ai/legal/terms/)
 
 ## Account, prices and admission

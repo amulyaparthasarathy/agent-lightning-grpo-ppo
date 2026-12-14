@@ -5,14 +5,65 @@ Choose this route to follow a policy through many updates, then compare each see
 | Level | What you can observe | Evidence available today |
 |---|---|---|
 | Short qualification | A tool action, terminal reward, two updates, saved states and a fresh evaluation process | Hosted GRPO 51/64 → 55/64 and PPO-MC 51/64 → 53/64. Each used 64 baseline, 64 training and 64 reload episodes. Eight feasibility episodes belong to a separate run. [Report](../TINKER_QUALIFICATION_2026-12-13.md) |
-| Guided learning run | Both methods on development seed 101. Freeze 20 updates before starting and pause at 10 to interpret trajectories and critic errors | The bound pair awaits payment-setting evidence. [Current campaign record](../TINKER_CAMPAIGN_2026-12-13.md) Both hosted learning curves remain unmeasured. |
-| Replicated study | Fresh seeds 11, 22 and 33 per method. Each run starts from its own initial adapter and evaluates the terminal checkpoint at 100 updates | Future Tinker campaign. For a completed three-pair example today, reproduce the **Modal** 20-update results in [Chapter 7](../learning/07-read-the-experiment-results.md#preserve-every-baseline-and-paired-outcome). |
+| Guided learning run | Inspect updates 1, 10 and 20 on seed 101, then compare the same development cases at 0, 10 and 20 | Both hosted Tinker methods completed, including W&B verification. [Seed-101 results](../TINKER_SEED101_RESULTS_2026-12-14.md) |
+| Replicated study | Fresh seeds 11, 22 and 33 per method, with one balanced 100- or 50-update target | The [Tinker decision](../TINKER_SEED101_RESULTS_2026-12-14.md) records feasibility. See [Chapter 7](../learning/07-read-the-experiment-results.md#preserve-every-baseline-and-paired-outcome) for the separate completed Modal 20-update comparison. |
 
 **Current account scope.** Hosted learning-study execution continues the original qualification account and its existing accounting ledger, including earlier liabilities. Its plans fix the W&B destination to `amulyap-stanford-university/agentic-rl-lab`. There is no configurable public-learner account or W&B destination route for this study yet; changing the plan by hand fails validation, and creating an empty ledger does not establish a new allowance. The offline planning, trajectory and historical-results exercises remain usable without those accounts. The [short two-update workshop](tinker-calculator.md) has a separate recipe and accounting procedure.
 
 **Updated funding direction.** The intended learner default is a standard funded account without an expiring promotional grant as a prerequisite. The owner has reported adding a credit card to the existing account. The original account has an explicitly bounded operating policy for checkpoint fee uncertainty and paid fallback. New learner accounts still require separate implementation. [Accounts and budgets](tinker-accounts-and-budgets.md) records the current implementation gap and the next bounded change. A funded account still needs a finite campaign budget, an execution deadline and explicit checkpoint retention.
 
-The owner's [latest grant observation](../PROJECT_CONTINUATION.md#resume-here) shows an end date of November 1, 2027 and USD 249.16 remaining. That removes the earlier near-term expiry concern. The diagnostic can be planned under the existing credit-funded mode after normal admission checks; standard-account implementation and a shorter TTL are not prerequisites solely because a card was added.
+The December 13 grant readback established validity through 2027. Every new diagnostic checkpoint used the reviewed seven-day retention period. The diagnostic report records the observed lifetimes and remaining accounting obligations. [Diagnostic closeout](../TINKER_SEED101_RESULTS_2026-12-14.md)
+
+## Read the completed seed-101 comparison locally
+
+Predict whether the net score change will equal the number of newly correct cases. Run this from the repository root to check both methods on the same 64 cases.
+
+```bash
+python - <<'PYTHON'
+import json
+from pathlib import Path
+
+arms = json.loads(Path("evidence/tinker-seed101-20261214/results.json").read_text())
+for arm in arms:
+    terminal = next(e for e in arm["development"] if e["actor_step"] == 20)
+    pairs = terminal["paired"].values()
+    gains = sum(after > before for before, after in pairs)
+    regressions = sum(after < before for before, after in pairs)
+    print(arm["algorithm"], terminal["correct"], gains, regressions, 64 - gains - regressions)
+PYTHON
+```
+
+The four numbers are terminal correct answers, gains, regressions and unchanged cases.
+
+```text
+grpo 56 7 2 55
+ppo-mc 52 4 3 57
+```
+
+Change the selected update from 20 to 10 to inspect the midpoint. A gain and a regression cancel in the net score. The per-case pairs preserve both events. Compare the curves with the generated-token critic errors and counts of mixed-reward groups in the [hosted diagnostic report](../TINKER_SEED101_RESULTS_2026-12-14.md). The run uses one seed, the original qualification ledger and the fixed W&B destination.
+
+To inspect the first scored GRPO episode with a calculator request, read the recorded arguments, result, final answer and verifier reward.
+
+```bash
+python - <<'PYTHON'
+import json
+from pathlib import Path
+
+path = Path("evidence/tinker-seed101-20261214/results.json")
+grpo = next(arm for arm in json.loads(path.read_text()) if arm["algorithm"] == "grpo")
+episode = grpo["tool_example"]
+call = episode["requests"][0]
+print(call["name"], json.loads(call["arguments"])["expression"])
+print(episode["results"][0]["result"], episode["answer"], episode["reward"])
+PYTHON
+```
+
+```text
+calculate (5/6) / (5/12)
+2.0 1 1
+```
+
+The calculator supplies an intermediate value. The verifier scores the completed answer. The same evidence file includes trajectories from updates 1, 10 and 20 for both methods.
 
 ## Freeze the learning run
 
@@ -187,7 +238,7 @@ uv run --no-project --with wandb==0.24.2 python -m companion.study_tracking sync
 
 Add `--ledger PATH` to a preview or sync to read posted charges and applied credits from the shared ledger. Without posted evidence, leave these fields missing. W&B installation and data delivery are separate from model execution. The local journal owns model history. W&B's append step tracks deliveries, while `actor_step`, `critic_step`, `episodes_seen` and `sampled_tokens` describe training. Resume the same model through the training command and its saved role states. Repeat sync to read back remote history after an upload failure. An ambiguous pending row blocks further delivery until reconciled. If W&B definitively confirms non-delivery after the previous writer and queue close, `sync --confirmed-absence FILE --upload` accepts the exact saved destination, event key, intent nonce, row digest and provider evidence. A temporarily empty remote history cannot authorize a resend. To synchronize an imported qualification after separate approval, use `sync --imported-package "$S/imported/qualification-workshop-grpo.json" --upload` from the environment containing W&B and point to the retained path of your offline import package. Keep the one-writer state on the same persistent Workbench. [W&B resume behavior](https://docs.coreweave.com/products/wandb/runs/resuming.md) · [Tinker RL outputs](https://tinker-docs.thinkingmachines.ai/cookbook/rl/rl-logging/)
 
-**W&B qualification remains pending.** The uploader has passed local service-double tests. It checks remote run/configuration identity and journal row digests, but does not independently compare the uploaded numerical values or confirm the eventual server-side `finished` state. The first authorized live pilot must read back actual numerical histories against the local preview, inspect its tables, confirm the eventual finished state, and repeat synchronization with zero additional rows and no duplicate journal keys. Preserve that evidence before describing hosted W&B tracking as qualified.
+**The two hosted diagnostic runs passed readback.** After syncing each frozen ID, the operator compared its numerical history to the local journal package and fetched each table to compare its columns and cells. Both runs reached the server-side finished state. A repeat sync added zero rows, and the subsequent readback found the same unique journal keys and values. Follow these checks on future runs, including after a delayed acknowledgment. [W&B results and run links](../TINKER_SEED101_RESULTS_2026-12-14.md)
 
 ## Proposed campaign and decision at update 10
 
@@ -204,6 +255,6 @@ python3 -m companion.study_accounting proposal --prefill-per-m .10 --sample-per-
 
 The [generated proposal](tinker-campaign-proposal.json) lists the seeds, evaluation schedule, per-arm forecast and hard bounds. These illustrative prices are USD per million uncached input, output and training tokens. Zero non-token cost assumes reviewed free storage and no additional charges. The projection scales the qualification's observed sampling totals per episode and estimated training work per update. Neither forecast is a posted invoice. The hard bounds include the scheduled evaluations. Price the upcoming segment at full prompt, output, turn and training limits, and reserve non-token exposure separately. Delayed billing and deletion keep liabilities open. The published $12.493639 in older holds and $25 headroom still count. Posted usage, funding availability, actual project ID, storage capacity and campaign deadline need current readback. The current credit-only guard additionally requires eligible credit, applied-credit evidence and grant expiry; the planned standard-account path must account for authorized paid charges separately from optional promotional credits.
 
-Propose up to **$200 additional gross** across the diagnostic, study, retries, storage and final scoring. The historical-rate projection for diagnostic plus main is $123.28. Neither the 100- nor 50-update design fits at worst case. At update 10 inspect operations, token lengths, checkpoint lifetime, billing lag and time remaining. After the 20-update diagnostic, decide **before main training** whether all three pairs plausibly fit at 100, choose the independently frozen 50-update design, or stop. Reconciled usage may release held exposure. A favorable forecast cannot admit a segment whose hard bound fails. Optional seeds 44 and 55 require budget and time after the three pairs, irrespective of scores. The example grants no execution authority. The original account’s separate mandate covers the diagnostic only. Parallel reader qualification remains [tracked separately](https://github.com/amulyaparthasarathy/agent-lightning-grpo-ppo/pull/30).
+Propose up to **$200 additional gross** across the diagnostic, study, retries, storage and final scoring. The historical-rate projection for diagnostic plus main is $123.28. Neither the 100- nor 50-update design fits at worst case. At update 10 inspect operations, token lengths, checkpoint lifetime, billing lag and time remaining. After the 20-update diagnostic, decide **before main training** whether all three pairs plausibly fit at 100, choose the independently frozen 50-update design, or stop. Reconciled usage may release held exposure. A favorable forecast cannot admit a segment whose hard bound fails. Optional seeds 44 and 55 require budget and time after the three pairs, irrespective of scores. The example grants no execution authority. The original account’s subsequent mandate delegated a balanced study choice subject to completion, billing and time gates. Its [measured forecast](../TINKER_SEED101_RESULTS_2026-12-14.md) supersedes this illustrative estimate. Extension seeds are excluded. Parallel reader qualification remains [tracked separately](https://github.com/amulyaparthasarathy/agent-lightning-grpo-ppo/pull/30).
 
 The diagnostic-first sequence, trajectory inspection, reproducible output package and optional group-size exercise draw on [CMU Agents Assignment 3 at the inspected revision](https://github.com/cmu-agents/assignment-3/tree/88d1b1fa2aea58938d6d251847ce5559c4ac6558). CMU self-hosts a Tinker-compatible SkyRL service on Modal. Its GRPO normalization, constant-group handling, weights, adapters and SDK differ here. Its `ppo` loss is a clipped actor surrogate. Our PPO-MC also trains a learned critic. To explore group size without changing the frozen condition, recompute the [four-attempt worked example](../learning/04-grpo-step-by-step.md) using two attempts and compare the fraction of constant groups.

@@ -1,0 +1,4205 @@
+[
+  {
+    "algorithm": "grpo",
+    "model": "Qwen/Qwen3.5-4B",
+    "seed": 101,
+    "source": "64bbbac4eec336158c705dc3c1145e96b37f140f",
+    "protocol": "e2adb29d1608aa503df52ea3c36be7ff411decb7c283db702816df4ad0b0f157",
+    "wandb_id": "b3ae641fd09f0862e5731be4",
+    "training": [
+      {
+        "actor_step": 1,
+        "critic_step": 0,
+        "correct": 18,
+        "episodes": 32,
+        "groups": 8,
+        "mixed_groups": 4,
+        "mixed_group_fraction": 0.5,
+        "output_tokens": 11824,
+        "tokens_per_turn": 231.84313725490196,
+        "truncated_per_turn": 0.0392156862745098,
+        "loss": {
+          "actor": 9.313225746154785e-10
+        },
+        "advantage_generated_token": {
+          "count": 11824,
+          "mean": 0.004017249142930053,
+          "min": -1.4999970197677612,
+          "max": 1.4999970197677612,
+          "sd": 0.5397781055107664
+        },
+        "value_generated_token": {
+          "count": 0,
+          "mean": null,
+          "min": null,
+          "max": null,
+          "sd": null
+        },
+        "critic_mse": null,
+        "explained_variance": null,
+        "prior_predictor_mse": null,
+        "policy_ratio": {
+          "tokens": 11824,
+          "ratio_sum": 11824.0,
+          "ratio_min": 1.0,
+          "ratio_max": 1.0,
+          "outside_clip_tokens": 0,
+          "changed_surrogate_tokens": 0,
+          "mean": 1.0,
+          "outside_clip_fraction": 0.0,
+          "changed_surrogate_fraction": 0.0
+        },
+        "role_optimizer_calls": {
+          "actor": 1,
+          "critic": 0
+        },
+        "optimizer_receipt_metrics": {
+          "actor": {
+            "unclipped_grad_l2:mean": 0.2836456894874573
+          }
+        }
+      },
+      {
+        "actor_step": 2,
+        "critic_step": 0,
+        "correct": 18,
+        "episodes": 32,
+        "groups": 8,
+        "mixed_groups": 3,
+        "mixed_group_fraction": 0.375,
+        "output_tokens": 15567,
+        "tokens_per_turn": 299.36538461538464,
+        "truncated_per_turn": 0.07692307692307693,
+        "loss": {
+          "actor": -5.587935447692871e-09
+        },
+        "advantage_generated_token": {
+          "count": 15567,
+          "mean": 0.01867305053530948,
+          "min": -1.4999970197677612,
+          "max": 1.4999970197677612,
+          "sd": 0.3806703971687133
+        },
+        "value_generated_token": {
+          "count": 0,
+          "mean": null,
+          "min": null,
+          "max": null,
+          "sd": null
+        },
+        "critic_mse": null,
+        "explained_variance": null,
+        "prior_predictor_mse": null,
+        "policy_ratio": {
+          "tokens": 15567,
+          "ratio_sum": 15567.0,
+          "ratio_min": 1.0,
+          "ratio_max": 1.0,
+          "outside_clip_tokens": 0,
+          "changed_surrogate_tokens": 0,
+          "mean": 1.0,
+          "outside_clip_fraction": 0.0,
+          "changed_surrogate_fraction": 0.0
+        },
+        "role_optimizer_calls": {
+          "actor": 1,
+          "critic": 0
+        },
+        "optimizer_receipt_metrics": {
+          "actor": {
+            "unclipped_grad_l2:mean": 0.18348921835422516
+          }
+        }
+      },
+      {
+        "actor_step": 3,
+        "critic_step": 0,
+        "correct": 28,
+        "episodes": 32,
+        "groups": 8,
+        "mixed_groups": 2,
+        "mixed_group_fraction": 0.25,
+        "output_tokens": 13723,
+        "tokens_per_turn": 291.97872340425533,
+        "truncated_per_turn": 0.02127659574468085,
+        "loss": {
+          "actor": 3.725290298461914e-09
+        },
+        "advantage_generated_token": {
+          "count": 13723,
+          "mean": 0.027435638879727216,
+          "min": -1.4999970197677612,
+          "max": 1.4999970197677612,
+          "sd": 0.5592754150600245
+        },
+        "value_generated_token": {
+          "count": 0,
+          "mean": null,
+          "min": null,
+          "max": null,
+          "sd": null
+        },
+        "critic_mse": null,
+        "explained_variance": null,
+        "prior_predictor_mse": null,
+        "policy_ratio": {
+          "tokens": 13723,
+          "ratio_sum": 13723.0,
+          "ratio_min": 1.0,
+          "ratio_max": 1.0,
+          "outside_clip_tokens": 0,
+          "changed_surrogate_tokens": 0,
+          "mean": 1.0,
+          "outside_clip_fraction": 0.0,
+          "changed_surrogate_fraction": 0.0
+        },
+        "role_optimizer_calls": {
+          "actor": 1,
+          "critic": 0
+        },
+        "optimizer_receipt_metrics": {
+          "actor": {
+            "unclipped_grad_l2:mean": 0.10627488046884537
+          }
+        }
+      },
+      {
+        "actor_step": 4,
+        "critic_step": 0,
+        "correct": 27,
+        "episodes": 32,
+        "groups": 8,
+        "mixed_groups": 1,
+        "mixed_group_fraction": 0.125,
+        "output_tokens": 12465,
+        "tokens_per_turn": 283.29545454545456,
+        "truncated_per_turn": 0.0,
+        "loss": {
+          "actor": -7.450580596923828e-09
+        },
+        "advantage_generated_token": {
+          "count": 12465,
+          "mean": 0.012234228531423936,
+          "min": -1.4999970197677612,
+          "max": 0.4999989867210388,
+          "sd": 0.3693401583551677
+        },
+        "value_generated_token": {
+          "count": 0,
+          "mean": null,
+          "min": null,
+          "max": null,
+          "sd": null
+        },
+        "critic_mse": null,
+        "explained_variance": null,
+        "prior_predictor_mse": null,
+        "policy_ratio": {
+          "tokens": 12465,
+          "ratio_sum": 12465.0,
+          "ratio_min": 1.0,
+          "ratio_max": 1.0,
+          "outside_clip_tokens": 0,
+          "changed_surrogate_tokens": 0,
+          "mean": 1.0,
+          "outside_clip_fraction": 0.0,
+          "changed_surrogate_fraction": 0.0
+        },
+        "role_optimizer_calls": {
+          "actor": 1,
+          "critic": 0
+        },
+        "optimizer_receipt_metrics": {
+          "actor": {
+            "unclipped_grad_l2:mean": 0.045023154467344284
+          }
+        }
+      },
+      {
+        "actor_step": 5,
+        "critic_step": 0,
+        "correct": 26,
+        "episodes": 32,
+        "groups": 8,
+        "mixed_groups": 2,
+        "mixed_group_fraction": 0.25,
+        "output_tokens": 13031,
+        "tokens_per_turn": 310.26190476190476,
+        "truncated_per_turn": 0.023809523809523808,
+        "loss": {
+          "actor": -9.313225746154785e-09
+        },
+        "advantage_generated_token": {
+          "count": 13031,
+          "mean": -0.09327738717405348,
+          "min": -1.4999970197677612,
+          "max": 0.4999989867210388,
+          "sd": 0.5600913416994189
+        },
+        "value_generated_token": {
+          "count": 0,
+          "mean": null,
+          "min": null,
+          "max": null,
+          "sd": null
+        },
+        "critic_mse": null,
+        "explained_variance": null,
+        "prior_predictor_mse": null,
+        "policy_ratio": {
+          "tokens": 13031,
+          "ratio_sum": 13031.0,
+          "ratio_min": 1.0,
+          "ratio_max": 1.0,
+          "outside_clip_tokens": 0,
+          "changed_surrogate_tokens": 0,
+          "mean": 1.0,
+          "outside_clip_fraction": 0.0,
+          "changed_surrogate_fraction": 0.0
+        },
+        "role_optimizer_calls": {
+          "actor": 1,
+          "critic": 0
+        },
+        "optimizer_receipt_metrics": {
+          "actor": {
+            "unclipped_grad_l2:mean": 0.08691468089818954
+          }
+        }
+      },
+      {
+        "actor_step": 6,
+        "critic_step": 0,
+        "correct": 19,
+        "episodes": 32,
+        "groups": 8,
+        "mixed_groups": 2,
+        "mixed_group_fraction": 0.25,
+        "output_tokens": 16123,
+        "tokens_per_turn": 460.65714285714284,
+        "truncated_per_turn": 0.17142857142857143,
+        "loss": {
+          "actor": 0.0
+        },
+        "advantage_generated_token": {
+          "count": 16123,
+          "mean": -0.024471003268541833,
+          "min": -0.8660238981246948,
+          "max": 1.4999970197677612,
+          "sd": 0.46902652166782927
+        },
+        "value_generated_token": {
+          "count": 0,
+          "mean": null,
+          "min": null,
+          "max": null,
+          "sd": null
+        },
+        "critic_mse": null,
+        "explained_variance": null,
+        "prior_predictor_mse": null,
+        "policy_ratio": {
+          "tokens": 16123,
+          "ratio_sum": 16123.0,
+          "ratio_min": 1.0,
+          "ratio_max": 1.0,
+          "outside_clip_tokens": 0,
+          "changed_surrogate_tokens": 0,
+          "mean": 1.0,
+          "outside_clip_fraction": 0.0,
+          "changed_surrogate_fraction": 0.0
+        },
+        "role_optimizer_calls": {
+          "actor": 1,
+          "critic": 0
+        },
+        "optimizer_receipt_metrics": {
+          "actor": {
+            "unclipped_grad_l2:mean": 0.11660178005695343
+          }
+        }
+      },
+      {
+        "actor_step": 7,
+        "critic_step": 0,
+        "correct": 17,
+        "episodes": 32,
+        "groups": 8,
+        "mixed_groups": 3,
+        "mixed_group_fraction": 0.375,
+        "output_tokens": 15596,
+        "tokens_per_turn": 362.69767441860466,
+        "truncated_per_turn": 0.09302325581395349,
+        "loss": {
+          "actor": 1.1175870895385742e-08
+        },
+        "advantage_generated_token": {
+          "count": 15596,
+          "mean": 0.04462674460783467,
+          "min": -1.4999970197677612,
+          "max": 1.4999970197677612,
+          "sd": 0.6732634182816754
+        },
+        "value_generated_token": {
+          "count": 0,
+          "mean": null,
+          "min": null,
+          "max": null,
+          "sd": null
+        },
+        "critic_mse": null,
+        "explained_variance": null,
+        "prior_predictor_mse": null,
+        "policy_ratio": {
+          "tokens": 15596,
+          "ratio_sum": 15596.0,
+          "ratio_min": 1.0,
+          "ratio_max": 1.0,
+          "outside_clip_tokens": 0,
+          "changed_surrogate_tokens": 0,
+          "mean": 1.0,
+          "outside_clip_fraction": 0.0,
+          "changed_surrogate_fraction": 0.0
+        },
+        "role_optimizer_calls": {
+          "actor": 1,
+          "critic": 0
+        },
+        "optimizer_receipt_metrics": {
+          "actor": {
+            "unclipped_grad_l2:mean": 0.09207287430763245
+          }
+        }
+      },
+      {
+        "actor_step": 8,
+        "critic_step": 0,
+        "correct": 23,
+        "episodes": 32,
+        "groups": 8,
+        "mixed_groups": 4,
+        "mixed_group_fraction": 0.5,
+        "output_tokens": 16469,
+        "tokens_per_turn": 392.1190476190476,
+        "truncated_per_turn": 0.09523809523809523,
+        "loss": {
+          "actor": -2.9802322387695312e-08
+        },
+        "advantage_generated_token": {
+          "count": 16469,
+          "mean": -0.07974859023110102,
+          "min": -1.4999970197677612,
+          "max": 0.8660238981246948,
+          "sd": 0.7795028589937285
+        },
+        "value_generated_token": {
+          "count": 0,
+          "mean": null,
+          "min": null,
+          "max": null,
+          "sd": null
+        },
+        "critic_mse": null,
+        "explained_variance": null,
+        "prior_predictor_mse": null,
+        "policy_ratio": {
+          "tokens": 16469,
+          "ratio_sum": 16469.0,
+          "ratio_min": 1.0,
+          "ratio_max": 1.0,
+          "outside_clip_tokens": 0,
+          "changed_surrogate_tokens": 0,
+          "mean": 1.0,
+          "outside_clip_fraction": 0.0,
+          "changed_surrogate_fraction": 0.0
+        },
+        "role_optimizer_calls": {
+          "actor": 1,
+          "critic": 0
+        },
+        "optimizer_receipt_metrics": {
+          "actor": {
+            "unclipped_grad_l2:mean": 0.10468501597642899
+          }
+        }
+      },
+      {
+        "actor_step": 9,
+        "critic_step": 0,
+        "correct": 21,
+        "episodes": 32,
+        "groups": 8,
+        "mixed_groups": 1,
+        "mixed_group_fraction": 0.125,
+        "output_tokens": 19519,
+        "tokens_per_turn": 476.0731707317073,
+        "truncated_per_turn": 0.21951219512195122,
+        "loss": {
+          "actor": 1.30385160446167e-08
+        },
+        "advantage_generated_token": {
+          "count": 19519,
+          "mean": -0.008683827313141193,
+          "min": -0.4999989867210388,
+          "max": 1.4999970197677612,
+          "sd": 0.2909456858960247
+        },
+        "value_generated_token": {
+          "count": 0,
+          "mean": null,
+          "min": null,
+          "max": null,
+          "sd": null
+        },
+        "critic_mse": null,
+        "explained_variance": null,
+        "prior_predictor_mse": null,
+        "policy_ratio": {
+          "tokens": 19519,
+          "ratio_sum": 19519.0,
+          "ratio_min": 1.0,
+          "ratio_max": 1.0,
+          "outside_clip_tokens": 0,
+          "changed_surrogate_tokens": 0,
+          "mean": 1.0,
+          "outside_clip_fraction": 0.0,
+          "changed_surrogate_fraction": 0.0
+        },
+        "role_optimizer_calls": {
+          "actor": 1,
+          "critic": 0
+        },
+        "optimizer_receipt_metrics": {
+          "actor": {
+            "unclipped_grad_l2:mean": 0.06621236354112625
+          }
+        }
+      },
+      {
+        "actor_step": 10,
+        "critic_step": 0,
+        "correct": 13,
+        "episodes": 32,
+        "groups": 8,
+        "mixed_groups": 3,
+        "mixed_group_fraction": 0.375,
+        "output_tokens": 25225,
+        "tokens_per_turn": 720.7142857142857,
+        "truncated_per_turn": 0.4857142857142857,
+        "loss": {
+          "actor": 3.725290298461914e-09
+        },
+        "advantage_generated_token": {
+          "count": 25225,
+          "mean": -0.053756084867464186,
+          "min": -1.4999970197677612,
+          "max": 1.4999970197677612,
+          "sd": 0.5255825503282693
+        },
+        "value_generated_token": {
+          "count": 0,
+          "mean": null,
+          "min": null,
+          "max": null,
+          "sd": null
+        },
+        "critic_mse": null,
+        "explained_variance": null,
+        "prior_predictor_mse": null,
+        "policy_ratio": {
+          "tokens": 25225,
+          "ratio_sum": 25225.0,
+          "ratio_min": 1.0,
+          "ratio_max": 1.0,
+          "outside_clip_tokens": 0,
+          "changed_surrogate_tokens": 0,
+          "mean": 1.0,
+          "outside_clip_fraction": 0.0,
+          "changed_surrogate_fraction": 0.0
+        },
+        "role_optimizer_calls": {
+          "actor": 1,
+          "critic": 0
+        },
+        "optimizer_receipt_metrics": {
+          "actor": {
+            "unclipped_grad_l2:mean": 0.10075081884860992
+          }
+        }
+      },
+      {
+        "actor_step": 11,
+        "critic_step": 0,
+        "correct": 21,
+        "episodes": 32,
+        "groups": 8,
+        "mixed_groups": 2,
+        "mixed_group_fraction": 0.25,
+        "output_tokens": 20409,
+        "tokens_per_turn": 537.078947368421,
+        "truncated_per_turn": 0.23684210526315788,
+        "loss": {
+          "actor": -1.862645149230957e-09
+        },
+        "advantage_generated_token": {
+          "count": 20409,
+          "mean": -0.04189618456585052,
+          "min": -1.4999970197677612,
+          "max": 0.8660238981246948,
+          "sd": 0.49451434166715125
+        },
+        "value_generated_token": {
+          "count": 0,
+          "mean": null,
+          "min": null,
+          "max": null,
+          "sd": null
+        },
+        "critic_mse": null,
+        "explained_variance": null,
+        "prior_predictor_mse": null,
+        "policy_ratio": {
+          "tokens": 20409,
+          "ratio_sum": 20409.0,
+          "ratio_min": 1.0,
+          "ratio_max": 1.0,
+          "outside_clip_tokens": 0,
+          "changed_surrogate_tokens": 0,
+          "mean": 1.0,
+          "outside_clip_fraction": 0.0,
+          "changed_surrogate_fraction": 0.0
+        },
+        "role_optimizer_calls": {
+          "actor": 1,
+          "critic": 0
+        },
+        "optimizer_receipt_metrics": {
+          "actor": {
+            "unclipped_grad_l2:mean": 0.06578648090362549
+          }
+        }
+      },
+      {
+        "actor_step": 12,
+        "critic_step": 0,
+        "correct": 22,
+        "episodes": 32,
+        "groups": 8,
+        "mixed_groups": 2,
+        "mixed_group_fraction": 0.25,
+        "output_tokens": 20214,
+        "tokens_per_turn": 505.35,
+        "truncated_per_turn": 0.2,
+        "loss": {
+          "actor": 1.862645149230957e-09
+        },
+        "advantage_generated_token": {
+          "count": 20214,
+          "mean": -0.03156221515054081,
+          "min": -0.4999989867210388,
+          "max": 1.4999970197677612,
+          "sd": 0.4887597742162029
+        },
+        "value_generated_token": {
+          "count": 0,
+          "mean": null,
+          "min": null,
+          "max": null,
+          "sd": null
+        },
+        "critic_mse": null,
+        "explained_variance": null,
+        "prior_predictor_mse": null,
+        "policy_ratio": {
+          "tokens": 20214,
+          "ratio_sum": 20214.0,
+          "ratio_min": 1.0,
+          "ratio_max": 1.0,
+          "outside_clip_tokens": 0,
+          "changed_surrogate_tokens": 0,
+          "mean": 1.0,
+          "outside_clip_fraction": 0.0,
+          "changed_surrogate_fraction": 0.0
+        },
+        "role_optimizer_calls": {
+          "actor": 1,
+          "critic": 0
+        },
+        "optimizer_receipt_metrics": {
+          "actor": {
+            "unclipped_grad_l2:mean": 0.08807259798049927
+          }
+        }
+      },
+      {
+        "actor_step": 13,
+        "critic_step": 0,
+        "correct": 19,
+        "episodes": 32,
+        "groups": 8,
+        "mixed_groups": 1,
+        "mixed_group_fraction": 0.125,
+        "output_tokens": 21889,
+        "tokens_per_turn": 561.2564102564103,
+        "truncated_per_turn": 0.23076923076923078,
+        "loss": {
+          "actor": -5.587935447692871e-09
+        },
+        "advantage_generated_token": {
+          "count": 21889,
+          "mean": -0.011010076871245692,
+          "min": -1.4999970197677612,
+          "max": 0.4999989867210388,
+          "sd": 0.3670390403104692
+        },
+        "value_generated_token": {
+          "count": 0,
+          "mean": null,
+          "min": null,
+          "max": null,
+          "sd": null
+        },
+        "critic_mse": null,
+        "explained_variance": null,
+        "prior_predictor_mse": null,
+        "policy_ratio": {
+          "tokens": 21889,
+          "ratio_sum": 21889.0,
+          "ratio_min": 1.0,
+          "ratio_max": 1.0,
+          "outside_clip_tokens": 0,
+          "changed_surrogate_tokens": 0,
+          "mean": 1.0,
+          "outside_clip_fraction": 0.0,
+          "changed_surrogate_fraction": 0.0
+        },
+        "role_optimizer_calls": {
+          "actor": 1,
+          "critic": 0
+        },
+        "optimizer_receipt_metrics": {
+          "actor": {
+            "unclipped_grad_l2:mean": 0.04143138602375984
+          }
+        }
+      },
+      {
+        "actor_step": 14,
+        "critic_step": 0,
+        "correct": 27,
+        "episodes": 32,
+        "groups": 8,
+        "mixed_groups": 1,
+        "mixed_group_fraction": 0.125,
+        "output_tokens": 19141,
+        "tokens_per_turn": 416.10869565217394,
+        "truncated_per_turn": 0.08695652173913043,
+        "loss": {
+          "actor": -3.725290298461914e-09
+        },
+        "advantage_generated_token": {
+          "count": 19141,
+          "mean": -0.009691223829905258,
+          "min": -1.4999970197677612,
+          "max": 0.4999989867210388,
+          "sd": 0.48478411416670647
+        },
+        "value_generated_token": {
+          "count": 0,
+          "mean": null,
+          "min": null,
+          "max": null,
+          "sd": null
+        },
+        "critic_mse": null,
+        "explained_variance": null,
+        "prior_predictor_mse": null,
+        "policy_ratio": {
+          "tokens": 19141,
+          "ratio_sum": 19141.0,
+          "ratio_min": 1.0,
+          "ratio_max": 1.0,
+          "outside_clip_tokens": 0,
+          "changed_surrogate_tokens": 0,
+          "mean": 1.0,
+          "outside_clip_fraction": 0.0,
+          "changed_surrogate_fraction": 0.0
+        },
+        "role_optimizer_calls": {
+          "actor": 1,
+          "critic": 0
+        },
+        "optimizer_receipt_metrics": {
+          "actor": {
+            "unclipped_grad_l2:mean": 0.030469059944152832
+          }
+        }
+      },
+      {
+        "actor_step": 15,
+        "critic_step": 0,
+        "correct": 20,
+        "episodes": 32,
+        "groups": 8,
+        "mixed_groups": 0,
+        "mixed_group_fraction": 0.0,
+        "output_tokens": 19864,
+        "tokens_per_turn": 441.4222222222222,
+        "truncated_per_turn": 0.1111111111111111,
+        "loss": {
+          "actor": 0.0
+        },
+        "advantage_generated_token": {
+          "count": 19864,
+          "mean": 0.0,
+          "min": 0.0,
+          "max": 0.0,
+          "sd": 0.0
+        },
+        "value_generated_token": {
+          "count": 0,
+          "mean": null,
+          "min": null,
+          "max": null,
+          "sd": null
+        },
+        "critic_mse": null,
+        "explained_variance": null,
+        "prior_predictor_mse": null,
+        "policy_ratio": {
+          "tokens": 19864,
+          "ratio_sum": 19864.0,
+          "ratio_min": 1.0,
+          "ratio_max": 1.0,
+          "outside_clip_tokens": 0,
+          "changed_surrogate_tokens": 0,
+          "mean": 1.0,
+          "outside_clip_fraction": 0.0,
+          "changed_surrogate_fraction": 0.0
+        },
+        "role_optimizer_calls": {
+          "actor": 1,
+          "critic": 0
+        },
+        "optimizer_receipt_metrics": {
+          "actor": {
+            "unclipped_grad_l2:mean": 0.0
+          }
+        }
+      },
+      {
+        "actor_step": 16,
+        "critic_step": 0,
+        "correct": 28,
+        "episodes": 32,
+        "groups": 8,
+        "mixed_groups": 0,
+        "mixed_group_fraction": 0.0,
+        "output_tokens": 16808,
+        "tokens_per_turn": 365.39130434782606,
+        "truncated_per_turn": 0.08695652173913043,
+        "loss": {
+          "actor": 0.0
+        },
+        "advantage_generated_token": {
+          "count": 16808,
+          "mean": 0.0,
+          "min": 0.0,
+          "max": 0.0,
+          "sd": 0.0
+        },
+        "value_generated_token": {
+          "count": 0,
+          "mean": null,
+          "min": null,
+          "max": null,
+          "sd": null
+        },
+        "critic_mse": null,
+        "explained_variance": null,
+        "prior_predictor_mse": null,
+        "policy_ratio": {
+          "tokens": 16808,
+          "ratio_sum": 16808.0,
+          "ratio_min": 1.0,
+          "ratio_max": 1.0,
+          "outside_clip_tokens": 0,
+          "changed_surrogate_tokens": 0,
+          "mean": 1.0,
+          "outside_clip_fraction": 0.0,
+          "changed_surrogate_fraction": 0.0
+        },
+        "role_optimizer_calls": {
+          "actor": 1,
+          "critic": 0
+        },
+        "optimizer_receipt_metrics": {
+          "actor": {
+            "unclipped_grad_l2:mean": 0.0
+          }
+        }
+      },
+      {
+        "actor_step": 17,
+        "critic_step": 0,
+        "correct": 25,
+        "episodes": 32,
+        "groups": 8,
+        "mixed_groups": 1,
+        "mixed_group_fraction": 0.125,
+        "output_tokens": 16668,
+        "tokens_per_turn": 387.6279069767442,
+        "truncated_per_turn": 0.023255813953488372,
+        "loss": {
+          "actor": 7.916241884231567e-09
+        },
+        "advantage_generated_token": {
+          "count": 16668,
+          "mean": -0.004829599033707705,
+          "min": -0.4999989867210388,
+          "max": 1.4999970197677612,
+          "sd": 0.4944402277320099
+        },
+        "value_generated_token": {
+          "count": 0,
+          "mean": null,
+          "min": null,
+          "max": null,
+          "sd": null
+        },
+        "critic_mse": null,
+        "explained_variance": null,
+        "prior_predictor_mse": null,
+        "policy_ratio": {
+          "tokens": 16668,
+          "ratio_sum": 16668.0,
+          "ratio_min": 1.0,
+          "ratio_max": 1.0,
+          "outside_clip_tokens": 0,
+          "changed_surrogate_tokens": 0,
+          "mean": 1.0,
+          "outside_clip_fraction": 0.0,
+          "changed_surrogate_fraction": 0.0
+        },
+        "role_optimizer_calls": {
+          "actor": 1,
+          "critic": 0
+        },
+        "optimizer_receipt_metrics": {
+          "actor": {
+            "unclipped_grad_l2:mean": 0.035614900290966034
+          }
+        }
+      },
+      {
+        "actor_step": 18,
+        "critic_step": 0,
+        "correct": 20,
+        "episodes": 32,
+        "groups": 8,
+        "mixed_groups": 2,
+        "mixed_group_fraction": 0.25,
+        "output_tokens": 14305,
+        "tokens_per_turn": 348.9024390243902,
+        "truncated_per_turn": 0.12195121951219512,
+        "loss": {
+          "actor": 3.725290298461914e-09
+        },
+        "advantage_generated_token": {
+          "count": 14305,
+          "mean": -0.08161465238749835,
+          "min": -1.4999970197677612,
+          "max": 1.4999970197677612,
+          "sd": 0.4405164891012186
+        },
+        "value_generated_token": {
+          "count": 0,
+          "mean": null,
+          "min": null,
+          "max": null,
+          "sd": null
+        },
+        "critic_mse": null,
+        "explained_variance": null,
+        "prior_predictor_mse": null,
+        "policy_ratio": {
+          "tokens": 14305,
+          "ratio_sum": 14305.0,
+          "ratio_min": 1.0,
+          "ratio_max": 1.0,
+          "outside_clip_tokens": 0,
+          "changed_surrogate_tokens": 0,
+          "mean": 1.0,
+          "outside_clip_fraction": 0.0,
+          "changed_surrogate_fraction": 0.0
+        },
+        "role_optimizer_calls": {
+          "actor": 1,
+          "critic": 0
+        },
+        "optimizer_receipt_metrics": {
+          "actor": {
+            "unclipped_grad_l2:mean": 0.15338267385959625
+          }
+        }
+      },
+      {
+        "actor_step": 19,
+        "critic_step": 0,
+        "correct": 17,
+        "episodes": 32,
+        "groups": 8,
+        "mixed_groups": 2,
+        "mixed_group_fraction": 0.25,
+        "output_tokens": 19986,
+        "tokens_per_turn": 487.4634146341463,
+        "truncated_per_turn": 0.21951219512195122,
+        "loss": {
+          "actor": -1.3969838619232178e-08
+        },
+        "advantage_generated_token": {
+          "count": 19986,
+          "mean": -0.029484491370693647,
+          "min": -1.4999970197677612,
+          "max": 0.8660238981246948,
+          "sd": 0.42466969673346683
+        },
+        "value_generated_token": {
+          "count": 0,
+          "mean": null,
+          "min": null,
+          "max": null,
+          "sd": null
+        },
+        "critic_mse": null,
+        "explained_variance": null,
+        "prior_predictor_mse": null,
+        "policy_ratio": {
+          "tokens": 19986,
+          "ratio_sum": 19986.0,
+          "ratio_min": 1.0,
+          "ratio_max": 1.0,
+          "outside_clip_tokens": 0,
+          "changed_surrogate_tokens": 0,
+          "mean": 1.0,
+          "outside_clip_fraction": 0.0,
+          "changed_surrogate_fraction": 0.0
+        },
+        "role_optimizer_calls": {
+          "actor": 1,
+          "critic": 0
+        },
+        "optimizer_receipt_metrics": {
+          "actor": {
+            "unclipped_grad_l2:mean": 0.11841436475515366
+          }
+        }
+      },
+      {
+        "actor_step": 20,
+        "critic_step": 0,
+        "correct": 24,
+        "episodes": 32,
+        "groups": 8,
+        "mixed_groups": 2,
+        "mixed_group_fraction": 0.25,
+        "output_tokens": 12653,
+        "tokens_per_turn": 253.06,
+        "truncated_per_turn": 0.04,
+        "loss": {
+          "actor": -1.862645149230957e-09
+        },
+        "advantage_generated_token": {
+          "count": 12653,
+          "mean": -0.09534270845552043,
+          "min": -0.8660238981246948,
+          "max": 0.8660238981246948,
+          "sd": 0.557824947213074
+        },
+        "value_generated_token": {
+          "count": 0,
+          "mean": null,
+          "min": null,
+          "max": null,
+          "sd": null
+        },
+        "critic_mse": null,
+        "explained_variance": null,
+        "prior_predictor_mse": null,
+        "policy_ratio": {
+          "tokens": 12653,
+          "ratio_sum": 12653.0,
+          "ratio_min": 1.0,
+          "ratio_max": 1.0,
+          "outside_clip_tokens": 0,
+          "changed_surrogate_tokens": 0,
+          "mean": 1.0,
+          "outside_clip_fraction": 0.0,
+          "changed_surrogate_fraction": 0.0
+        },
+        "role_optimizer_calls": {
+          "actor": 1,
+          "critic": 0
+        },
+        "optimizer_receipt_metrics": {
+          "actor": {
+            "unclipped_grad_l2:mean": 0.08423176407814026
+          }
+        }
+      }
+    ],
+    "development": [
+      {
+        "actor_step": 0,
+        "evaluation_updates": 0,
+        "correct": 51,
+        "cases": 64,
+        "gains": 0,
+        "regressions": 0,
+        "paired": {
+          "ape210k__00003246": [
+            1,
+            1
+          ],
+          "ape210k__00007237": [
+            1,
+            1
+          ],
+          "ape210k__00012290": [
+            1,
+            1
+          ],
+          "ape210k__00048169": [
+            1,
+            1
+          ],
+          "ape210k__00075882": [
+            0,
+            0
+          ],
+          "ape210k__00163219": [
+            0,
+            0
+          ],
+          "ape210k__00219289": [
+            1,
+            1
+          ],
+          "ape210k__00296059": [
+            0,
+            0
+          ],
+          "ape210k__00299483": [
+            1,
+            1
+          ],
+          "ape210k__00464844": [
+            0,
+            0
+          ],
+          "ape210k__00517365": [
+            1,
+            1
+          ],
+          "ape210k__00562105": [
+            1,
+            1
+          ],
+          "ape210k__00566786": [
+            1,
+            1
+          ],
+          "ape210k__00587990": [
+            1,
+            1
+          ],
+          "ape210k__00623575": [
+            0,
+            0
+          ],
+          "ape210k__00631881": [
+            0,
+            0
+          ],
+          "ape210k__00704785": [
+            1,
+            1
+          ],
+          "ape210k__00719991": [
+            0,
+            0
+          ],
+          "ape210k__00746389": [
+            1,
+            1
+          ],
+          "ape210k__00908655": [
+            1,
+            1
+          ],
+          "ape210k__00999729": [
+            0,
+            0
+          ],
+          "ape210k__01080905": [
+            1,
+            1
+          ],
+          "ape210k__01104423": [
+            0,
+            0
+          ],
+          "ape210k__01175153": [
+            1,
+            1
+          ],
+          "ape210k__01181581": [
+            1,
+            1
+          ],
+          "aqua_rat__CLf74qM1zHeqQhnZ": [
+            0,
+            0
+          ],
+          "aqua_rat__NvfvzSFRovmxZLlM": [
+            1,
+            1
+          ],
+          "asdiv_a__nluds-0023": [
+            1,
+            1
+          ],
+          "asdiv_a__nluds-0053": [
+            1,
+            1
+          ],
+          "asdiv_a__nluds-0110": [
+            1,
+            1
+          ],
+          "asdiv_a__nluds-0245": [
+            0,
+            0
+          ],
+          "asdiv_a__nluds-0415": [
+            1,
+            1
+          ],
+          "asdiv_a__nluds-0583": [
+            1,
+            1
+          ],
+          "asdiv_a__nluds-0849": [
+            1,
+            1
+          ],
+          "asdiv_a__nluds-0991": [
+            1,
+            1
+          ],
+          "asdiv_a__nluds-1864": [
+            1,
+            1
+          ],
+          "asdiv_a__nluds-1935": [
+            1,
+            1
+          ],
+          "asdiv_a__nluds-1938": [
+            1,
+            1
+          ],
+          "asdiv_a__nluds-2010": [
+            1,
+            1
+          ],
+          "gsm8k__4zUogtxm7nVYzSuT": [
+            1,
+            1
+          ],
+          "gsm8k__HXVrDSInuFQh4yse": [
+            1,
+            1
+          ],
+          "gsm8k__LpLtl8RO7J0qQSM7": [
+            1,
+            1
+          ],
+          "gsm8k__MoNetYBg4wEcLEKQ": [
+            1,
+            1
+          ],
+          "gsm8k__RBn8bGGNuDjKawVx": [
+            1,
+            1
+          ],
+          "gsm8k__TJzOPJJx8DdqKB5J": [
+            0,
+            0
+          ],
+          "gsm8k__XWa4gGg1MN1Xc87R": [
+            0,
+            0
+          ],
+          "gsm8k__YV1MoK0Vv45a8W2t": [
+            1,
+            1
+          ],
+          "gsm8k__dvyGEVoAB3u0sPNe": [
+            1,
+            1
+          ],
+          "gsm8k__g7xi7YZzwH9PW4jH": [
+            1,
+            1
+          ],
+          "gsm8k__saGeHaP9cKhpLmUz": [
+            1,
+            1
+          ],
+          "gsm8k__uOqzQhc0eyaAtxfI": [
+            1,
+            1
+          ],
+          "mawps__TELLTtpSwpSBex6e": [
+            1,
+            1
+          ],
+          "mawps__f9zo88ce7YOnCC8b": [
+            1,
+            1
+          ],
+          "mawps__iV62d0dVBIbdyLtf": [
+            1,
+            1
+          ],
+          "mawps__zE2mwlY6I1uhz1na": [
+            1,
+            1
+          ],
+          "svamp__chal-218": [
+            1,
+            1
+          ],
+          "svamp__chal-259": [
+            1,
+            1
+          ],
+          "svamp__chal-343": [
+            1,
+            1
+          ],
+          "svamp__chal-402": [
+            1,
+            1
+          ],
+          "svamp__chal-477": [
+            1,
+            1
+          ],
+          "svamp__chal-520": [
+            1,
+            1
+          ],
+          "svamp__chal-729": [
+            1,
+            1
+          ],
+          "svamp__chal-939": [
+            1,
+            1
+          ],
+          "svamp__chal-968": [
+            1,
+            1
+          ]
+        },
+        "unchanged": 64
+      },
+      {
+        "actor_step": 10,
+        "evaluation_updates": 0,
+        "correct": 53,
+        "cases": 64,
+        "gains": 6,
+        "regressions": 4,
+        "paired": {
+          "ape210k__00003246": [
+            1,
+            1
+          ],
+          "ape210k__00007237": [
+            1,
+            1
+          ],
+          "ape210k__00012290": [
+            1,
+            1
+          ],
+          "ape210k__00048169": [
+            1,
+            0
+          ],
+          "ape210k__00075882": [
+            0,
+            0
+          ],
+          "ape210k__00163219": [
+            0,
+            0
+          ],
+          "ape210k__00219289": [
+            1,
+            1
+          ],
+          "ape210k__00296059": [
+            0,
+            1
+          ],
+          "ape210k__00299483": [
+            1,
+            1
+          ],
+          "ape210k__00464844": [
+            0,
+            1
+          ],
+          "ape210k__00517365": [
+            1,
+            1
+          ],
+          "ape210k__00562105": [
+            1,
+            0
+          ],
+          "ape210k__00566786": [
+            1,
+            1
+          ],
+          "ape210k__00587990": [
+            1,
+            1
+          ],
+          "ape210k__00623575": [
+            0,
+            1
+          ],
+          "ape210k__00631881": [
+            0,
+            0
+          ],
+          "ape210k__00704785": [
+            1,
+            1
+          ],
+          "ape210k__00719991": [
+            0,
+            1
+          ],
+          "ape210k__00746389": [
+            1,
+            1
+          ],
+          "ape210k__00908655": [
+            1,
+            0
+          ],
+          "ape210k__00999729": [
+            0,
+            0
+          ],
+          "ape210k__01080905": [
+            1,
+            1
+          ],
+          "ape210k__01104423": [
+            0,
+            0
+          ],
+          "ape210k__01175153": [
+            1,
+            1
+          ],
+          "ape210k__01181581": [
+            1,
+            0
+          ],
+          "aqua_rat__CLf74qM1zHeqQhnZ": [
+            0,
+            0
+          ],
+          "aqua_rat__NvfvzSFRovmxZLlM": [
+            1,
+            1
+          ],
+          "asdiv_a__nluds-0023": [
+            1,
+            1
+          ],
+          "asdiv_a__nluds-0053": [
+            1,
+            1
+          ],
+          "asdiv_a__nluds-0110": [
+            1,
+            1
+          ],
+          "asdiv_a__nluds-0245": [
+            0,
+            0
+          ],
+          "asdiv_a__nluds-0415": [
+            1,
+            1
+          ],
+          "asdiv_a__nluds-0583": [
+            1,
+            1
+          ],
+          "asdiv_a__nluds-0849": [
+            1,
+            1
+          ],
+          "asdiv_a__nluds-0991": [
+            1,
+            1
+          ],
+          "asdiv_a__nluds-1864": [
+            1,
+            1
+          ],
+          "asdiv_a__nluds-1935": [
+            1,
+            1
+          ],
+          "asdiv_a__nluds-1938": [
+            1,
+            1
+          ],
+          "asdiv_a__nluds-2010": [
+            1,
+            1
+          ],
+          "gsm8k__4zUogtxm7nVYzSuT": [
+            1,
+            1
+          ],
+          "gsm8k__HXVrDSInuFQh4yse": [
+            1,
+            1
+          ],
+          "gsm8k__LpLtl8RO7J0qQSM7": [
+            1,
+            1
+          ],
+          "gsm8k__MoNetYBg4wEcLEKQ": [
+            1,
+            1
+          ],
+          "gsm8k__RBn8bGGNuDjKawVx": [
+            1,
+            1
+          ],
+          "gsm8k__TJzOPJJx8DdqKB5J": [
+            0,
+            1
+          ],
+          "gsm8k__XWa4gGg1MN1Xc87R": [
+            0,
+            1
+          ],
+          "gsm8k__YV1MoK0Vv45a8W2t": [
+            1,
+            1
+          ],
+          "gsm8k__dvyGEVoAB3u0sPNe": [
+            1,
+            1
+          ],
+          "gsm8k__g7xi7YZzwH9PW4jH": [
+            1,
+            1
+          ],
+          "gsm8k__saGeHaP9cKhpLmUz": [
+            1,
+            1
+          ],
+          "gsm8k__uOqzQhc0eyaAtxfI": [
+            1,
+            1
+          ],
+          "mawps__TELLTtpSwpSBex6e": [
+            1,
+            1
+          ],
+          "mawps__f9zo88ce7YOnCC8b": [
+            1,
+            1
+          ],
+          "mawps__iV62d0dVBIbdyLtf": [
+            1,
+            1
+          ],
+          "mawps__zE2mwlY6I1uhz1na": [
+            1,
+            1
+          ],
+          "svamp__chal-218": [
+            1,
+            1
+          ],
+          "svamp__chal-259": [
+            1,
+            1
+          ],
+          "svamp__chal-343": [
+            1,
+            1
+          ],
+          "svamp__chal-402": [
+            1,
+            1
+          ],
+          "svamp__chal-477": [
+            1,
+            1
+          ],
+          "svamp__chal-520": [
+            1,
+            1
+          ],
+          "svamp__chal-729": [
+            1,
+            1
+          ],
+          "svamp__chal-939": [
+            1,
+            1
+          ],
+          "svamp__chal-968": [
+            1,
+            1
+          ]
+        },
+        "unchanged": 54
+      },
+      {
+        "actor_step": 20,
+        "evaluation_updates": 0,
+        "correct": 56,
+        "cases": 64,
+        "gains": 7,
+        "regressions": 2,
+        "paired": {
+          "ape210k__00003246": [
+            1,
+            1
+          ],
+          "ape210k__00007237": [
+            1,
+            1
+          ],
+          "ape210k__00012290": [
+            1,
+            1
+          ],
+          "ape210k__00048169": [
+            1,
+            0
+          ],
+          "ape210k__00075882": [
+            0,
+            0
+          ],
+          "ape210k__00163219": [
+            0,
+            1
+          ],
+          "ape210k__00219289": [
+            1,
+            1
+          ],
+          "ape210k__00296059": [
+            0,
+            1
+          ],
+          "ape210k__00299483": [
+            1,
+            1
+          ],
+          "ape210k__00464844": [
+            0,
+            1
+          ],
+          "ape210k__00517365": [
+            1,
+            1
+          ],
+          "ape210k__00562105": [
+            1,
+            1
+          ],
+          "ape210k__00566786": [
+            1,
+            1
+          ],
+          "ape210k__00587990": [
+            1,
+            1
+          ],
+          "ape210k__00623575": [
+            0,
+            1
+          ],
+          "ape210k__00631881": [
+            0,
+            0
+          ],
+          "ape210k__00704785": [
+            1,
+            1
+          ],
+          "ape210k__00719991": [
+            0,
+            1
+          ],
+          "ape210k__00746389": [
+            1,
+            1
+          ],
+          "ape210k__00908655": [
+            1,
+            0
+          ],
+          "ape210k__00999729": [
+            0,
+            0
+          ],
+          "ape210k__01080905": [
+            1,
+            1
+          ],
+          "ape210k__01104423": [
+            0,
+            0
+          ],
+          "ape210k__01175153": [
+            1,
+            1
+          ],
+          "ape210k__01181581": [
+            1,
+            1
+          ],
+          "aqua_rat__CLf74qM1zHeqQhnZ": [
+            0,
+            0
+          ],
+          "aqua_rat__NvfvzSFRovmxZLlM": [
+            1,
+            1
+          ],
+          "asdiv_a__nluds-0023": [
+            1,
+            1
+          ],
+          "asdiv_a__nluds-0053": [
+            1,
+            1
+          ],
+          "asdiv_a__nluds-0110": [
+            1,
+            1
+          ],
+          "asdiv_a__nluds-0245": [
+            0,
+            0
+          ],
+          "asdiv_a__nluds-0415": [
+            1,
+            1
+          ],
+          "asdiv_a__nluds-0583": [
+            1,
+            1
+          ],
+          "asdiv_a__nluds-0849": [
+            1,
+            1
+          ],
+          "asdiv_a__nluds-0991": [
+            1,
+            1
+          ],
+          "asdiv_a__nluds-1864": [
+            1,
+            1
+          ],
+          "asdiv_a__nluds-1935": [
+            1,
+            1
+          ],
+          "asdiv_a__nluds-1938": [
+            1,
+            1
+          ],
+          "asdiv_a__nluds-2010": [
+            1,
+            1
+          ],
+          "gsm8k__4zUogtxm7nVYzSuT": [
+            1,
+            1
+          ],
+          "gsm8k__HXVrDSInuFQh4yse": [
+            1,
+            1
+          ],
+          "gsm8k__LpLtl8RO7J0qQSM7": [
+            1,
+            1
+          ],
+          "gsm8k__MoNetYBg4wEcLEKQ": [
+            1,
+            1
+          ],
+          "gsm8k__RBn8bGGNuDjKawVx": [
+            1,
+            1
+          ],
+          "gsm8k__TJzOPJJx8DdqKB5J": [
+            0,
+            1
+          ],
+          "gsm8k__XWa4gGg1MN1Xc87R": [
+            0,
+            1
+          ],
+          "gsm8k__YV1MoK0Vv45a8W2t": [
+            1,
+            1
+          ],
+          "gsm8k__dvyGEVoAB3u0sPNe": [
+            1,
+            1
+          ],
+          "gsm8k__g7xi7YZzwH9PW4jH": [
+            1,
+            1
+          ],
+          "gsm8k__saGeHaP9cKhpLmUz": [
+            1,
+            1
+          ],
+          "gsm8k__uOqzQhc0eyaAtxfI": [
+            1,
+            1
+          ],
+          "mawps__TELLTtpSwpSBex6e": [
+            1,
+            1
+          ],
+          "mawps__f9zo88ce7YOnCC8b": [
+            1,
+            1
+          ],
+          "mawps__iV62d0dVBIbdyLtf": [
+            1,
+            1
+          ],
+          "mawps__zE2mwlY6I1uhz1na": [
+            1,
+            1
+          ],
+          "svamp__chal-218": [
+            1,
+            1
+          ],
+          "svamp__chal-259": [
+            1,
+            1
+          ],
+          "svamp__chal-343": [
+            1,
+            1
+          ],
+          "svamp__chal-402": [
+            1,
+            1
+          ],
+          "svamp__chal-477": [
+            1,
+            1
+          ],
+          "svamp__chal-520": [
+            1,
+            1
+          ],
+          "svamp__chal-729": [
+            1,
+            1
+          ],
+          "svamp__chal-939": [
+            1,
+            1
+          ],
+          "svamp__chal-968": [
+            1,
+            1
+          ]
+        },
+        "unchanged": 55
+      }
+    ],
+    "examples": [
+      {
+        "position": "early",
+        "step": 1,
+        "case_id": "ape210k__00402088",
+        "reward": 0,
+        "answer": "Let $x$ be the total amount of water in the bucket in kilograms.\n\n**Day 1:**\nDrank 4 kilograms.\nRemaining water = $x - 4",
+        "turns": 1,
+        "requests": 0,
+        "executions": 0,
+        "successful": 0,
+        "output_tokens": 1024,
+        "episode_weight": 0.03125,
+        "optimizer_order": [
+          "actor"
+        ]
+      },
+      {
+        "position": "middle",
+        "step": 10,
+        "case_id": "ape210k__00067949",
+        "reward": 0,
+        "answer": "75",
+        "turns": 1,
+        "requests": 0,
+        "executions": 0,
+        "successful": 0,
+        "output_tokens": 201,
+        "episode_weight": 0.03125,
+        "optimizer_order": [
+          "actor"
+        ]
+      },
+      {
+        "position": "late",
+        "step": 20,
+        "case_id": "ape210k__00202840",
+        "reward": 1,
+        "answer": "20.56637",
+        "turns": 2,
+        "requests": 1,
+        "executions": 1,
+        "successful": 1,
+        "output_tokens": 661,
+        "episode_weight": 0.03125,
+        "optimizer_order": [
+          "actor"
+        ]
+      }
+    ],
+    "tool_example": {
+      "case_id": "ape210k__00635219",
+      "episode": "training-1/ape210k__00635219/0",
+      "reward": 1,
+      "answer": "1",
+      "requests": [
+        {
+          "name": "calculate",
+          "arguments": "{\"expression\": \"(5/6) / (5/12)\"}"
+        }
+      ],
+      "results": [
+        {
+          "result": "2.0",
+          "error": false
+        }
+      ]
+    },
+    "attempts": [
+      {
+        "segment": 1,
+        "action": "train",
+        "until": 0,
+        "step": null,
+        "start": "2026-12-13T23:39:43.179531+00:00",
+        "end": "2026-12-13T23:40:18.100913+00:00",
+        "seconds": 34.921382,
+        "outcome": "paused",
+        "receipts": {
+          "create_session": 1,
+          "create_model": 1,
+          "save_weights": 1,
+          "save_weights_for_sampler": 1
+        },
+        "journal_sha256": "63fbde915181e0a2ef216ab321836b64729616aa96ab28ba74e4ebb47640c5d7",
+        "terminals": 0,
+        "optimizer_acks": 0
+      },
+      {
+        "segment": 2,
+        "action": "evaluate",
+        "until": null,
+        "step": 0,
+        "start": "2026-12-13T23:41:12.801440+00:00",
+        "end": "2026-12-13T23:47:19.397152+00:00",
+        "seconds": 366.595712,
+        "outcome": "evaluation_completed",
+        "receipts": {
+          "create_session": 1,
+          "create_sampling_session": 1,
+          "asample": 105
+        },
+        "journal_sha256": "745c9b521eee6154e6a475af349354b260ac3f10f4f393621441386bb41a1bcc",
+        "terminals": 64,
+        "optimizer_acks": 0
+      },
+      {
+        "segment": 3,
+        "action": "train",
+        "until": 10,
+        "step": null,
+        "start": "2026-12-13T23:49:00.926233+00:00",
+        "end": "2026-12-14T00:21:59.873465+00:00",
+        "seconds": 1978.947232,
+        "outcome": "paused",
+        "receipts": {
+          "create_session": 1,
+          "load_weights": 1,
+          "create_sampling_session": 10,
+          "asample": 432,
+          "forward_backward": 30,
+          "optim_step": 10,
+          "save_weights": 10,
+          "save_weights_for_sampler": 10,
+          "delete_checkpoint": 18
+        },
+        "journal_sha256": "ce7418f2f90101b283ebae70fc90f2d3e70d519804499f082ddd32beab0c3f0c",
+        "terminals": 320,
+        "optimizer_acks": 10
+      },
+      {
+        "segment": 4,
+        "action": "evaluate",
+        "until": null,
+        "step": 10,
+        "start": "2026-12-14T00:22:30.606746+00:00",
+        "end": "2026-12-14T00:28:21.109571+00:00",
+        "seconds": 350.502825,
+        "outcome": "evaluation_completed",
+        "receipts": {
+          "create_session": 1,
+          "create_sampling_session": 1,
+          "asample": 96
+        },
+        "journal_sha256": "9e1cbd759488d8d254d51fc351e6cf29e63e4c06ba7630793070a7fb1bbe580e",
+        "terminals": 64,
+        "optimizer_acks": 0
+      },
+      {
+        "segment": 5,
+        "action": "train",
+        "until": 20,
+        "step": null,
+        "start": "2026-12-14T00:28:49.010558+00:00",
+        "end": "2026-12-14T01:02:52.492891+00:00",
+        "seconds": 2043.482333,
+        "outcome": "training_completed",
+        "receipts": {
+          "create_session": 1,
+          "load_weights": 1,
+          "create_sampling_session": 10,
+          "asample": 429,
+          "forward_backward": 30,
+          "optim_step": 10,
+          "save_weights": 10,
+          "save_weights_for_sampler": 10,
+          "delete_checkpoint": 18
+        },
+        "journal_sha256": "478a4396330e9498b63e630a6d30bc00d5dbdbf142b67775f51b9dbd8a31743d",
+        "terminals": 320,
+        "optimizer_acks": 10
+      },
+      {
+        "segment": 6,
+        "action": "evaluate",
+        "until": null,
+        "step": 20,
+        "start": "2026-12-14T01:03:24.766975+00:00",
+        "end": "2026-12-14T01:09:17.263733+00:00",
+        "seconds": 352.496758,
+        "outcome": "evaluation_completed",
+        "receipts": {
+          "create_session": 1,
+          "create_sampling_session": 1,
+          "asample": 93
+        },
+        "journal_sha256": "2da57a8d1de650a974cf8b9b507e95366f47da1a09757c2c6deae41f42006332",
+        "terminals": 64,
+        "optimizer_acks": 0
+      }
+    ],
+    "journal_token_estimates_usd": {
+      "dev-20": "0.0131939",
+      "init": "0.000",
+      "train-20": "0.914721933",
+      "train-10": "0.841784198",
+      "dev-0": "0.0131606",
+      "dev-10": "0.0151721"
+    },
+    "tracking": {
+      "rows": 36,
+      "numbers": 1216,
+      "tables": 26,
+      "unique_keys": 36,
+      "finished": true,
+      "repeat_appended": 0
+    }
+  },
+  {
+    "algorithm": "ppo-mc",
+    "model": "Qwen/Qwen3.5-4B",
+    "seed": 101,
+    "source": "64bbbac4eec336158c705dc3c1145e96b37f140f",
+    "protocol": "74934e1c4d1358b19a0ea20afd621d9b030b259fc519ae0055746c09e1d8ce1c",
+    "wandb_id": "b43596f423386a764b638eb0",
+    "training": [
+      {
+        "actor_step": 1,
+        "critic_step": 1,
+        "correct": 20,
+        "episodes": 32,
+        "groups": 8,
+        "mixed_groups": 4,
+        "mixed_group_fraction": 0.5,
+        "output_tokens": 11945,
+        "tokens_per_turn": 195.81967213114754,
+        "truncated_per_turn": 0.04918032786885246,
+        "loss": {
+          "critic": 7.58503532409668,
+          "actor": -0.0904061570763588
+        },
+        "advantage_generated_token": {
+          "count": 11945,
+          "mean": 6.34958110702941e-09,
+          "min": -4.916229248046875,
+          "max": 5.241714954376221,
+          "sd": 0.9999581320609239
+        },
+        "value_generated_token": {
+          "count": 11945,
+          "mean": 1.1308548155266054,
+          "min": -20.5,
+          "max": 22.5,
+          "sd": 4.176982993584054
+        },
+        "critic_mse": 18.39257321778519,
+        "explained_variance": -71.6514366648004,
+        "prior_predictor_mse": null,
+        "policy_ratio": {
+          "tokens": 11945,
+          "ratio_sum": 11945.0,
+          "ratio_min": 1.0,
+          "ratio_max": 1.0,
+          "outside_clip_tokens": 0,
+          "changed_surrogate_tokens": 0,
+          "mean": 1.0,
+          "outside_clip_fraction": 0.0,
+          "changed_surrogate_fraction": 0.0
+        },
+        "role_optimizer_calls": {
+          "actor": 1,
+          "critic": 1
+        },
+        "optimizer_receipt_metrics": {
+          "critic": {
+            "unclipped_grad_l2:mean": 42.269500732421875
+          },
+          "actor": {
+            "unclipped_grad_l2:mean": 0.15507866442203522
+          }
+        }
+      },
+      {
+        "actor_step": 2,
+        "critic_step": 2,
+        "correct": 20,
+        "episodes": 32,
+        "groups": 8,
+        "mixed_groups": 2,
+        "mixed_group_fraction": 0.25,
+        "output_tokens": 15230,
+        "tokens_per_turn": 298.62745098039215,
+        "truncated_per_turn": 0.09803921568627451,
+        "loss": {
+          "critic": 7.4945220947265625,
+          "actor": -0.06833410263061523
+        },
+        "advantage_generated_token": {
+          "count": 15230,
+          "mean": 5.875387846951471e-09,
+          "min": -4.789516925811768,
+          "max": 5.361941814422607,
+          "sd": 0.999967206329974
+        },
+        "value_generated_token": {
+          "count": 15230,
+          "mean": 0.44353829807774925,
+          "min": -19.375,
+          "max": 19.125,
+          "sd": 3.782908143860266
+        },
+        "critic_mse": 14.384117075765776,
+        "explained_variance": -56.5963346759753,
+        "prior_predictor_mse": 0.2514036780067566,
+        "policy_ratio": {
+          "tokens": 15230,
+          "ratio_sum": 15230.0,
+          "ratio_min": 1.0,
+          "ratio_max": 1.0,
+          "outside_clip_tokens": 0,
+          "changed_surrogate_tokens": 0,
+          "mean": 1.0,
+          "outside_clip_fraction": 0.0,
+          "changed_surrogate_fraction": 0.0
+        },
+        "role_optimizer_calls": {
+          "actor": 1,
+          "critic": 1
+        },
+        "optimizer_receipt_metrics": {
+          "critic": {
+            "unclipped_grad_l2:mean": 41.846492767333984
+          },
+          "actor": {
+            "unclipped_grad_l2:mean": 0.1813500076532364
+          }
+        }
+      },
+      {
+        "actor_step": 3,
+        "critic_step": 3,
+        "correct": 28,
+        "episodes": 32,
+        "groups": 8,
+        "mixed_groups": 3,
+        "mixed_group_fraction": 0.375,
+        "output_tokens": 13565,
+        "tokens_per_turn": 308.29545454545456,
+        "truncated_per_turn": 0.045454545454545456,
+        "loss": {
+          "critic": 4.763657569885254,
+          "actor": -0.05820895731449127
+        },
+        "advantage_generated_token": {
+          "count": 13565,
+          "mean": -8.723744985239338e-09,
+          "min": -4.839737415313721,
+          "max": 4.896274566650391,
+          "sd": 0.9999630831354474
+        },
+        "value_generated_token": {
+          "count": 13565,
+          "mean": 1.0447278159375653,
+          "min": -15.4375,
+          "max": 16.875,
+          "sd": 3.1856563853248936
+        },
+        "critic_mse": 10.486886146816806,
+        "explained_variance": -63.485837314670476,
+        "prior_predictor_mse": 0.27203807562096444,
+        "policy_ratio": {
+          "tokens": 13565,
+          "ratio_sum": 13565.0,
+          "ratio_min": 1.0,
+          "ratio_max": 1.0,
+          "outside_clip_tokens": 0,
+          "changed_surrogate_tokens": 0,
+          "mean": 1.0,
+          "outside_clip_fraction": 0.0,
+          "changed_surrogate_fraction": 0.0
+        },
+        "role_optimizer_calls": {
+          "actor": 1,
+          "critic": 1
+        },
+        "optimizer_receipt_metrics": {
+          "critic": {
+            "unclipped_grad_l2:mean": 27.69830894470215
+          },
+          "actor": {
+            "unclipped_grad_l2:mean": 0.12046390026807785
+          }
+        }
+      },
+      {
+        "actor_step": 4,
+        "critic_step": 4,
+        "correct": 24,
+        "episodes": 32,
+        "groups": 8,
+        "mixed_groups": 3,
+        "mixed_group_fraction": 0.375,
+        "output_tokens": 11751,
+        "tokens_per_turn": 244.8125,
+        "truncated_per_turn": 0.020833333333333332,
+        "loss": {
+          "critic": 4.805971145629883,
+          "actor": 0.004243893548846245
+        },
+        "advantage_generated_token": {
+          "count": 11751,
+          "mean": 9.201788613351596e-09,
+          "min": -4.05631685256958,
+          "max": 4.1268768310546875,
+          "sd": 0.9999574719979063
+        },
+        "value_generated_token": {
+          "count": 11751,
+          "mean": 0.24825749713992495,
+          "min": -13.125,
+          "max": 12.6875,
+          "sd": 3.0651407748473307
+        },
+        "critic_mse": 9.725860114650272,
+        "explained_variance": -44.49891447552863,
+        "prior_predictor_mse": 0.22518807891372003,
+        "policy_ratio": {
+          "tokens": 11751,
+          "ratio_sum": 11751.0,
+          "ratio_min": 1.0,
+          "ratio_max": 1.0,
+          "outside_clip_tokens": 0,
+          "changed_surrogate_tokens": 0,
+          "mean": 1.0,
+          "outside_clip_fraction": 0.0,
+          "changed_surrogate_fraction": 0.0
+        },
+        "role_optimizer_calls": {
+          "actor": 1,
+          "critic": 1
+        },
+        "optimizer_receipt_metrics": {
+          "critic": {
+            "unclipped_grad_l2:mean": 25.144485473632812
+          },
+          "actor": {
+            "unclipped_grad_l2:mean": 0.2200181633234024
+          }
+        }
+      },
+      {
+        "actor_step": 5,
+        "critic_step": 5,
+        "correct": 25,
+        "episodes": 32,
+        "groups": 8,
+        "mixed_groups": 3,
+        "mixed_group_fraction": 0.375,
+        "output_tokens": 10904,
+        "tokens_per_turn": 222.53061224489795,
+        "truncated_per_turn": 0.0,
+        "loss": {
+          "critic": 3.7369022369384766,
+          "actor": 0.016768379136919975
+        },
+        "advantage_generated_token": {
+          "count": 10904,
+          "mean": -1.1606428222846914e-08,
+          "min": -3.8391895294189453,
+          "max": 4.94683313369751,
+          "sd": 0.9999541656121982
+        },
+        "value_generated_token": {
+          "count": 10904,
+          "mean": 0.1388581025845324,
+          "min": -13.9375,
+          "max": 10.4375,
+          "sd": 2.6903398307231647
+        },
+        "critic_mse": 7.633938575842721,
+        "explained_variance": -40.417437951298815,
+        "prior_predictor_mse": 0.20372737221585283,
+        "policy_ratio": {
+          "tokens": 10904,
+          "ratio_sum": 10904.0,
+          "ratio_min": 1.0,
+          "ratio_max": 1.0,
+          "outside_clip_tokens": 0,
+          "changed_surrogate_tokens": 0,
+          "mean": 1.0,
+          "outside_clip_fraction": 0.0,
+          "changed_surrogate_fraction": 0.0
+        },
+        "role_optimizer_calls": {
+          "actor": 1,
+          "critic": 1
+        },
+        "optimizer_receipt_metrics": {
+          "critic": {
+            "unclipped_grad_l2:mean": 21.25897216796875
+          },
+          "actor": {
+            "unclipped_grad_l2:mean": 0.19180631637573242
+          }
+        }
+      },
+      {
+        "actor_step": 6,
+        "critic_step": 6,
+        "correct": 17,
+        "episodes": 32,
+        "groups": 8,
+        "mixed_groups": 3,
+        "mixed_group_fraction": 0.375,
+        "output_tokens": 19419,
+        "tokens_per_turn": 451.6046511627907,
+        "truncated_per_turn": 0.18604651162790697,
+        "loss": {
+          "critic": 3.083315372467041,
+          "actor": -0.0888775959610939
+        },
+        "advantage_generated_token": {
+          "count": 19419,
+          "mean": -5.372735109903247e-09,
+          "min": -4.457794189453125,
+          "max": 5.532918930053711,
+          "sd": 0.9999742525877939
+        },
+        "value_generated_token": {
+          "count": 19419,
+          "mean": 0.2974439806258975,
+          "min": -13.0,
+          "max": 12.0,
+          "sd": 2.4395683349990387
+        },
+        "critic_mse": 6.28527955302394,
+        "explained_variance": -24.275351468832078,
+        "prior_predictor_mse": 0.2804712089233832,
+        "policy_ratio": {
+          "tokens": 19419,
+          "ratio_sum": 19419.0,
+          "ratio_min": 1.0,
+          "ratio_max": 1.0,
+          "outside_clip_tokens": 0,
+          "changed_surrogate_tokens": 0,
+          "mean": 1.0,
+          "outside_clip_fraction": 0.0,
+          "changed_surrogate_fraction": 0.0
+        },
+        "role_optimizer_calls": {
+          "actor": 1,
+          "critic": 1
+        },
+        "optimizer_receipt_metrics": {
+          "critic": {
+            "unclipped_grad_l2:mean": 18.242826461791992
+          },
+          "actor": {
+            "unclipped_grad_l2:mean": 0.10346193611621857
+          }
+        }
+      },
+      {
+        "actor_step": 7,
+        "critic_step": 7,
+        "correct": 15,
+        "episodes": 32,
+        "groups": 8,
+        "mixed_groups": 3,
+        "mixed_group_fraction": 0.375,
+        "output_tokens": 16173,
+        "tokens_per_turn": 376.1162790697674,
+        "truncated_per_turn": 0.20930232558139536,
+        "loss": {
+          "critic": 1.474724531173706,
+          "actor": -0.024608470499515533
+        },
+        "advantage_generated_token": {
+          "count": 16173,
+          "mean": -4.926168365056311e-09,
+          "min": -4.424905776977539,
+          "max": 4.101808071136475,
+          "sd": 0.9999690633596492
+        },
+        "value_generated_token": {
+          "count": 16173,
+          "mean": 0.4406411785613714,
+          "min": -8.5,
+          "max": 9.375,
+          "sd": 2.0674954337457114
+        },
+        "critic_mse": 4.404191753323297,
+        "explained_variance": -18.533017238217997,
+        "prior_predictor_mse": 0.2869819427523955,
+        "policy_ratio": {
+          "tokens": 16173,
+          "ratio_sum": 16173.0,
+          "ratio_min": 1.0,
+          "ratio_max": 1.0,
+          "outside_clip_tokens": 0,
+          "changed_surrogate_tokens": 0,
+          "mean": 1.0,
+          "outside_clip_fraction": 0.0,
+          "changed_surrogate_fraction": 0.0
+        },
+        "role_optimizer_calls": {
+          "actor": 1,
+          "critic": 1
+        },
+        "optimizer_receipt_metrics": {
+          "critic": {
+            "unclipped_grad_l2:mean": 10.945195198059082
+          },
+          "actor": {
+            "unclipped_grad_l2:mean": 0.12476947158575058
+          }
+        }
+      },
+      {
+        "actor_step": 8,
+        "critic_step": 8,
+        "correct": 24,
+        "episodes": 32,
+        "groups": 8,
+        "mixed_groups": 0,
+        "mixed_group_fraction": 0.0,
+        "output_tokens": 15970,
+        "tokens_per_turn": 420.2631578947368,
+        "truncated_per_turn": 0.10526315789473684,
+        "loss": {
+          "critic": 1.5090349912643433,
+          "actor": -0.12427964806556702
+        },
+        "advantage_generated_token": {
+          "count": 15970,
+          "mean": -6.320951045791134e-09,
+          "min": -4.263974189758301,
+          "max": 4.706998348236084,
+          "sd": 0.9999686184758656
+        },
+        "value_generated_token": {
+          "count": 15970,
+          "mean": 0.5770290721970643,
+          "min": -7.25,
+          "max": 7.25,
+          "sd": 1.601123452328747
+        },
+        "critic_mse": 2.998840483914859,
+        "explained_variance": -13.064228655105135,
+        "prior_predictor_mse": 0.23303149629816,
+        "policy_ratio": {
+          "tokens": 15970,
+          "ratio_sum": 15970.0,
+          "ratio_min": 1.0,
+          "ratio_max": 1.0,
+          "outside_clip_tokens": 0,
+          "changed_surrogate_tokens": 0,
+          "mean": 1.0,
+          "outside_clip_fraction": 0.0,
+          "changed_surrogate_fraction": 0.0
+        },
+        "role_optimizer_calls": {
+          "actor": 1,
+          "critic": 1
+        },
+        "optimizer_receipt_metrics": {
+          "critic": {
+            "unclipped_grad_l2:mean": 15.4125337600708
+          },
+          "actor": {
+            "unclipped_grad_l2:mean": 0.10800034552812576
+          }
+        }
+      },
+      {
+        "actor_step": 9,
+        "critic_step": 9,
+        "correct": 20,
+        "episodes": 32,
+        "groups": 8,
+        "mixed_groups": 0,
+        "mixed_group_fraction": 0.0,
+        "output_tokens": 21276,
+        "tokens_per_turn": 559.8947368421053,
+        "truncated_per_turn": 0.23684210526315788,
+        "loss": {
+          "critic": 0.929213285446167,
+          "actor": -0.09643096476793289
+        },
+        "advantage_generated_token": {
+          "count": 21276,
+          "mean": -5.371749634317133e-09,
+          "min": -4.253901958465576,
+          "max": 4.973074913024902,
+          "sd": 0.9999765480324243
+        },
+        "value_generated_token": {
+          "count": 21276,
+          "mean": 0.5520668331562386,
+          "min": -6.875,
+          "max": 6.0625,
+          "sd": 1.3467373547783321
+        },
+        "critic_mse": 1.9754926103592194,
+        "explained_variance": -6.930354602674416,
+        "prior_predictor_mse": 0.2613596008239105,
+        "policy_ratio": {
+          "tokens": 21276,
+          "ratio_sum": 21276.0,
+          "ratio_min": 1.0,
+          "ratio_max": 1.0,
+          "outside_clip_tokens": 0,
+          "changed_surrogate_tokens": 0,
+          "mean": 1.0,
+          "outside_clip_fraction": 0.0,
+          "changed_surrogate_fraction": 0.0
+        },
+        "role_optimizer_calls": {
+          "actor": 1,
+          "critic": 1
+        },
+        "optimizer_receipt_metrics": {
+          "critic": {
+            "unclipped_grad_l2:mean": 11.59791374206543
+          },
+          "actor": {
+            "unclipped_grad_l2:mean": 0.08958463370800018
+          }
+        }
+      },
+      {
+        "actor_step": 10,
+        "critic_step": 10,
+        "correct": 8,
+        "episodes": 32,
+        "groups": 8,
+        "mixed_groups": 2,
+        "mixed_group_fraction": 0.25,
+        "output_tokens": 26418,
+        "tokens_per_turn": 800.5454545454545,
+        "truncated_per_turn": 0.6363636363636364,
+        "loss": {
+          "critic": 0.5960062742233276,
+          "actor": -0.12159797549247742
+        },
+        "advantage_generated_token": {
+          "count": 26418,
+          "mean": 2.5235676022696454e-08,
+          "min": -5.049810886383057,
+          "max": 5.433304786682129,
+          "sd": 0.9999810713418246
+        },
+        "value_generated_token": {
+          "count": 26418,
+          "mean": 0.7201921127297171,
+          "min": -4.0,
+          "max": 5.5,
+          "sd": 0.9207168846008003
+        },
+        "critic_mse": 1.2955236549152103,
+        "explained_variance": -7.483299437237676,
+        "prior_predictor_mse": 0.2914668975963202,
+        "policy_ratio": {
+          "tokens": 26418,
+          "ratio_sum": 26418.0,
+          "ratio_min": 1.0,
+          "ratio_max": 1.0,
+          "outside_clip_tokens": 0,
+          "changed_surrogate_tokens": 0,
+          "mean": 1.0,
+          "outside_clip_fraction": 0.0,
+          "changed_surrogate_fraction": 0.0
+        },
+        "role_optimizer_calls": {
+          "actor": 1,
+          "critic": 1
+        },
+        "optimizer_receipt_metrics": {
+          "critic": {
+            "unclipped_grad_l2:mean": 13.401557922363281
+          },
+          "actor": {
+            "unclipped_grad_l2:mean": 0.110698401927948
+          }
+        }
+      },
+      {
+        "actor_step": 11,
+        "critic_step": 11,
+        "correct": 24,
+        "episodes": 32,
+        "groups": 8,
+        "mixed_groups": 0,
+        "mixed_group_fraction": 0.0,
+        "output_tokens": 22269,
+        "tokens_per_turn": 654.9705882352941,
+        "truncated_per_turn": 0.23529411764705882,
+        "loss": {
+          "critic": 0.2877679467201233,
+          "actor": -0.10969209671020508
+        },
+        "advantage_generated_token": {
+          "count": 22269,
+          "mean": 1.2924719793077397e-09,
+          "min": -6.242136478424072,
+          "max": 6.2284345626831055,
+          "sd": 0.9999775742719358
+        },
+        "value_generated_token": {
+          "count": 22269,
+          "mean": 0.3150333010211953,
+          "min": -4.5,
+          "max": 3.875,
+          "sd": 0.6914162407838268
+        },
+        "critic_mse": 0.551554019975805,
+        "explained_variance": -0.9394510528673494,
+        "prior_predictor_mse": 0.2547511980243503,
+        "policy_ratio": {
+          "tokens": 22269,
+          "ratio_sum": 22269.0,
+          "ratio_min": 1.0,
+          "ratio_max": 1.0,
+          "outside_clip_tokens": 0,
+          "changed_surrogate_tokens": 0,
+          "mean": 1.0,
+          "outside_clip_fraction": 0.0,
+          "changed_surrogate_fraction": 0.0
+        },
+        "role_optimizer_calls": {
+          "actor": 1,
+          "critic": 1
+        },
+        "optimizer_receipt_metrics": {
+          "critic": {
+            "unclipped_grad_l2:mean": 11.103580474853516
+          },
+          "actor": {
+            "unclipped_grad_l2:mean": 0.12688744068145752
+          }
+        }
+      },
+      {
+        "actor_step": 12,
+        "critic_step": 12,
+        "correct": 20,
+        "episodes": 32,
+        "groups": 8,
+        "mixed_groups": 0,
+        "mixed_group_fraction": 0.0,
+        "output_tokens": 23383,
+        "tokens_per_turn": 631.972972972973,
+        "truncated_per_turn": 0.2972972972972973,
+        "loss": {
+          "critic": 0.23759324848651886,
+          "actor": -0.1600680649280548
+        },
+        "advantage_generated_token": {
+          "count": 23383,
+          "mean": 6.309239464554964e-09,
+          "min": -4.355958938598633,
+          "max": 4.3005242347717285,
+          "sd": 0.9999785780300026
+        },
+        "value_generated_token": {
+          "count": 23383,
+          "mean": 0.5439785978080667,
+          "min": -2.4375,
+          "max": 3.125,
+          "sd": 0.503550157594621
+        },
+        "critic_mse": 0.502462155284058,
+        "explained_variance": -1.0025006037486177,
+        "prior_predictor_mse": 0.24999881244827804,
+        "policy_ratio": {
+          "tokens": 23383,
+          "ratio_sum": 23383.0,
+          "ratio_min": 1.0,
+          "ratio_max": 1.0,
+          "outside_clip_tokens": 0,
+          "changed_surrogate_tokens": 0,
+          "mean": 1.0,
+          "outside_clip_fraction": 0.0,
+          "changed_surrogate_fraction": 0.0
+        },
+        "role_optimizer_calls": {
+          "actor": 1,
+          "critic": 1
+        },
+        "optimizer_receipt_metrics": {
+          "critic": {
+            "unclipped_grad_l2:mean": 4.12272310256958
+          },
+          "actor": {
+            "unclipped_grad_l2:mean": 0.11626686900854111
+          }
+        }
+      },
+      {
+        "actor_step": 13,
+        "critic_step": 13,
+        "correct": 12,
+        "episodes": 32,
+        "groups": 8,
+        "mixed_groups": 3,
+        "mixed_group_fraction": 0.375,
+        "output_tokens": 29335,
+        "tokens_per_turn": 715.4878048780488,
+        "truncated_per_turn": 0.36585365853658536,
+        "loss": {
+          "critic": 0.29476821422576904,
+          "actor": -0.06222797557711601
+        },
+        "advantage_generated_token": {
+          "count": 29335,
+          "mean": 1.9055047188825983e-10,
+          "min": -4.960067272186279,
+          "max": 5.889244556427002,
+          "sd": 0.9999830043180087
+        },
+        "value_generated_token": {
+          "count": 29335,
+          "mean": 0.8576748121936825,
+          "min": -1.875,
+          "max": 3.375,
+          "sd": 0.4166611755110362
+        },
+        "critic_mse": 0.5997976707938748,
+        "explained_variance": -0.4787501769089757,
+        "prior_predictor_mse": 0.2503382324657467,
+        "policy_ratio": {
+          "tokens": 29335,
+          "ratio_sum": 29335.0,
+          "ratio_min": 1.0,
+          "ratio_max": 1.0,
+          "outside_clip_tokens": 0,
+          "changed_surrogate_tokens": 0,
+          "mean": 1.0,
+          "outside_clip_fraction": 0.0,
+          "changed_surrogate_fraction": 0.0
+        },
+        "role_optimizer_calls": {
+          "actor": 1,
+          "critic": 1
+        },
+        "optimizer_receipt_metrics": {
+          "critic": {
+            "unclipped_grad_l2:mean": 14.759161949157715
+          },
+          "actor": {
+            "unclipped_grad_l2:mean": 0.13783510029315948
+          }
+        }
+      },
+      {
+        "actor_step": 14,
+        "critic_step": 14,
+        "correct": 21,
+        "episodes": 32,
+        "groups": 8,
+        "mixed_groups": 2,
+        "mixed_group_fraction": 0.25,
+        "output_tokens": 22049,
+        "tokens_per_turn": 629.9714285714285,
+        "truncated_per_turn": 0.2857142857142857,
+        "loss": {
+          "critic": 0.14985013008117676,
+          "actor": -0.40849533677101135
+        },
+        "advantage_generated_token": {
+          "count": 22049,
+          "mean": 3.60755395919559e-08,
+          "min": -3.7000486850738525,
+          "max": 3.5533344745635986,
+          "sd": 0.9999773797234561
+        },
+        "value_generated_token": {
+          "count": 22049,
+          "mean": 0.6295707852771544,
+          "min": -1.1875,
+          "max": 2.3125,
+          "sd": 0.27866003330251793
+        },
+        "critic_mse": 0.366786537415287,
+        "explained_variance": -0.3264936467386186,
+        "prior_predictor_mse": 0.24739117931974952,
+        "policy_ratio": {
+          "tokens": 22049,
+          "ratio_sum": 22049.0,
+          "ratio_min": 1.0,
+          "ratio_max": 1.0,
+          "outside_clip_tokens": 0,
+          "changed_surrogate_tokens": 0,
+          "mean": 1.0,
+          "outside_clip_fraction": 0.0,
+          "changed_surrogate_fraction": 0.0
+        },
+        "role_optimizer_calls": {
+          "actor": 1,
+          "critic": 1
+        },
+        "optimizer_receipt_metrics": {
+          "critic": {
+            "unclipped_grad_l2:mean": 1.8349194526672363
+          },
+          "actor": {
+            "unclipped_grad_l2:mean": 0.16999754309654236
+          }
+        }
+      },
+      {
+        "actor_step": 15,
+        "critic_step": 15,
+        "correct": 20,
+        "episodes": 32,
+        "groups": 8,
+        "mixed_groups": 0,
+        "mixed_group_fraction": 0.0,
+        "output_tokens": 22950,
+        "tokens_per_turn": 717.1875,
+        "truncated_per_turn": 0.34375,
+        "loss": {
+          "critic": 0.13143303990364075,
+          "actor": -0.1954740583896637
+        },
+        "advantage_generated_token": {
+          "count": 22950,
+          "mean": -8.981885928214246e-09,
+          "min": -6.416877746582031,
+          "max": 2.9614875316619873,
+          "sd": 0.9999781879576167
+        },
+        "value_generated_token": {
+          "count": 22950,
+          "mean": 0.5617715148390768,
+          "min": -0.9999990463256836,
+          "max": 3.4375,
+          "sd": 0.25472660504901323
+        },
+        "critic_mse": 0.28066623295022286,
+        "explained_variance": -0.10869697663614653,
+        "prior_predictor_mse": 0.2506965818425079,
+        "policy_ratio": {
+          "tokens": 22950,
+          "ratio_sum": 22950.0,
+          "ratio_min": 1.0,
+          "ratio_max": 1.0,
+          "outside_clip_tokens": 0,
+          "changed_surrogate_tokens": 0,
+          "mean": 1.0,
+          "outside_clip_fraction": 0.0,
+          "changed_surrogate_fraction": 0.0
+        },
+        "role_optimizer_calls": {
+          "actor": 1,
+          "critic": 1
+        },
+        "optimizer_receipt_metrics": {
+          "critic": {
+            "unclipped_grad_l2:mean": 1.8622946739196777
+          },
+          "actor": {
+            "unclipped_grad_l2:mean": 0.13647188246250153
+          }
+        }
+      },
+      {
+        "actor_step": 16,
+        "critic_step": 16,
+        "correct": 24,
+        "episodes": 32,
+        "groups": 8,
+        "mixed_groups": 3,
+        "mixed_group_fraction": 0.375,
+        "output_tokens": 20792,
+        "tokens_per_turn": 630.060606060606,
+        "truncated_per_turn": 0.18181818181818182,
+        "loss": {
+          "critic": 0.09220334887504578,
+          "actor": -0.0932522714138031
+        },
+        "advantage_generated_token": {
+          "count": 20792,
+          "mean": -2.1487966082379562e-08,
+          "min": -3.4723711013793945,
+          "max": 3.5464577674865723,
+          "sd": 0.9999758518102154
+        },
+        "value_generated_token": {
+          "count": 20792,
+          "mean": 0.7750727429745197,
+          "min": -0.5625,
+          "max": 1.9375,
+          "sd": 0.3006412792647827
+        },
+        "critic_mse": 0.20245241513816215,
+        "explained_variance": 0.14525151219387256,
+        "prior_predictor_mse": 0.2576590231796352,
+        "policy_ratio": {
+          "tokens": 20792,
+          "ratio_sum": 20792.0,
+          "ratio_min": 1.0,
+          "ratio_max": 1.0,
+          "outside_clip_tokens": 0,
+          "changed_surrogate_tokens": 0,
+          "mean": 1.0,
+          "outside_clip_fraction": 0.0,
+          "changed_surrogate_fraction": 0.0
+        },
+        "role_optimizer_calls": {
+          "actor": 1,
+          "critic": 1
+        },
+        "optimizer_receipt_metrics": {
+          "critic": {
+            "unclipped_grad_l2:mean": 2.3648111820220947
+          },
+          "actor": {
+            "unclipped_grad_l2:mean": 0.15475012362003326
+          }
+        }
+      },
+      {
+        "actor_step": 17,
+        "critic_step": 17,
+        "correct": 21,
+        "episodes": 32,
+        "groups": 8,
+        "mixed_groups": 2,
+        "mixed_group_fraction": 0.25,
+        "output_tokens": 21646,
+        "tokens_per_turn": 636.6470588235294,
+        "truncated_per_turn": 0.2647058823529412,
+        "loss": {
+          "critic": 0.11184205114841461,
+          "actor": -0.2756633758544922
+        },
+        "advantage_generated_token": {
+          "count": 21646,
+          "mean": -1.1485652034498348e-08,
+          "min": -2.793633222579956,
+          "max": 2.45271635055542,
+          "sd": 0.9999769032669504
+        },
+        "value_generated_token": {
+          "count": 21646,
+          "mean": 0.5868275325487537,
+          "min": -1.09375,
+          "max": 1.5,
+          "sd": 0.25794248190920926
+        },
+        "critic_mse": 0.2607836474934798,
+        "explained_variance": -0.0022947087924709564,
+        "prior_predictor_mse": 0.24980478106858484,
+        "policy_ratio": {
+          "tokens": 21646,
+          "ratio_sum": 21646.0,
+          "ratio_min": 1.0,
+          "ratio_max": 1.0,
+          "outside_clip_tokens": 0,
+          "changed_surrogate_tokens": 0,
+          "mean": 1.0,
+          "outside_clip_fraction": 0.0,
+          "changed_surrogate_fraction": 0.0
+        },
+        "role_optimizer_calls": {
+          "actor": 1,
+          "critic": 1
+        },
+        "optimizer_receipt_metrics": {
+          "critic": {
+            "unclipped_grad_l2:mean": 1.652441143989563
+          },
+          "actor": {
+            "unclipped_grad_l2:mean": 0.13807670772075653
+          }
+        }
+      },
+      {
+        "actor_step": 18,
+        "critic_step": 18,
+        "correct": 18,
+        "episodes": 32,
+        "groups": 8,
+        "mixed_groups": 2,
+        "mixed_group_fraction": 0.25,
+        "output_tokens": 19011,
+        "tokens_per_turn": 594.09375,
+        "truncated_per_turn": 0.28125,
+        "loss": {
+          "critic": 0.1228608712553978,
+          "actor": -0.22831940650939941
+        },
+        "advantage_generated_token": {
+          "count": 19011,
+          "mean": -1.6186818426408207e-08,
+          "min": -2.452463150024414,
+          "max": 3.243813991546631,
+          "sd": 0.9999736313927368
+        },
+        "value_generated_token": {
+          "count": 19011,
+          "mean": 0.5666686382526213,
+          "min": -0.5,
+          "max": 1.375,
+          "sd": 0.20130449972117048
+        },
+        "critic_mse": 0.2707026526688542,
+        "explained_variance": -0.013575960965350076,
+        "prior_predictor_mse": 0.24826086573171652,
+        "policy_ratio": {
+          "tokens": 19011,
+          "ratio_sum": 19011.0,
+          "ratio_min": 1.0,
+          "ratio_max": 1.0,
+          "outside_clip_tokens": 0,
+          "changed_surrogate_tokens": 0,
+          "mean": 1.0,
+          "outside_clip_fraction": 0.0,
+          "changed_surrogate_fraction": 0.0
+        },
+        "role_optimizer_calls": {
+          "actor": 1,
+          "critic": 1
+        },
+        "optimizer_receipt_metrics": {
+          "critic": {
+            "unclipped_grad_l2:mean": 1.3643505573272705
+          },
+          "actor": {
+            "unclipped_grad_l2:mean": 0.16350825130939484
+          }
+        }
+      },
+      {
+        "actor_step": 19,
+        "critic_step": 19,
+        "correct": 16,
+        "episodes": 32,
+        "groups": 8,
+        "mixed_groups": 3,
+        "mixed_group_fraction": 0.375,
+        "output_tokens": 24390,
+        "tokens_per_turn": 762.1875,
+        "truncated_per_turn": 0.40625,
+        "loss": {
+          "critic": 0.11435704678297043,
+          "actor": -0.2079727053642273
+        },
+        "advantage_generated_token": {
+          "count": 24390,
+          "mean": 1.9679582964547983e-08,
+          "min": -2.319802761077881,
+          "max": 2.5254645347595215,
+          "sd": 0.999979434498875
+        },
+        "value_generated_token": {
+          "count": 24390,
+          "mean": 0.3299200493177951,
+          "min": -0.5625,
+          "max": 1.1875,
+          "sd": 0.19842309796084862
+        },
+        "critic_mse": 0.20605773078541226,
+        "explained_variance": 0.1324347673707008,
+        "prior_predictor_mse": 0.24670657288250292,
+        "policy_ratio": {
+          "tokens": 24390,
+          "ratio_sum": 24390.0,
+          "ratio_min": 1.0,
+          "ratio_max": 1.0,
+          "outside_clip_tokens": 0,
+          "changed_surrogate_tokens": 0,
+          "mean": 1.0,
+          "outside_clip_fraction": 0.0,
+          "changed_surrogate_fraction": 0.0
+        },
+        "role_optimizer_calls": {
+          "actor": 1,
+          "critic": 1
+        },
+        "optimizer_receipt_metrics": {
+          "critic": {
+            "unclipped_grad_l2:mean": 2.859241485595703
+          },
+          "actor": {
+            "unclipped_grad_l2:mean": 0.16028429567813873
+          }
+        }
+      },
+      {
+        "actor_step": 20,
+        "critic_step": 20,
+        "correct": 25,
+        "episodes": 32,
+        "groups": 8,
+        "mixed_groups": 1,
+        "mixed_group_fraction": 0.125,
+        "output_tokens": 15696,
+        "tokens_per_turn": 490.5,
+        "truncated_per_turn": 0.03125,
+        "loss": {
+          "critic": 0.10527597367763519,
+          "actor": -0.032179880887269974
+        },
+        "advantage_generated_token": {
+          "count": 15696,
+          "mean": -1.3540253027984976e-08,
+          "min": -3.061143159866333,
+          "max": 2.095081090927124,
+          "sd": 0.9999681228275598
+        },
+        "value_generated_token": {
+          "count": 15696,
+          "mean": 0.6068186153573242,
+          "min": -0.6875,
+          "max": 1.4375,
+          "sd": 0.17277958111032762
+        },
+        "critic_mse": 0.2123894025196655,
+        "explained_variance": -0.029619308085660156,
+        "prior_predictor_mse": 0.26138903223458293,
+        "policy_ratio": {
+          "tokens": 15696,
+          "ratio_sum": 15696.0,
+          "ratio_min": 1.0,
+          "ratio_max": 1.0,
+          "outside_clip_tokens": 0,
+          "changed_surrogate_tokens": 0,
+          "mean": 1.0,
+          "outside_clip_fraction": 0.0,
+          "changed_surrogate_fraction": 0.0
+        },
+        "role_optimizer_calls": {
+          "actor": 1,
+          "critic": 1
+        },
+        "optimizer_receipt_metrics": {
+          "critic": {
+            "unclipped_grad_l2:mean": 3.4785380363464355
+          },
+          "actor": {
+            "unclipped_grad_l2:mean": 0.14341062307357788
+          }
+        }
+      }
+    ],
+    "development": [
+      {
+        "actor_step": 0,
+        "evaluation_updates": 0,
+        "correct": 51,
+        "cases": 64,
+        "gains": 0,
+        "regressions": 0,
+        "paired": {
+          "ape210k__00003246": [
+            1,
+            1
+          ],
+          "ape210k__00007237": [
+            1,
+            1
+          ],
+          "ape210k__00012290": [
+            1,
+            1
+          ],
+          "ape210k__00048169": [
+            1,
+            1
+          ],
+          "ape210k__00075882": [
+            0,
+            0
+          ],
+          "ape210k__00163219": [
+            0,
+            0
+          ],
+          "ape210k__00219289": [
+            1,
+            1
+          ],
+          "ape210k__00296059": [
+            0,
+            0
+          ],
+          "ape210k__00299483": [
+            1,
+            1
+          ],
+          "ape210k__00464844": [
+            0,
+            0
+          ],
+          "ape210k__00517365": [
+            1,
+            1
+          ],
+          "ape210k__00562105": [
+            1,
+            1
+          ],
+          "ape210k__00566786": [
+            1,
+            1
+          ],
+          "ape210k__00587990": [
+            1,
+            1
+          ],
+          "ape210k__00623575": [
+            0,
+            0
+          ],
+          "ape210k__00631881": [
+            0,
+            0
+          ],
+          "ape210k__00704785": [
+            1,
+            1
+          ],
+          "ape210k__00719991": [
+            0,
+            0
+          ],
+          "ape210k__00746389": [
+            1,
+            1
+          ],
+          "ape210k__00908655": [
+            1,
+            1
+          ],
+          "ape210k__00999729": [
+            0,
+            0
+          ],
+          "ape210k__01080905": [
+            1,
+            1
+          ],
+          "ape210k__01104423": [
+            0,
+            0
+          ],
+          "ape210k__01175153": [
+            1,
+            1
+          ],
+          "ape210k__01181581": [
+            1,
+            1
+          ],
+          "aqua_rat__CLf74qM1zHeqQhnZ": [
+            0,
+            0
+          ],
+          "aqua_rat__NvfvzSFRovmxZLlM": [
+            1,
+            1
+          ],
+          "asdiv_a__nluds-0023": [
+            1,
+            1
+          ],
+          "asdiv_a__nluds-0053": [
+            1,
+            1
+          ],
+          "asdiv_a__nluds-0110": [
+            1,
+            1
+          ],
+          "asdiv_a__nluds-0245": [
+            0,
+            0
+          ],
+          "asdiv_a__nluds-0415": [
+            1,
+            1
+          ],
+          "asdiv_a__nluds-0583": [
+            1,
+            1
+          ],
+          "asdiv_a__nluds-0849": [
+            1,
+            1
+          ],
+          "asdiv_a__nluds-0991": [
+            1,
+            1
+          ],
+          "asdiv_a__nluds-1864": [
+            1,
+            1
+          ],
+          "asdiv_a__nluds-1935": [
+            1,
+            1
+          ],
+          "asdiv_a__nluds-1938": [
+            1,
+            1
+          ],
+          "asdiv_a__nluds-2010": [
+            1,
+            1
+          ],
+          "gsm8k__4zUogtxm7nVYzSuT": [
+            1,
+            1
+          ],
+          "gsm8k__HXVrDSInuFQh4yse": [
+            1,
+            1
+          ],
+          "gsm8k__LpLtl8RO7J0qQSM7": [
+            1,
+            1
+          ],
+          "gsm8k__MoNetYBg4wEcLEKQ": [
+            1,
+            1
+          ],
+          "gsm8k__RBn8bGGNuDjKawVx": [
+            1,
+            1
+          ],
+          "gsm8k__TJzOPJJx8DdqKB5J": [
+            0,
+            0
+          ],
+          "gsm8k__XWa4gGg1MN1Xc87R": [
+            0,
+            0
+          ],
+          "gsm8k__YV1MoK0Vv45a8W2t": [
+            1,
+            1
+          ],
+          "gsm8k__dvyGEVoAB3u0sPNe": [
+            1,
+            1
+          ],
+          "gsm8k__g7xi7YZzwH9PW4jH": [
+            1,
+            1
+          ],
+          "gsm8k__saGeHaP9cKhpLmUz": [
+            1,
+            1
+          ],
+          "gsm8k__uOqzQhc0eyaAtxfI": [
+            1,
+            1
+          ],
+          "mawps__TELLTtpSwpSBex6e": [
+            1,
+            1
+          ],
+          "mawps__f9zo88ce7YOnCC8b": [
+            1,
+            1
+          ],
+          "mawps__iV62d0dVBIbdyLtf": [
+            1,
+            1
+          ],
+          "mawps__zE2mwlY6I1uhz1na": [
+            1,
+            1
+          ],
+          "svamp__chal-218": [
+            1,
+            1
+          ],
+          "svamp__chal-259": [
+            1,
+            1
+          ],
+          "svamp__chal-343": [
+            1,
+            1
+          ],
+          "svamp__chal-402": [
+            1,
+            1
+          ],
+          "svamp__chal-477": [
+            1,
+            1
+          ],
+          "svamp__chal-520": [
+            1,
+            1
+          ],
+          "svamp__chal-729": [
+            1,
+            1
+          ],
+          "svamp__chal-939": [
+            1,
+            1
+          ],
+          "svamp__chal-968": [
+            1,
+            1
+          ]
+        },
+        "unchanged": 64
+      },
+      {
+        "actor_step": 10,
+        "evaluation_updates": 0,
+        "correct": 52,
+        "cases": 64,
+        "gains": 4,
+        "regressions": 3,
+        "paired": {
+          "ape210k__00003246": [
+            1,
+            1
+          ],
+          "ape210k__00007237": [
+            1,
+            1
+          ],
+          "ape210k__00012290": [
+            1,
+            1
+          ],
+          "ape210k__00048169": [
+            1,
+            0
+          ],
+          "ape210k__00075882": [
+            0,
+            0
+          ],
+          "ape210k__00163219": [
+            0,
+            0
+          ],
+          "ape210k__00219289": [
+            1,
+            1
+          ],
+          "ape210k__00296059": [
+            0,
+            0
+          ],
+          "ape210k__00299483": [
+            1,
+            1
+          ],
+          "ape210k__00464844": [
+            0,
+            1
+          ],
+          "ape210k__00517365": [
+            1,
+            1
+          ],
+          "ape210k__00562105": [
+            1,
+            1
+          ],
+          "ape210k__00566786": [
+            1,
+            1
+          ],
+          "ape210k__00587990": [
+            1,
+            1
+          ],
+          "ape210k__00623575": [
+            0,
+            0
+          ],
+          "ape210k__00631881": [
+            0,
+            0
+          ],
+          "ape210k__00704785": [
+            1,
+            0
+          ],
+          "ape210k__00719991": [
+            0,
+            0
+          ],
+          "ape210k__00746389": [
+            1,
+            1
+          ],
+          "ape210k__00908655": [
+            1,
+            1
+          ],
+          "ape210k__00999729": [
+            0,
+            0
+          ],
+          "ape210k__01080905": [
+            1,
+            1
+          ],
+          "ape210k__01104423": [
+            0,
+            0
+          ],
+          "ape210k__01175153": [
+            1,
+            1
+          ],
+          "ape210k__01181581": [
+            1,
+            0
+          ],
+          "aqua_rat__CLf74qM1zHeqQhnZ": [
+            0,
+            0
+          ],
+          "aqua_rat__NvfvzSFRovmxZLlM": [
+            1,
+            1
+          ],
+          "asdiv_a__nluds-0023": [
+            1,
+            1
+          ],
+          "asdiv_a__nluds-0053": [
+            1,
+            1
+          ],
+          "asdiv_a__nluds-0110": [
+            1,
+            1
+          ],
+          "asdiv_a__nluds-0245": [
+            0,
+            1
+          ],
+          "asdiv_a__nluds-0415": [
+            1,
+            1
+          ],
+          "asdiv_a__nluds-0583": [
+            1,
+            1
+          ],
+          "asdiv_a__nluds-0849": [
+            1,
+            1
+          ],
+          "asdiv_a__nluds-0991": [
+            1,
+            1
+          ],
+          "asdiv_a__nluds-1864": [
+            1,
+            1
+          ],
+          "asdiv_a__nluds-1935": [
+            1,
+            1
+          ],
+          "asdiv_a__nluds-1938": [
+            1,
+            1
+          ],
+          "asdiv_a__nluds-2010": [
+            1,
+            1
+          ],
+          "gsm8k__4zUogtxm7nVYzSuT": [
+            1,
+            1
+          ],
+          "gsm8k__HXVrDSInuFQh4yse": [
+            1,
+            1
+          ],
+          "gsm8k__LpLtl8RO7J0qQSM7": [
+            1,
+            1
+          ],
+          "gsm8k__MoNetYBg4wEcLEKQ": [
+            1,
+            1
+          ],
+          "gsm8k__RBn8bGGNuDjKawVx": [
+            1,
+            1
+          ],
+          "gsm8k__TJzOPJJx8DdqKB5J": [
+            0,
+            1
+          ],
+          "gsm8k__XWa4gGg1MN1Xc87R": [
+            0,
+            1
+          ],
+          "gsm8k__YV1MoK0Vv45a8W2t": [
+            1,
+            1
+          ],
+          "gsm8k__dvyGEVoAB3u0sPNe": [
+            1,
+            1
+          ],
+          "gsm8k__g7xi7YZzwH9PW4jH": [
+            1,
+            1
+          ],
+          "gsm8k__saGeHaP9cKhpLmUz": [
+            1,
+            1
+          ],
+          "gsm8k__uOqzQhc0eyaAtxfI": [
+            1,
+            1
+          ],
+          "mawps__TELLTtpSwpSBex6e": [
+            1,
+            1
+          ],
+          "mawps__f9zo88ce7YOnCC8b": [
+            1,
+            1
+          ],
+          "mawps__iV62d0dVBIbdyLtf": [
+            1,
+            1
+          ],
+          "mawps__zE2mwlY6I1uhz1na": [
+            1,
+            1
+          ],
+          "svamp__chal-218": [
+            1,
+            1
+          ],
+          "svamp__chal-259": [
+            1,
+            1
+          ],
+          "svamp__chal-343": [
+            1,
+            1
+          ],
+          "svamp__chal-402": [
+            1,
+            1
+          ],
+          "svamp__chal-477": [
+            1,
+            1
+          ],
+          "svamp__chal-520": [
+            1,
+            1
+          ],
+          "svamp__chal-729": [
+            1,
+            1
+          ],
+          "svamp__chal-939": [
+            1,
+            1
+          ],
+          "svamp__chal-968": [
+            1,
+            1
+          ]
+        },
+        "unchanged": 57
+      },
+      {
+        "actor_step": 20,
+        "evaluation_updates": 0,
+        "correct": 52,
+        "cases": 64,
+        "gains": 4,
+        "regressions": 3,
+        "paired": {
+          "ape210k__00003246": [
+            1,
+            1
+          ],
+          "ape210k__00007237": [
+            1,
+            1
+          ],
+          "ape210k__00012290": [
+            1,
+            1
+          ],
+          "ape210k__00048169": [
+            1,
+            0
+          ],
+          "ape210k__00075882": [
+            0,
+            0
+          ],
+          "ape210k__00163219": [
+            0,
+            0
+          ],
+          "ape210k__00219289": [
+            1,
+            1
+          ],
+          "ape210k__00296059": [
+            0,
+            0
+          ],
+          "ape210k__00299483": [
+            1,
+            1
+          ],
+          "ape210k__00464844": [
+            0,
+            1
+          ],
+          "ape210k__00517365": [
+            1,
+            0
+          ],
+          "ape210k__00562105": [
+            1,
+            1
+          ],
+          "ape210k__00566786": [
+            1,
+            1
+          ],
+          "ape210k__00587990": [
+            1,
+            1
+          ],
+          "ape210k__00623575": [
+            0,
+            1
+          ],
+          "ape210k__00631881": [
+            0,
+            0
+          ],
+          "ape210k__00704785": [
+            1,
+            1
+          ],
+          "ape210k__00719991": [
+            0,
+            0
+          ],
+          "ape210k__00746389": [
+            1,
+            1
+          ],
+          "ape210k__00908655": [
+            1,
+            1
+          ],
+          "ape210k__00999729": [
+            0,
+            0
+          ],
+          "ape210k__01080905": [
+            1,
+            1
+          ],
+          "ape210k__01104423": [
+            0,
+            0
+          ],
+          "ape210k__01175153": [
+            1,
+            1
+          ],
+          "ape210k__01181581": [
+            1,
+            1
+          ],
+          "aqua_rat__CLf74qM1zHeqQhnZ": [
+            0,
+            0
+          ],
+          "aqua_rat__NvfvzSFRovmxZLlM": [
+            1,
+            1
+          ],
+          "asdiv_a__nluds-0023": [
+            1,
+            1
+          ],
+          "asdiv_a__nluds-0053": [
+            1,
+            1
+          ],
+          "asdiv_a__nluds-0110": [
+            1,
+            1
+          ],
+          "asdiv_a__nluds-0245": [
+            0,
+            0
+          ],
+          "asdiv_a__nluds-0415": [
+            1,
+            1
+          ],
+          "asdiv_a__nluds-0583": [
+            1,
+            1
+          ],
+          "asdiv_a__nluds-0849": [
+            1,
+            1
+          ],
+          "asdiv_a__nluds-0991": [
+            1,
+            1
+          ],
+          "asdiv_a__nluds-1864": [
+            1,
+            1
+          ],
+          "asdiv_a__nluds-1935": [
+            1,
+            1
+          ],
+          "asdiv_a__nluds-1938": [
+            1,
+            1
+          ],
+          "asdiv_a__nluds-2010": [
+            1,
+            1
+          ],
+          "gsm8k__4zUogtxm7nVYzSuT": [
+            1,
+            1
+          ],
+          "gsm8k__HXVrDSInuFQh4yse": [
+            1,
+            1
+          ],
+          "gsm8k__LpLtl8RO7J0qQSM7": [
+            1,
+            1
+          ],
+          "gsm8k__MoNetYBg4wEcLEKQ": [
+            1,
+            1
+          ],
+          "gsm8k__RBn8bGGNuDjKawVx": [
+            1,
+            1
+          ],
+          "gsm8k__TJzOPJJx8DdqKB5J": [
+            0,
+            1
+          ],
+          "gsm8k__XWa4gGg1MN1Xc87R": [
+            0,
+            1
+          ],
+          "gsm8k__YV1MoK0Vv45a8W2t": [
+            1,
+            1
+          ],
+          "gsm8k__dvyGEVoAB3u0sPNe": [
+            1,
+            1
+          ],
+          "gsm8k__g7xi7YZzwH9PW4jH": [
+            1,
+            1
+          ],
+          "gsm8k__saGeHaP9cKhpLmUz": [
+            1,
+            0
+          ],
+          "gsm8k__uOqzQhc0eyaAtxfI": [
+            1,
+            1
+          ],
+          "mawps__TELLTtpSwpSBex6e": [
+            1,
+            1
+          ],
+          "mawps__f9zo88ce7YOnCC8b": [
+            1,
+            1
+          ],
+          "mawps__iV62d0dVBIbdyLtf": [
+            1,
+            1
+          ],
+          "mawps__zE2mwlY6I1uhz1na": [
+            1,
+            1
+          ],
+          "svamp__chal-218": [
+            1,
+            1
+          ],
+          "svamp__chal-259": [
+            1,
+            1
+          ],
+          "svamp__chal-343": [
+            1,
+            1
+          ],
+          "svamp__chal-402": [
+            1,
+            1
+          ],
+          "svamp__chal-477": [
+            1,
+            1
+          ],
+          "svamp__chal-520": [
+            1,
+            1
+          ],
+          "svamp__chal-729": [
+            1,
+            1
+          ],
+          "svamp__chal-939": [
+            1,
+            1
+          ],
+          "svamp__chal-968": [
+            1,
+            1
+          ]
+        },
+        "unchanged": 57
+      }
+    ],
+    "examples": [
+      {
+        "position": "early",
+        "step": 1,
+        "case_id": "ape210k__00402088",
+        "reward": 0,
+        "answer": "To find the total mass of the bucket of water, let's break it down:\n\n1.  Let $M$ be the total mass of the bucket in kilo",
+        "turns": 1,
+        "requests": 0,
+        "executions": 0,
+        "successful": 0,
+        "output_tokens": 1024,
+        "episode_weight": 0.03125,
+        "optimizer_order": [
+          "critic",
+          "actor"
+        ]
+      },
+      {
+        "position": "middle",
+        "step": 10,
+        "case_id": "ape210k__00067949",
+        "reward": 0,
+        "answer": "To find out how many kilometers per hour Xiaoqiang rides a bicycle, we need to translate the given text into a mathemati",
+        "turns": 1,
+        "requests": 0,
+        "executions": 0,
+        "successful": 0,
+        "output_tokens": 1024,
+        "episode_weight": 0.03125,
+        "optimizer_order": [
+          "critic",
+          "actor"
+        ]
+      },
+      {
+        "position": "late",
+        "step": 20,
+        "case_id": "ape210k__00202840",
+        "reward": 0,
+        "answer": "20.57 cm",
+        "turns": 1,
+        "requests": 0,
+        "executions": 0,
+        "successful": 0,
+        "output_tokens": 623,
+        "episode_weight": 0.03125,
+        "optimizer_order": [
+          "critic",
+          "actor"
+        ]
+      }
+    ],
+    "tool_example": {
+      "case_id": "ape210k__00402088",
+      "episode": "training-1/ape210k__00402088/1",
+      "reward": 1,
+      "answer": "28",
+      "requests": [
+        {
+          "name": "calculate",
+          "arguments": "{\"expression\": \"(1 - 5/12 - 1/2) * 4\"}"
+        }
+      ],
+      "results": [
+        {
+          "result": "0.33333333333333304",
+          "error": false
+        }
+      ]
+    },
+    "attempts": [
+      {
+        "segment": 1,
+        "action": "train",
+        "until": 0,
+        "step": null,
+        "start": "2026-12-14T01:09:49.234763+00:00",
+        "end": "2026-12-14T01:10:28.886803+00:00",
+        "seconds": 39.65204,
+        "outcome": "paused",
+        "receipts": {
+          "create_session": 1,
+          "create_model": 2,
+          "save_weights": 2,
+          "save_weights_for_sampler": 1
+        },
+        "journal_sha256": "31c6377f02fc83ba4f97a1b38ae50baddb3c19e6e4f76fa9be0e4a1529c5150c",
+        "terminals": 0,
+        "optimizer_acks": 0
+      },
+      {
+        "segment": 2,
+        "action": "evaluate",
+        "until": null,
+        "step": 0,
+        "start": "2026-12-14T01:10:53.945179+00:00",
+        "end": "2026-12-14T01:17:34.417803+00:00",
+        "seconds": 400.472624,
+        "outcome": "evaluation_completed",
+        "receipts": {
+          "create_session": 1,
+          "create_sampling_session": 1,
+          "asample": 105
+        },
+        "journal_sha256": "2d59302f565b6db5eefd92633d4eb24767a006540f36bb437418c65b2fc6666c",
+        "terminals": 64,
+        "optimizer_acks": 0
+      },
+      {
+        "segment": 3,
+        "action": "train",
+        "until": 10,
+        "step": null,
+        "start": "2026-12-14T01:17:58.902313+00:00",
+        "end": "2026-12-14T01:58:07.501240+00:00",
+        "seconds": 2408.598927,
+        "outcome": "paused",
+        "receipts": {
+          "create_session": 1,
+          "load_weights": 2,
+          "create_sampling_session": 10,
+          "asample": 448,
+          "forward_backward": 60,
+          "optim_step": 20,
+          "save_weights": 20,
+          "save_weights_for_sampler": 10,
+          "delete_checkpoint": 27
+        },
+        "journal_sha256": "80fc3c87a6452462b96f5747dc8100a8d44a6ecc4cb35eb938054a86f7d73887",
+        "terminals": 320,
+        "optimizer_acks": 20
+      },
+      {
+        "segment": 4,
+        "action": "evaluate",
+        "until": null,
+        "step": 10,
+        "start": "2026-12-14T01:58:41.812147+00:00",
+        "end": "2026-12-14T02:03:36.511858+00:00",
+        "seconds": 294.699711,
+        "outcome": "evaluation_completed",
+        "receipts": {
+          "create_session": 1,
+          "create_sampling_session": 1,
+          "asample": 76
+        },
+        "journal_sha256": "57b9cdc86ae0f4061effc56a01a0474d506b06a4e2a49bf9f7ef8b57b3d4f0d0",
+        "terminals": 64,
+        "optimizer_acks": 0
+      },
+      {
+        "segment": 5,
+        "action": "train",
+        "until": 20,
+        "step": null,
+        "start": "2026-12-14T02:04:02.744545+00:00",
+        "end": "2026-12-14T02:39:49.910855+00:00",
+        "seconds": 2147.16631,
+        "outcome": "training_completed",
+        "receipts": {
+          "create_session": 1,
+          "load_weights": 2,
+          "create_sampling_session": 10,
+          "asample": 342,
+          "forward_backward": 60,
+          "optim_step": 20,
+          "save_weights": 20,
+          "save_weights_for_sampler": 10,
+          "delete_checkpoint": 27
+        },
+        "journal_sha256": "b41140efcd59638283a188443bdc4329cfa18abed3d897f06c88a5c092ae5f55",
+        "terminals": 320,
+        "optimizer_acks": 20
+      },
+      {
+        "segment": 6,
+        "action": "evaluate",
+        "until": null,
+        "step": 20,
+        "start": "2026-12-14T02:40:23.751834+00:00",
+        "end": "2026-12-14T02:44:52.829359+00:00",
+        "seconds": 269.077525,
+        "outcome": "evaluation_completed",
+        "receipts": {
+          "create_session": 1,
+          "create_sampling_session": 1,
+          "asample": 64
+        },
+        "journal_sha256": "9eedaa0ee1083b5d01a52bdd40554e84c0060ab3bde3d2adfbebc162e3ab6757",
+        "terminals": 64,
+        "optimizer_acks": 0
+      }
+    ],
+    "journal_token_estimates_usd": {
+      "dev-20": "0.0153989",
+      "train-10": "2.391854942",
+      "dev-10": "0.0146484",
+      "init": "0.000",
+      "dev-0": "0.0131606",
+      "train-20": "2.534855961"
+    },
+    "tracking": {
+      "rows": 36,
+      "numbers": 1404,
+      "tables": 26,
+      "unique_keys": 36,
+      "finished": true,
+      "repeat_appended": 0
+    }
+  }
+]
