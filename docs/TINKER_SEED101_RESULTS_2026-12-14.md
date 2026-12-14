@@ -55,20 +55,20 @@ For a worked tool call, the first GRPO training collection contains case `ape210
 
 ## Attempts, checkpoints and tracking
 
-| Method | Segment | Sessions | Completed training / development episodes | Acknowledged optimizer calls | Wall minutes |
-|---|---|---:|---:|---:|---:|
-| GRPO | Initialize | 1 | 0 / 0 | 0 | 0.58 |
-| GRPO | Development 0 | 1 | 0 / 64 | 0 | 6.11 |
-| GRPO | Train to 10 | 1 | 320 / 0 | 10 | 32.98 |
-| GRPO | Development 10 | 1 | 0 / 64 | 0 | 5.84 |
-| GRPO | Train to 20 | 1 | 320 / 0 | 10 | 34.06 |
-| GRPO | Development 20 | 1 | 0 / 64 | 0 | 5.87 |
-| PPO-MC | Initialize | 1 | 0 / 0 | 0 | 0.66 |
-| PPO-MC | Development 0 | 1 | 0 / 64 | 0 | 6.67 |
-| PPO-MC | Train to 10 | 1 | 320 / 0 | 20 | 40.14 |
-| PPO-MC | Development 10 | 1 | 0 / 64 | 0 | 4.91 |
-| PPO-MC | Train to 20 | 1 | 320 / 0 | 20 | 35.79 |
-| PPO-MC | Development 20 | 1 | 0 / 64 | 0 | 4.48 |
+| Method | Segment | Sessions | Completed training / development episodes | Acknowledged optimizer calls | Wall minutes | Next token bound USD | Committed incl. reserve USD |
+|---|---|---:|---:|---:|---:|---:|---:|
+| GRPO | Initialize | 1 | 0 / 0 | 0 | 0.58 | 0.000000 | 20.000000 |
+| GRPO | Development 0 | 1 | 0 / 64 | 0 | 6.11 | 0.137626 | 20.137626 |
+| GRPO | Train to 10 | 1 | 320 / 0 | 10 | 32.98 | 7.208633 | 27.346259 |
+| GRPO | Development 10 | 1 | 0 / 64 | 0 | 5.84 | 0.137626 | 27.483885 |
+| GRPO | Train to 20 | 1 | 320 / 0 | 10 | 34.06 | 7.208633 | 34.692518 |
+| GRPO | Development 20 | 1 | 0 / 64 | 0 | 5.87 | 0.137626 | 34.830144 |
+| PPO-MC | Initialize | 1 | 0 / 0 | 0 | 0.66 | 0.000000 | 34.830144 |
+| PPO-MC | Development 0 | 1 | 0 / 64 | 0 | 6.67 | 0.137626 | 34.967770 |
+| PPO-MC | Train to 10 | 1 | 320 / 0 | 20 | 40.14 | 20.249641 | 55.217411 |
+| PPO-MC | Development 10 | 1 | 0 / 64 | 0 | 4.91 | 0.137626 | 55.355037 |
+| PPO-MC | Train to 20 | 1 | 320 / 0 | 20 | 35.79 | 20.249641 | 75.604678 |
+| PPO-MC | Development 20 | 1 | 0 / 64 | 0 | 4.48 | 0.137626 | 75.742304 |
 
 GRPO used 6 serial segments over 89.6 elapsed minutes, with 0 failed attempts. The journals record 42 checkpoint saves and 36 permitted intermediate deletions. The local inputs, successor state and producer were verified before rotation. Seven-day retention covers baseline, midpoint and terminal role states and samplers.
 
