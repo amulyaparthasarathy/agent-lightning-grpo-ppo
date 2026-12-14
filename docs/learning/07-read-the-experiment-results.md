@@ -213,4 +213,6 @@ uv run --no-project --script scripts/plot_p02_lesson.py
 
 For hands-on interpretation, follow [Analyze agent behavior](labs/behavior-analysis.md). Its fourteen authored traces let you explain distinct failures behind the same reward, review message-cited annotations and design a controlled follow-up. A separate exercise checks public Tinker summaries without claiming to reconstruct their missing raw interactions.
 
+Use the [observability guide](../OBSERVABILITY.md) to choose the next view: paired outcomes for changed cases, transcripts for visible behavior, W&B for training histories, or the optional [Docent preparation lesson](labs/docent.md) for a repeated behavioral investigation. A selected summary or judge label cannot supply a missing source interaction; the hosted Docent pilot remains pending.
+
 Continue to [Chapter 8 · Reproduce and operate](08-reproduce-and-operate.md) for the route from offline checks to a reader-owned experiment.

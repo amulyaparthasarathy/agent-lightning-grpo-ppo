@@ -13,6 +13,8 @@ Can an agent decide when to call a calculator, learn from the answer it eventual
 
 The same case panel and loss accounting let you study both methods. Differences in the base model, tokenizer, tool syntax, parameters, optimizer rates and serving engines prevent a controlled backend speed or accuracy comparison. Such a comparison would first need a common model, adapter, renderer and objective on both services. CMU's SkyRL Tinker-compatible API on Modal is another deployment. [Shared concepts](../learning/README.md) · [Run on Modal](../READER_TRAINING.md)
 
+For inspection, use the [observability guide](../OBSERVABILITY.md) to move from a local episode to paired outcomes, experiment metrics and optional behavioral analysis. This short runner retains local journals and does not automatically upload to W&B or Docent. The existing learning-study synchronization and the optional synthetic Docent exercise have separate procedures; neither is a prerequisite for this workshop.
+
 ## Itinerary
 
 Follow the steps below in one Linux client environment. The local exercises prepare you to inspect the hosted run; paid model execution starts in Step 6. If you are already following the Modal workshops, start this route at Step 1 so the client dependencies, plans and evidence paths agree.
@@ -226,6 +228,8 @@ read -r -p 'Attempt directory printed by the launcher: ' ATTEMPT
 ```
 
 The inspector picks a training episode with a tool observation when one exists. Follow the observation to the extracted answer and binary reward, then inspect each fragment’s context count, generated-token weight, first old probability and advantage. PPO-MC also prints its cached first value. The inspector joins the real episode ID and sampled sequence IDs, verifies the token shift and total episode weight, and shows which role stepped, which sampler was refreshed and which policy was independently evaluated. The evaluation cases are a separate panel. Subtract regressions from gains to obtain the paired change in correct cases.
+
+Practice explaining those observations in the [local behavior-analysis lab](../learning/labs/behavior-analysis.md). The optional [Docent lesson](../learning/labs/docent.md) currently prepares authored teaching traces, not your attempt journal. A future real-trace import must preserve the original question, chronology, raw response, extracted answer and policy identity; a shortened episode summary is insufficient.
 
 <a id="follow-the-december-13-tinker-training-receipts"></a>
 

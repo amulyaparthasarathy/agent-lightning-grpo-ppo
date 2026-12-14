@@ -14,6 +14,8 @@ Choose this route to follow a policy through many updates, then compare each see
 
 The learning study gives checkpoints a seven-day retention period. Plan each run so its starting sampler survives through the terminal comparison. The [diagnostic closeout](../TINKER_SEED101_RESULTS_2026-12-14.md) records the observed lifetimes and remaining accounting obligations for that execution.
 
+The [observability guide](../OBSERVABILITY.md) connects this study's local trajectories and W&B histories to the shared manual behavior lesson and optional Docent preparation. Begin with the existing records. Docent's hosted pilot remains pending and its prepared synthetic corpus does not import the study journals, change the frozen plans or open the final panel.
+
 ## Read the completed seed-101 comparison locally
 
 Predict whether the net score change will equal the number of newly correct cases. Run this from the repository root to check both methods on the same 64 cases.
@@ -241,6 +243,8 @@ uv run --no-project --with wandb==0.24.2 python -m companion.study_tracking sync
 Add `--ledger PATH` to a preview or sync to read posted charges and applied credits from the shared ledger. Without posted evidence, leave these fields missing. W&B installation and data delivery are separate from model execution. The local journal owns model history. W&B's append step tracks deliveries, while `actor_step`, `critic_step`, `episodes_seen` and `sampled_tokens` describe training. Resume the same model through the training command and its saved role states. Repeat sync to read back remote history after an upload failure. An ambiguous pending row blocks further delivery until reconciled. If W&B definitively confirms non-delivery after the previous writer and queue close, `sync --confirmed-absence FILE --upload` accepts the exact saved destination, event key, intent nonce, row digest and provider evidence. A temporarily empty remote history cannot authorize a resend. To synchronize an imported qualification after separate approval, use `sync --imported-package "$S/imported/qualification-workshop-grpo.json" --upload` from the environment containing W&B and point to the retained path of your offline import package. Keep the one-writer state on the same persistent Workbench. [W&B resume behavior](https://docs.coreweave.com/products/wandb/runs/resuming.md) · [Tinker RL outputs](https://tinker-docs.thinkingmachines.ai/cookbook/rl/rl-logging/)
 
 **The two hosted diagnostic runs passed readback.** After syncing each frozen ID, the operator compared its numerical history to the local journal package and fetched each table to compare its columns and cells. Both runs reached the server-side finished state. A repeat sync added zero rows, and the subsequent readback found the same unique journal keys and values. Follow these checks on future runs, including after a delayed acknowledgment. [W&B results and run links](../TINKER_SEED101_RESULTS_2026-12-14.md)
+
+Use those histories to locate an update, then inspect the matching case records and actual messages before explaining a behavioral change. The [optional Docent lesson](../learning/labs/docent.md) teaches that investigation on authored fixtures with a separate human reference. It adds no automatic W&B-to-Docent transfer and does not remove the current account or destination restrictions.
 
 <a id="proposed-campaign-and-decision-at-update-10"></a>
 
