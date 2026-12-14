@@ -98,13 +98,13 @@ The [learning-study route](tinker-learning-study.md) continues the original qual
 
 The current grant-backed study freezes a seven-day checkpoint lifetime and reserves another 30 minutes for closeout before credit expiry. Its dispatch gate therefore requires more than seven days and 30 minutes of remaining grant lifetime. This limitation still applies to the current code. The planned standard-account mode should apply funding expiry only where relevant, while retaining a finite execution deadline and an explicit checkpoint TTL. A shorter TTL is a separate retention choice, rather than the primary fix for standard-account onboarding.
 
-The learning-study W&B uploader has passed local service-double tests. A live pilot must still verify actual numerical histories and tables, the eventual server-side finished state, and a repeated sync with zero added rows or duplicate journal keys. Its local journal remains the evidence source while live upload qualification is pending.
+The seed-101 diagnostic verified both hosted W&B histories against the local journals, including numerical values, table contents, finished state and zero added rows on repeat sync. The scored evidence and a plotting script are also available without a W&B account. [Diagnostic evidence](../TINKER_SEED101_RESULTS_2026-12-14.md)
 
 ### Calculator is the shared live-qualified task
 
 Asset-status and recovery have separate historical Modal evidence and limitations. The earlier Tinker asset companion is a small diagnostic with a different interaction protocol, not a second complete Tinker task workshop. Start with calculator before using the [task adaptation guide](../TASK_ADAPTATION.md).
 
-**Choose a study length after choosing a provider.** On Tinker, the qualified workshop runs two actor steps. The [learning-study route](tinker-learning-study.md) adds a guided 20-update seed and a serial three-seed proposal with a separately frozen final panel. Both methods use the same question schedule within a seed. The original account’s seed-101 diagnostic awaits payment-setting evidence. The owner delegated the later 100- or 50-update decision subject to completion, cost and time gates. Neither study has started. [Campaign operating record](../TINKER_CAMPAIGN_2026-12-13.md)
+**Choose a study length after choosing a provider.** The short Tinker workshop runs two actor updates. The seed-101 diagnostic completed 20 per method on the same question schedule. The balanced six-run designs have a separate frozen final panel and fresh per-run initialization. The diagnostic report records their score-independent cost, runtime and settlement requirements. [Learning-study route](tinker-learning-study.md) · [Diagnostic results and study decision](../TINKER_SEED101_RESULTS_2026-12-14.md)
 
 ## Evidence and next reading
 

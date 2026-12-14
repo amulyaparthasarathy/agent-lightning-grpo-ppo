@@ -35,6 +35,10 @@ The offline exercises remain available. The current hosted commands require the 
 
 An account with a card can still use the existing credit-funded mode when its credit expiry, coverage and budget are verified. The owner's [latest grant observation](../PROJECT_CONTINUATION.md#resume-here) extends well beyond the planned diagnostic window, so standard-account support need not delay that credit-funded readiness work. The earlier concern about credits expiring next week is superseded.
 
+## Read a completed diagnostic reservation
+
+The two seed-101 runs left $55.742304 in token reservations and one $20 checkpoint-fee reserve at diagnostic closeout. The four earlier holds remained separate. The local journals support a token-cost estimate. Releasing an attempt’s hold also requires attributable final gross, applied credit, checkpoint fees and closure of its storage liability. The report shows how this distinction affects the six-run forecast. [Diagnostic accounting](../TINKER_SEED101_RESULTS_2026-12-14.md)
+
 ## Next implementation: standard accounts with bounded spending
 
 The next accounting change should make ordinary funded accounts the normal learner path while retaining an explicit credits-only option. Use the existing runner and journal rather than introducing another training stack.
