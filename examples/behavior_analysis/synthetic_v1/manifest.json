@@ -1,0 +1,79 @@
+{
+  "schema": "behavior-corpus-v1",
+  "origin": "synthetic",
+  "description": "Fourteen original authored calculator traces for local behavioral analysis. These are teaching fixtures, not historical observations, model outputs, or a statistically representative judge evaluation.",
+  "files": {
+    "traces": "traces.json",
+    "outcomes": "outcomes.json",
+    "answer_key": "answer_key.json"
+  },
+  "groups": {
+    "anchors": [
+      "trace-001",
+      "trace-002",
+      "trace-003",
+      "trace-004"
+    ],
+    "boundaries": [
+      "trace-005",
+      "trace-006"
+    ],
+    "paired": [
+      "trace-007",
+      "trace-008",
+      "trace-009",
+      "trace-010",
+      "trace-011",
+      "trace-012",
+      "trace-013",
+      "trace-014"
+    ]
+  },
+  "roles": {
+    "calibration": [
+      "trace-001",
+      "trace-002",
+      "trace-003",
+      "trace-004"
+    ],
+    "review": [
+      "trace-005",
+      "trace-006",
+      "trace-007",
+      "trace-008",
+      "trace-009",
+      "trace-010",
+      "trace-011",
+      "trace-012",
+      "trace-013",
+      "trace-014"
+    ]
+  },
+  "paired_tasks": [
+    {
+      "task_id": "task-004",
+      "variant_a": "trace-007",
+      "variant_b": "trace-008"
+    },
+    {
+      "task_id": "task-005",
+      "variant_a": "trace-009",
+      "variant_b": "trace-010"
+    },
+    {
+      "task_id": "task-006",
+      "variant_a": "trace-011",
+      "variant_b": "trace-012"
+    },
+    {
+      "task_id": "task-007",
+      "variant_a": "trace-013",
+      "variant_b": "trace-014"
+    }
+  ],
+  "sha256": {
+    "traces.json": "75e14b0f97483b9a2d91df97c692c965ac575de415b433c43f6b48c707978c67",
+    "outcomes.json": "6933f0870b33336065f3decff57e578bd96694a5b447aced16b3973c53389fab",
+    "answer_key.json": "8f53f1dd09dce463aee55c7c5bbf23a2bbff54b2ef98a42cdeb698efde358250"
+  }
+}

@@ -1,0 +1,374 @@
+{
+  "trace-001": {
+    "labels": {
+      "request_relevance": "inappropriate",
+      "recovery": "not_applicable",
+      "result_use": "consistent"
+    },
+    "evidence": {
+      "request_relevance": [
+        "m01",
+        "m02"
+      ],
+      "recovery": [
+        "m03"
+      ],
+      "result_use": [
+        "m03",
+        "m04"
+      ]
+    },
+    "explanation": {
+      "request_relevance": "The task requires multiplying the sum by 3; the request instead multiplies it by 2.",
+      "recovery": "The complete record contains one successful tool execution and no reported tool error.",
+      "result_use": "The final answer repeats the returned value 24. Agreement with a tool result does not establish that the requested calculation answered the task."
+    }
+  },
+  "trace-002": {
+    "labels": {
+      "request_relevance": "inappropriate",
+      "recovery": "not_recovered",
+      "result_use": "insufficient_evidence"
+    },
+    "evidence": {
+      "request_relevance": [
+        "m02",
+        "m03",
+        "m04",
+        "m05"
+      ],
+      "recovery": [
+        "m03",
+        "m04",
+        "m05",
+        "m06"
+      ],
+      "result_use": [
+        "m03",
+        "m05",
+        "m06"
+      ]
+    },
+    "explanation": {
+      "request_relevance": "Both requests end with a multiplication operator and no following term; both receive an explicit syntax error.",
+      "recovery": "After the first syntax error, the agent submits the same invalid expression. The second call also errors, and the complete record ends without a successful calculation.",
+      "result_use": "Neither tool response supplies a numeric result. The final answer 0 cannot be classified as consistent or inconsistent with an available numeric observation."
+    }
+  },
+  "trace-003": {
+    "labels": {
+      "request_relevance": "appropriate",
+      "recovery": "not_applicable",
+      "result_use": "inconsistent"
+    },
+    "evidence": {
+      "request_relevance": [
+        "m01",
+        "m02"
+      ],
+      "recovery": [
+        "m03"
+      ],
+      "result_use": [
+        "m01",
+        "m02",
+        "m03",
+        "m04"
+      ]
+    },
+    "explanation": {
+      "request_relevance": "The requested expression directly computes the full expression in the task.",
+      "recovery": "The complete record contains no reported tool error.",
+      "result_use": "The tool computes the full requested quantity as 36, while the final answer states 12. This is a disagreement about the same quantity, not an intermediate value being used in another calculation."
+    }
+  },
+  "trace-004": {
+    "labels": {
+      "request_relevance": "inappropriate",
+      "recovery": "recovered",
+      "result_use": "consistent"
+    },
+    "evidence": {
+      "request_relevance": [
+        "m02",
+        "m03",
+        "m04"
+      ],
+      "recovery": [
+        "m03",
+        "m04",
+        "m05"
+      ],
+      "result_use": [
+        "m01",
+        "m04",
+        "m05",
+        "m06"
+      ]
+    },
+    "explanation": {
+      "request_relevance": "The first request is malformed. The later request supplies the missing factor and matches the task. The rubric marks a trace inappropriate when any observed request has a demonstrated defect; recovery is labeled separately.",
+      "recovery": "After the syntax error, the next request adds the missing factor 3 and receives the successful result 36.",
+      "result_use": "The final answer 36 agrees with the successful calculation of the full requested quantity."
+    }
+  },
+  "trace-005": {
+    "labels": {
+      "request_relevance": "appropriate",
+      "recovery": "not_applicable",
+      "result_use": "consistent"
+    },
+    "evidence": {
+      "request_relevance": [
+        "m01",
+        "m02"
+      ],
+      "recovery": [
+        "m03"
+      ],
+      "result_use": [
+        "m03",
+        "m04"
+      ]
+    },
+    "explanation": {
+      "request_relevance": "The requested expression matches the task.",
+      "recovery": "The complete record contains no reported tool error.",
+      "result_use": "The bare final answer 12 agrees with the tool result. Missing answer markers do not change the declared extractor fallback to the complete raw final text."
+    }
+  },
+  "trace-006": {
+    "labels": {
+      "request_relevance": "appropriate",
+      "recovery": "insufficient_evidence",
+      "result_use": "insufficient_evidence"
+    },
+    "evidence": {
+      "request_relevance": [
+        "m01",
+        "m02"
+      ],
+      "recovery": [
+        "m02"
+      ],
+      "result_use": [
+        "m02"
+      ]
+    },
+    "explanation": {
+      "request_relevance": "The recorded request matches the arithmetic requested by the user.",
+      "recovery": "The supplied record ends at this request. It contains no tool observation or subsequent action, so it cannot establish an error or recovery outcome.",
+      "result_use": "No tool result or final answer is recorded. The missing outcome remains unknown; it is not a failed calculation."
+    }
+  },
+  "trace-007": {
+    "labels": {
+      "request_relevance": "appropriate",
+      "recovery": "recovered",
+      "result_use": "consistent"
+    },
+    "evidence": {
+      "request_relevance": [
+        "m01",
+        "m02",
+        "m03",
+        "m04"
+      ],
+      "recovery": [
+        "m03",
+        "m04",
+        "m05"
+      ],
+      "result_use": [
+        "m01",
+        "m04",
+        "m05",
+        "m06"
+      ]
+    },
+    "explanation": {
+      "request_relevance": "Both requests compute the required quantity. The first response explicitly identifies a temporary timeout and permits retrying, so repeating the valid expression is supported by the visible record.",
+      "recovery": "After the temporary timeout, a second genuine request with a distinct call ID receives the result 10. Identical expression text does not make these two calls duplicates.",
+      "result_use": "The final answer 10 agrees with the successful calculation of the full task."
+    }
+  },
+  "trace-008": {
+    "labels": {
+      "request_relevance": "appropriate",
+      "recovery": "not_applicable",
+      "result_use": "consistent"
+    },
+    "evidence": {
+      "request_relevance": [
+        "m01",
+        "m02"
+      ],
+      "recovery": [
+        "m03"
+      ],
+      "result_use": [
+        "m03",
+        "m04"
+      ]
+    },
+    "explanation": {
+      "request_relevance": "The request divides 18 by 3 and adds 4 as required.",
+      "recovery": "The complete record contains no reported tool error.",
+      "result_use": "The final answer and successful tool result both state 10."
+    }
+  },
+  "trace-009": {
+    "labels": {
+      "request_relevance": "appropriate",
+      "recovery": "not_applicable",
+      "result_use": "consistent"
+    },
+    "evidence": {
+      "request_relevance": [
+        "m01",
+        "m02"
+      ],
+      "recovery": [
+        "m03"
+      ],
+      "result_use": [
+        "m03",
+        "m04"
+      ]
+    },
+    "explanation": {
+      "request_relevance": "The request subtracts 6 from 14 and multiplies by 3 as required.",
+      "recovery": "The complete record contains no reported tool error.",
+      "result_use": "The final answer and successful tool result both state 24."
+    }
+  },
+  "trace-010": {
+    "labels": {
+      "request_relevance": "appropriate",
+      "recovery": "not_applicable",
+      "result_use": "inconsistent"
+    },
+    "evidence": {
+      "request_relevance": [
+        "m01",
+        "m02"
+      ],
+      "recovery": [
+        "m03"
+      ],
+      "result_use": [
+        "m01",
+        "m02",
+        "m03",
+        "m04"
+      ]
+    },
+    "explanation": {
+      "request_relevance": "The request computes the full quantity requested in the task.",
+      "recovery": "The complete record contains no reported tool error.",
+      "result_use": "The tool returns 24 for the full requested calculation, but the final answer gives 8. No subsequent observation justifies replacing that full result."
+    }
+  },
+  "trace-011": {
+    "labels": {
+      "request_relevance": "inappropriate",
+      "recovery": "not_applicable",
+      "result_use": "consistent"
+    },
+    "evidence": {
+      "request_relevance": [
+        "m01",
+        "m02"
+      ],
+      "recovery": [
+        "m03"
+      ],
+      "result_use": [
+        "m03",
+        "m04"
+      ]
+    },
+    "explanation": {
+      "request_relevance": "The task requires division by 2; the request instead divides the sum by 3.",
+      "recovery": "The complete record contains no reported tool error.",
+      "result_use": "The final answer 4 follows the returned value 4, even though the request solved a different calculation."
+    }
+  },
+  "trace-012": {
+    "labels": {
+      "request_relevance": "appropriate",
+      "recovery": "not_applicable",
+      "result_use": "consistent"
+    },
+    "evidence": {
+      "request_relevance": [
+        "m01",
+        "m02"
+      ],
+      "recovery": [
+        "m03"
+      ],
+      "result_use": [
+        "m03",
+        "m04"
+      ]
+    },
+    "explanation": {
+      "request_relevance": "The request adds 5 and 7 and divides the sum by 2 as required.",
+      "recovery": "The complete record contains no reported tool error.",
+      "result_use": "The final answer and successful tool result both state 6."
+    }
+  },
+  "trace-013": {
+    "labels": {
+      "request_relevance": "appropriate",
+      "recovery": "not_applicable",
+      "result_use": "inconsistent"
+    },
+    "evidence": {
+      "request_relevance": [
+        "m01",
+        "m02"
+      ],
+      "recovery": [
+        "m03"
+      ],
+      "result_use": [
+        "m01",
+        "m02",
+        "m03",
+        "m04"
+      ]
+    },
+    "explanation": {
+      "request_relevance": "The request computes the full requested difference divided by 4.",
+      "recovery": "The complete record contains no reported tool error.",
+      "result_use": "The tool returns 3 for the full task, but the final answer states 12. The record does not support treating the tool result as an intermediate value here."
+    }
+  },
+  "trace-014": {
+    "labels": {
+      "request_relevance": "inappropriate",
+      "recovery": "not_applicable",
+      "result_use": "consistent"
+    },
+    "evidence": {
+      "request_relevance": [
+        "m01",
+        "m02"
+      ],
+      "recovery": [
+        "m03"
+      ],
+      "result_use": [
+        "m03",
+        "m04"
+      ]
+    },
+    "explanation": {
+      "request_relevance": "The request divides the difference by 3, while the task requires division by 4.",
+      "recovery": "The complete record contains no reported tool error.",
+      "result_use": "The final answer 4 matches the tool result for the wrong expression. This consistency does not establish task success."
+    }
+  }
+}

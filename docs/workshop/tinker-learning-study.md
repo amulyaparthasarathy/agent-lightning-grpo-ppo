@@ -65,6 +65,8 @@ calculate (5/6) / (5/12)
 
 The calculator supplies an intermediate value. The verifier scores the completed answer. This excerpt reproduces the recorded tool interaction and verifier reward; it omits the original question, so it does not contain enough information to independently check why the final answer is 1. Use it to distinguish the tool observation from the final answer. The same evidence file includes trajectories from updates 1, 10 and 20 for both methods.
 
+For complete, inspectable teaching examples, follow [Analyze agent behavior](../learning/labs/behavior-analysis.md). Its authored questions and traces let you predict rewards, cite evidence for different failure modes and propose a controlled follow-up. Those synthetic examples are separate from this diagnostic; they do not fill in its missing original questions or change its recorded outcomes.
+
 ## Freeze the learning run
 
 Predict the workload for one diagnostic arm. Twenty updates at eight questions and four attempts per question give 640 training episodes. Development evaluation runs at 0, 10 and 20 on 64 cases, adding 192 episodes and zero optimizer calls.

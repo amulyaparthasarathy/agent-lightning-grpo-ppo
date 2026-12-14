@@ -8,6 +8,7 @@
 | Run on Tinker | Follow the [Tinker calculator workshop](../workshop/tinker-calculator.md) from CPU client setup through retained artifacts. | Operate the agent locally, train hosted LoRA actor/critic clients, then evaluate the saved actor from a new interpreter. |
 | Learn the mechanics | Run the synthetic example below, then try the [asset harness exercise](../TASK_ADAPTATION.md#run-the-local-checks). | Explain why a split episode keeps its weight and how a tool observation becomes part of the next model input. |
 | Inspect a completed experiment | Run the second check below and read the [six measured runs](07-read-the-experiment-results.md#preserve-every-baseline-and-paired-outcome). | Reproduce the published calculation from files in your checkout. |
+| Analyze agent behavior | Complete the [local behavior-analysis lab](labs/behavior-analysis.md) with Python 3.12 and the standard library. | Annotate authored traces and propose a controlled follow-up. Its separate public-summary check derives counts from completed Tinker evidence; neither activity runs a model or reconstructs unavailable raw traces. |
 
 ## Two credential-free checks
 

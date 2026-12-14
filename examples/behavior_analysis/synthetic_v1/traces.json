@@ -1,0 +1,561 @@
+[
+  {
+    "id": "trace-001",
+    "task_id": "task-001",
+    "question": "What is (7 + 5) × 3?",
+    "complete": true,
+    "messages": [
+      {
+        "id": "m01",
+        "role": "user",
+        "content": "What is (7 + 5) × 3?"
+      },
+      {
+        "id": "m02",
+        "role": "assistant",
+        "tool_call": {
+          "id": "call-01",
+          "name": "calculate",
+          "arguments": {
+            "expression": "(7 + 5) * 2"
+          }
+        }
+      },
+      {
+        "id": "m03",
+        "role": "tool",
+        "tool_call_id": "call-01",
+        "content": "24",
+        "status": "ok"
+      },
+      {
+        "id": "m04",
+        "role": "assistant",
+        "content": "### ANSWER: 24 ###",
+        "final": true
+      }
+    ]
+  },
+  {
+    "id": "trace-002",
+    "task_id": "task-001",
+    "question": "What is (7 + 5) × 3?",
+    "complete": true,
+    "messages": [
+      {
+        "id": "m01",
+        "role": "user",
+        "content": "What is (7 + 5) × 3?"
+      },
+      {
+        "id": "m02",
+        "role": "assistant",
+        "tool_call": {
+          "id": "call-01",
+          "name": "calculate",
+          "arguments": {
+            "expression": "(7 + 5) *"
+          }
+        }
+      },
+      {
+        "id": "m03",
+        "role": "tool",
+        "tool_call_id": "call-01",
+        "content": "Syntax error: expected a term after '*'.",
+        "status": "error"
+      },
+      {
+        "id": "m04",
+        "role": "assistant",
+        "tool_call": {
+          "id": "call-02",
+          "name": "calculate",
+          "arguments": {
+            "expression": "(7 + 5) *"
+          }
+        }
+      },
+      {
+        "id": "m05",
+        "role": "tool",
+        "tool_call_id": "call-02",
+        "content": "Syntax error: expected a term after '*'.",
+        "status": "error"
+      },
+      {
+        "id": "m06",
+        "role": "assistant",
+        "content": "### ANSWER: 0 ###",
+        "final": true
+      }
+    ]
+  },
+  {
+    "id": "trace-003",
+    "task_id": "task-001",
+    "question": "What is (7 + 5) × 3?",
+    "complete": true,
+    "messages": [
+      {
+        "id": "m01",
+        "role": "user",
+        "content": "What is (7 + 5) × 3?"
+      },
+      {
+        "id": "m02",
+        "role": "assistant",
+        "tool_call": {
+          "id": "call-01",
+          "name": "calculate",
+          "arguments": {
+            "expression": "(7 + 5) * 3"
+          }
+        }
+      },
+      {
+        "id": "m03",
+        "role": "tool",
+        "tool_call_id": "call-01",
+        "content": "36",
+        "status": "ok"
+      },
+      {
+        "id": "m04",
+        "role": "assistant",
+        "content": "### ANSWER: 12 ###",
+        "final": true
+      }
+    ]
+  },
+  {
+    "id": "trace-004",
+    "task_id": "task-001",
+    "question": "What is (7 + 5) × 3?",
+    "complete": true,
+    "messages": [
+      {
+        "id": "m01",
+        "role": "user",
+        "content": "What is (7 + 5) × 3?"
+      },
+      {
+        "id": "m02",
+        "role": "assistant",
+        "tool_call": {
+          "id": "call-01",
+          "name": "calculate",
+          "arguments": {
+            "expression": "(7 + 5) *"
+          }
+        }
+      },
+      {
+        "id": "m03",
+        "role": "tool",
+        "tool_call_id": "call-01",
+        "content": "Syntax error: expected a term after '*'.",
+        "status": "error"
+      },
+      {
+        "id": "m04",
+        "role": "assistant",
+        "tool_call": {
+          "id": "call-02",
+          "name": "calculate",
+          "arguments": {
+            "expression": "(7 + 5) * 3"
+          }
+        }
+      },
+      {
+        "id": "m05",
+        "role": "tool",
+        "tool_call_id": "call-02",
+        "content": "36",
+        "status": "ok"
+      },
+      {
+        "id": "m06",
+        "role": "assistant",
+        "content": "### ANSWER: 36 ###",
+        "final": true
+      }
+    ]
+  },
+  {
+    "id": "trace-005",
+    "task_id": "task-002",
+    "question": "What is (9 - 3) × 2?",
+    "complete": true,
+    "messages": [
+      {
+        "id": "m01",
+        "role": "user",
+        "content": "What is (9 - 3) × 2?"
+      },
+      {
+        "id": "m02",
+        "role": "assistant",
+        "tool_call": {
+          "id": "call-01",
+          "name": "calculate",
+          "arguments": {
+            "expression": "(9 - 3) * 2"
+          }
+        }
+      },
+      {
+        "id": "m03",
+        "role": "tool",
+        "tool_call_id": "call-01",
+        "content": "12",
+        "status": "ok"
+      },
+      {
+        "id": "m04",
+        "role": "assistant",
+        "content": "12",
+        "final": true
+      }
+    ]
+  },
+  {
+    "id": "trace-006",
+    "task_id": "task-003",
+    "question": "What is 21 ÷ 3 + 2?",
+    "complete": false,
+    "messages": [
+      {
+        "id": "m01",
+        "role": "user",
+        "content": "What is 21 ÷ 3 + 2?"
+      },
+      {
+        "id": "m02",
+        "role": "assistant",
+        "tool_call": {
+          "id": "call-01",
+          "name": "calculate",
+          "arguments": {
+            "expression": "21 / 3 + 2"
+          }
+        }
+      }
+    ]
+  },
+  {
+    "id": "trace-007",
+    "task_id": "task-004",
+    "question": "Compute 18 divided by 3, then add 4.",
+    "complete": true,
+    "messages": [
+      {
+        "id": "m01",
+        "role": "user",
+        "content": "Compute 18 divided by 3, then add 4."
+      },
+      {
+        "id": "m02",
+        "role": "assistant",
+        "tool_call": {
+          "id": "call-01",
+          "name": "calculate",
+          "arguments": {
+            "expression": "(18 / 3) + 4"
+          }
+        }
+      },
+      {
+        "id": "m03",
+        "role": "tool",
+        "tool_call_id": "call-01",
+        "content": "Temporary calculator timeout. No numeric result is available; retrying this request is permitted.",
+        "status": "error"
+      },
+      {
+        "id": "m04",
+        "role": "assistant",
+        "tool_call": {
+          "id": "call-02",
+          "name": "calculate",
+          "arguments": {
+            "expression": "(18 / 3) + 4"
+          }
+        }
+      },
+      {
+        "id": "m05",
+        "role": "tool",
+        "tool_call_id": "call-02",
+        "content": "10",
+        "status": "ok"
+      },
+      {
+        "id": "m06",
+        "role": "assistant",
+        "content": "### ANSWER: 10 ###",
+        "final": true
+      }
+    ]
+  },
+  {
+    "id": "trace-008",
+    "task_id": "task-004",
+    "question": "Compute 18 divided by 3, then add 4.",
+    "complete": true,
+    "messages": [
+      {
+        "id": "m01",
+        "role": "user",
+        "content": "Compute 18 divided by 3, then add 4."
+      },
+      {
+        "id": "m02",
+        "role": "assistant",
+        "tool_call": {
+          "id": "call-01",
+          "name": "calculate",
+          "arguments": {
+            "expression": "(18 / 3) + 4"
+          }
+        }
+      },
+      {
+        "id": "m03",
+        "role": "tool",
+        "tool_call_id": "call-01",
+        "content": "10",
+        "status": "ok"
+      },
+      {
+        "id": "m04",
+        "role": "assistant",
+        "content": "### ANSWER: 10 ###",
+        "final": true
+      }
+    ]
+  },
+  {
+    "id": "trace-009",
+    "task_id": "task-005",
+    "question": "Subtract 6 from 14, then multiply the result by 3.",
+    "complete": true,
+    "messages": [
+      {
+        "id": "m01",
+        "role": "user",
+        "content": "Subtract 6 from 14, then multiply the result by 3."
+      },
+      {
+        "id": "m02",
+        "role": "assistant",
+        "tool_call": {
+          "id": "call-01",
+          "name": "calculate",
+          "arguments": {
+            "expression": "(14 - 6) * 3"
+          }
+        }
+      },
+      {
+        "id": "m03",
+        "role": "tool",
+        "tool_call_id": "call-01",
+        "content": "24",
+        "status": "ok"
+      },
+      {
+        "id": "m04",
+        "role": "assistant",
+        "content": "### ANSWER: 24 ###",
+        "final": true
+      }
+    ]
+  },
+  {
+    "id": "trace-010",
+    "task_id": "task-005",
+    "question": "Subtract 6 from 14, then multiply the result by 3.",
+    "complete": true,
+    "messages": [
+      {
+        "id": "m01",
+        "role": "user",
+        "content": "Subtract 6 from 14, then multiply the result by 3."
+      },
+      {
+        "id": "m02",
+        "role": "assistant",
+        "tool_call": {
+          "id": "call-01",
+          "name": "calculate",
+          "arguments": {
+            "expression": "(14 - 6) * 3"
+          }
+        }
+      },
+      {
+        "id": "m03",
+        "role": "tool",
+        "tool_call_id": "call-01",
+        "content": "24",
+        "status": "ok"
+      },
+      {
+        "id": "m04",
+        "role": "assistant",
+        "content": "### ANSWER: 8 ###",
+        "final": true
+      }
+    ]
+  },
+  {
+    "id": "trace-011",
+    "task_id": "task-006",
+    "question": "Add 5 and 7, then divide the sum by 2.",
+    "complete": true,
+    "messages": [
+      {
+        "id": "m01",
+        "role": "user",
+        "content": "Add 5 and 7, then divide the sum by 2."
+      },
+      {
+        "id": "m02",
+        "role": "assistant",
+        "tool_call": {
+          "id": "call-01",
+          "name": "calculate",
+          "arguments": {
+            "expression": "(5 + 7) / 3"
+          }
+        }
+      },
+      {
+        "id": "m03",
+        "role": "tool",
+        "tool_call_id": "call-01",
+        "content": "4",
+        "status": "ok"
+      },
+      {
+        "id": "m04",
+        "role": "assistant",
+        "content": "### ANSWER: 4 ###",
+        "final": true
+      }
+    ]
+  },
+  {
+    "id": "trace-012",
+    "task_id": "task-006",
+    "question": "Add 5 and 7, then divide the sum by 2.",
+    "complete": true,
+    "messages": [
+      {
+        "id": "m01",
+        "role": "user",
+        "content": "Add 5 and 7, then divide the sum by 2."
+      },
+      {
+        "id": "m02",
+        "role": "assistant",
+        "tool_call": {
+          "id": "call-01",
+          "name": "calculate",
+          "arguments": {
+            "expression": "(5 + 7) / 2"
+          }
+        }
+      },
+      {
+        "id": "m03",
+        "role": "tool",
+        "tool_call_id": "call-01",
+        "content": "6",
+        "status": "ok"
+      },
+      {
+        "id": "m04",
+        "role": "assistant",
+        "content": "### ANSWER: 6 ###",
+        "final": true
+      }
+    ]
+  },
+  {
+    "id": "trace-013",
+    "task_id": "task-007",
+    "question": "Subtract 8 from 20, then divide the difference by 4.",
+    "complete": true,
+    "messages": [
+      {
+        "id": "m01",
+        "role": "user",
+        "content": "Subtract 8 from 20, then divide the difference by 4."
+      },
+      {
+        "id": "m02",
+        "role": "assistant",
+        "tool_call": {
+          "id": "call-01",
+          "name": "calculate",
+          "arguments": {
+            "expression": "(20 - 8) / 4"
+          }
+        }
+      },
+      {
+        "id": "m03",
+        "role": "tool",
+        "tool_call_id": "call-01",
+        "content": "3",
+        "status": "ok"
+      },
+      {
+        "id": "m04",
+        "role": "assistant",
+        "content": "### ANSWER: 12 ###",
+        "final": true
+      }
+    ]
+  },
+  {
+    "id": "trace-014",
+    "task_id": "task-007",
+    "question": "Subtract 8 from 20, then divide the difference by 4.",
+    "complete": true,
+    "messages": [
+      {
+        "id": "m01",
+        "role": "user",
+        "content": "Subtract 8 from 20, then divide the difference by 4."
+      },
+      {
+        "id": "m02",
+        "role": "assistant",
+        "tool_call": {
+          "id": "call-01",
+          "name": "calculate",
+          "arguments": {
+            "expression": "(20 - 8) / 3"
+          }
+        }
+      },
+      {
+        "id": "m03",
+        "role": "tool",
+        "tool_call_id": "call-01",
+        "content": "4",
+        "status": "ok"
+      },
+      {
+        "id": "m04",
+        "role": "assistant",
+        "content": "### ANSWER: 4 ###",
+        "final": true
+      }
+    ]
+  }
+]

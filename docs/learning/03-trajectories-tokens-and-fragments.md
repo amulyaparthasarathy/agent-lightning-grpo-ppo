@@ -121,6 +121,8 @@ One study collection has eight questions times four rollouts, so $N=32$. A rollo
 
 ## Evidence and limits
 
+The [behavior-analysis lab](labs/behavior-analysis.md) uses readable messages to inspect actions and observations. Those messages do not establish exact sampled token IDs, log probabilities or gradients, and its authored traces do not supply the token arrays in this chapter.
+
 The toy IDs and predefined losses explain the mechanics without loading a tokenizer or running a model. In the actual study the matched code checked each rollout's generated-token count against the sum of its response masks and rejected incomplete collections. The public audit reports complete retention and bounded tensor diagnostics from the first four fragment rows. The examples here establish the alignment and weighting arithmetic. The audit supplies the experimental measurements. [Admission checks](https://github.com/amulyaparthasarathy/agent-lightning-grpo-ppo/blob/89fe32f92f29209803c13264baed951713741d42/experiment/matched_runtime.py#L209) · [Recorded calculator evidence](../../evidence/phase2-r03/SCIENTIFIC_ANALYSIS.md)
 
 Continue to [Chapter 4 · GRPO step by step](04-grpo-step-by-step.md) to see how four attempts at one question turn their terminal rewards into advantages on the selected targets.

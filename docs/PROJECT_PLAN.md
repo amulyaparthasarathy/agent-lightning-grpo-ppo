@@ -1,6 +1,6 @@
 # Project plan: training language models for agent use
 
-**Version 1.9, December 14, 2026 UTC.** This is the shared implementation plan for the owner, ChatGPT, Codex, and other contributing agents. [Current continuation](PROJECT_CONTINUATION.md) records progress and the next action. [Agent instructions](../AGENTS.md) provide the session entry point.
+**Version 1.10, December 14, 2026 UTC.** This is the shared implementation plan for the owner, ChatGPT, Codex, and other contributing agents. [Current continuation](PROJECT_CONTINUATION.md) records progress and the next action. [Agent instructions](../AGENTS.md) provide the session entry point.
 
 **Completed Tinker diagnostic.** The original-account hosted Tinker diagnostic completed on seed 101. Its results include separate GRPO and PPO-MC development histories and the inputs to the score-independent balanced-study decision. Reconcile attributable final billing, then recalculate both study lengths with the remaining holds and capacity constraints. [Diagnostic results](TINKER_SEED101_RESULTS_2026-12-14.md) · [Current continuation](PROJECT_CONTINUATION.md#resume-here)
 
@@ -367,6 +367,16 @@ Acceptance is a documented path that works without first executing the optional 
 The December 13 documentation assignment follows the merge of both calculator qualifications. Keep a single [route selection guide](workshop/choose-your-route.md) and make README, the shared chapters and each operational entry point agree with it. Learners should know which provider fits their learning goal, which prerequisites and funding rules apply, where each component runs, and what their completed evidence establishes. Historical runbooks remain accessible with explicit scope labels.
 
 Acceptance is a complete path from README to either provider's setup, training, independent evaluation and retention instructions; accurate shared-versus-provider-specific explanations; and local file/heading, command-syntax and documentation review checks. Preserve old anchors and immutable evidence. This assignment changes documentation only and does not reopen paid dispatch, broaden the accounting policy or qualify parallel seeds, additional models or external adapter deployment.
+
+### Behavioral analysis after the results
+
+The owner authorized a focused local teaching addition and merge after reviewing the behavioral-analysis proposal. The [behavior-analysis lab](learning/labs/behavior-analysis.md) extends Chapter 7 without renumbering the eight chapters. Both provider routes use the same sequence: predict an episode's outcome, annotate visible events, connect reward to advantage, compare paired tasks, inspect measurement limits and propose one controlled follow-up.
+
+The first release contains fourteen original synthetic traces, separate outcome and human-reference files, an explicit calibration/review split and a standard-library reader. Its real-evidence exercise derives selected facts from already published Tinker artifacts. It does not reconstruct absent development transcripts or equate an annotation with a reward, advantage or parameter update. Preserve original evidence, verifier behavior, training sources, question schedules and the closed final panel.
+
+Acceptance: a Python 3.12 reader completes the local exercise without credentials, packages or network; missing outcomes remain unknown; event order and repeated calls retain their identities; the sample-standard-deviation calculation and paired counts agree; reference annotations cite actual events; and behavior-only inspection excludes scored outcomes and answer-key labels. Validate the changed lesson, meaningful data/CLI invariants and shared navigation. The continuation records actual checks and review.
+
+Docent is a later optional analysis milestone. First prepare a small ingestion and rubric exercise on this same corpus, then verify it in a separately bounded hosted pilot. Do not add the SDK to either training environment or make it a workshop prerequisite. A later authentic case study should reuse complete, authorized retained trajectories before considering new collection. Original-account billing reconciliation and public-learner account/W&B portability keep their existing scopes and priorities.
 
 ## 6. Bounded recovery PPO-MC qualification
 
