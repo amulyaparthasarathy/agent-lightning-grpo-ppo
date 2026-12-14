@@ -1,6 +1,6 @@
 # Validate the optional Docent workflow
 
-This handoff is for the first bounded service pilot of [the Docent lesson](../learning/labs/docent.md). The preparation PR supplies code, fixtures and documentation. It does not establish successful hosted ingestion or analysis. Record the actual execution before changing that status.
+This handoff defines the bounded service procedure for [the Docent lesson](../learning/labs/docent.md). The [first pilot record](docent-pilot-record.md) documents the completed import, same-ID collection after a collector repair, and agent review of all fourteen results.
 
 ## Goal and scope
 

@@ -2,7 +2,7 @@
 
 Can an automated analyst distinguish a useful retry from repeating an invalid request? Use Docent to investigate that question on the same fourteen synthetic traces you inspected in [From reward to behavior](behavior-analysis.md). The goal is to check the analyst against visible evidence, then decide whether its findings help you propose a better experiment.
 
-**The Workbench preparation checks passed. Hosted validation is pending.** The [pilot record](../../workshop/docent-pilot-record.md) gives the tested revision, the fourteen expected trace identities and the authenticated account and model checks. The first hosted import awaits approval to use the account’s free allowance. The [live-validation handoff](../../workshop/docent-live-validation.md) gives the procedure for checking an actual import and Reading.
+**Hosted pilot completed on fourteen synthetic traces.** The repeat import added zero runs. One Reading produced fourteen judgments, with label agreement on 2/4 calibration and 8/10 review traces. The [pilot record](../../workshop/docent-pilot-record.md) shows what the judge got wrong, how the collector recovered the original outputs and what the service metered.
 
 Run the commands from the repository root in the existing Workbench. Local preparation uses Python 3.12 and the standard library. The optional Docent client uses its own [uv project](../../../analysis/docent/pyproject.toml). The Modal and Tinker training environments do not need that dependency. The prepared Python commands are the reference path; a coding-agent plugin is optional.
 
@@ -72,7 +72,7 @@ An SDK check can establish that the prepared objects match the installed interfa
 
 ## Run the hosted pilot
 
-This section is a service procedure to validate, not a record that it has already succeeded. The [Codex handoff](../../workshop/docent-live-validation.md) supplies the operational sequence and acceptance checks. If you only want the credential-free exercise, continue using the local behavioral-analysis lesson.
+The [pilot record](../../workshop/docent-pilot-record.md#hosted-execution-and-recovery) reports one execution of this procedure. The [operational handoff](../../workshop/docent-live-validation.md) gives the scope and recovery checks for a separately authorized pilot.
 
 Before the first hosted write, establish the intended Docent account and collection, applicable service terms, and an explicit bounded analysis allowance. Reuse an existing authorization if it covers this pilot. Tinker credits and its training budget do not establish a Docent allowance. Do not put API keys in the bundle, source files, receipts or reports; use the service's supported credential environment or login mechanism.
 
@@ -181,7 +181,7 @@ After the judgments are fixed, join them locally with outcome metadata to ask ho
 
 ## What this pilot establishes
 
-A successful live pilot establishes that the prepared workflow can import this corpus, select it correctly, produce inspectable judgments, and support a human comparison. It also establishes the observed setup effort and any reported usage or cost for that execution. It does not establish a production-quality judge, deterministic model outputs or a training improvement.
+The [hosted results](../../workshop/docent-pilot-record.md#agent-review) show why a reviewer must check a claim against its cited messages. On trace-003 all three native links resolved, yet the judge called 36 an incorrect result for `(7 + 5) * 3`. Codex reviewed these outputs. A human walkthrough and judge performance on other workloads remain unmeasured.
 
 Retain a compact receipt containing source hashes, the collection/object mapping, SDK and lock versions, prompt/schema/context identities, selected and returned counts, analysis IDs, reported service usage, raw judgments and human review. When a provider exposes only a model alias or omits cost fields, record that limitation rather than inventing an immutable model identity or a zero charge.
 

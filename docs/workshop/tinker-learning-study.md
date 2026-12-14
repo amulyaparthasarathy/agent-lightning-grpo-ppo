@@ -14,7 +14,7 @@ Choose this route to follow a policy through many updates, then compare each see
 
 The learning study gives checkpoints a seven-day retention period. Plan each run so its starting sampler survives through the terminal comparison. The [diagnostic closeout](../TINKER_SEED101_RESULTS_2026-12-14.md) records the observed lifetimes and remaining accounting obligations for that execution.
 
-The [observability guide](../OBSERVABILITY.md) connects this study's local trajectories and W&B histories to the shared manual behavior lesson and optional Docent preparation. Begin with the existing records. Docent's hosted pilot remains pending and its prepared synthetic corpus does not import the study journals, change the frozen plans or open the final panel.
+The [observability guide](../OBSERVABILITY.md) connects this study's local trajectories and W&B histories to the shared manual behavior lesson and optional Docent preparation. Begin with the existing records. The separate [Docent pilot](docent-pilot-record.md) used the fourteen published synthetic fixtures.
 
 ## Read the completed seed-101 comparison locally
 

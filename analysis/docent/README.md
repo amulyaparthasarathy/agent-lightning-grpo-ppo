@@ -10,7 +10,7 @@ uv sync --project analysis/docent --frozen
 
 The first installation downloads Python packages and needs network access. It does not create a Docent client, upload data, or execute a judge. Keep using the existing Workbench; no additional container or local GPU is needed. `--frozen` uses the committed lock. With all packages cached, add `--offline` to the installation command.
 
-The [lesson](../../docs/learning/labs/docent.md) supplies the complete preparation, SDK-check and future hosted commands. Run its optional SDK commands with `analysis/docent/.venv/bin/python` from the repository root. The SDK contract check constructs fourteen agent runs and transcripts containing sixty messages, thirteen complete records and one incomplete record. It leaves the missing outcome missing and excludes both outcomes and the human answer key. It creates no service client and requires no credentials.
+The [lesson](../../docs/learning/labs/docent.md) supplies the complete preparation, SDK-check and hosted commands. Run its optional SDK commands with `analysis/docent/.venv/bin/python` from the repository root. The SDK contract check constructs fourteen agent runs and transcripts containing sixty messages, thirteen complete records and one incomplete record. It leaves the missing outcome missing and excludes both outcomes and the human answer key. It creates no service client and requires no credentials.
 
 ## What has been verified locally
 
@@ -24,7 +24,7 @@ env -i PATH="$PATH" MODAL_CONFIG_PATH=/dev/null \
   analysis/docent/.venv/bin/python -m unittest -v tests.test_docent_sdk
 ```
 
-The environment-clearing and transport-denial settings above belong only to tests. The service double does not establish successful upload, judging, service prices or hosted citation behavior. Actual live validation remains pending the [bounded service pilot](../../docs/workshop/docent-live-validation.md).
+The environment-clearing and transport-denial settings above belong only to tests. The service double does not establish successful upload, judging, service prices or hosted citation behavior. The [hosted pilot record](../../docs/workshop/docent-pilot-record.md) documents the separate service execution, collector repair and citation findings.
 
 ## The adapter's execution boundary
 

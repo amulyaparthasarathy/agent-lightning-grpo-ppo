@@ -79,7 +79,7 @@ python3 -m tutorials.docent_analysis verify --bundle "$DOCENT_WORK"
 
 Inspect the verified bundle and keep this directory for the [Docent lesson](learning/labs/docent.md) and its later receipts. The bundle keeps behavior inputs separate from stored outcomes and human labels, preserves source message identities and records the analysis configuration. The optional SDK environment lives under [analysis/docent](../analysis/docent/) so analysis dependencies do not enter the training environments.
 
-**The hosted route is prepared for a later pilot; live service validation is pending.** Local preparation and SDK contract checks do not prove successful ingestion, Reading execution, citation mapping or repeated-import behavior on the service. The [hosted validation handoff](workshop/docent-live-validation.md) defines those checks. Installing the optional SDK can require a package download; uploading traces and running a Reading step are separate hosted actions.
+The [hosted pilot](workshop/docent-pilot-record.md) verified the fourteen synthetic imports, exact DQL selection and one recovery Reading. The worked disagreement shows how a valid citation can accompany a wrong explanation. The [validation handoff](workshop/docent-live-validation.md) gives the import and recovery checks.
 
 The provided Docent exercise uses synthetic fixtures. It does not automatically import a Modal allocation, Tinker journal or W&B run. A future authentic case study needs a verified adapter and complete, authorized source interactions. Retained local traces can be analyzed after training ends; new sampling is unnecessary merely to populate this lesson.
 
