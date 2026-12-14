@@ -1,10 +1,56 @@
 # Investigate recovery with Docent
 
-Can an automated analyst distinguish a useful retry from repeating an invalid request? Use Docent to investigate that question on the same fourteen synthetic traces you inspected in [From reward to behavior](behavior-analysis.md). The goal is to check the analyst against visible evidence, then decide whether its findings help you propose a better experiment.
+Docent helps you investigate the behavior behind an agent's score. It brings transcripts, model-generated labels and cited explanations into one analysis, so you can:
 
-**Status: preparation workflow, awaiting a hosted pilot.** The local bundle and optional SDK checks have a different evidence boundary from an actual upload and model analysis. The [live-validation handoff](../../workshop/docent-live-validation.md) specifies the hosted checks that must pass before this route can be described as service-verified. No training run is needed for this exercise.
+- **Find a pattern:** apply the same recovery question across a collection of runs.
+- **Inspect the evidence:** follow a judgment back to the messages behind it.
+- **Choose a useful follow-up:** compare interpretations with your own annotations before revising a prompt, harness or experiment.
+
+Here, the question is concrete: can an automated analyst distinguish a useful retry from repeating an invalid request? Use the same fourteen synthetic traces you inspected in [From reward to behavior](behavior-analysis.md).
+
+**A complete hosted example is available.** The [pilot record](../../workshop/docent-pilot-record.md) retains fourteen judgments, their citation checks and reported usage. You can study those results without another upload or model call, or follow this lesson to run your own bounded pilot.
 
 Run the commands from the repository root in the existing Workbench. Local preparation uses Python 3.12 and the standard library. The optional Docent client uses its own [uv project](../../../analysis/docent/pyproject.toml). The Modal and Tinker training environments do not need that dependency. The prepared Python commands are the reference path; a coding-agent plugin is optional.
+
+## Where Docent fits in this lab
+
+Docent is an optional analysis step after trajectories have been collected. This exercise imports the authored synthetic fixtures. It does not automatically forward Modal, Tinker or W&B records. The judge is a separate model that reads the recorded behavior; its output helps you investigate what to improve in a later experiment.
+
+```mermaid
+sequenceDiagram
+    participant W as Your Workbench
+    participant D as Hosted Docent
+    participant J as Configured judge model
+    W->>W: Prepare 14 synthetic traces
+    Note over W: Reference labels and rewards stay local
+    W->>D: Upload 60 messages and provenance metadata
+    D->>D: Select the 14 runs with DQL
+    D->>J: Recovery rubric, messages and selected metadata
+    J-->>D: Labels, explanations and evidence references
+    D-->>W: Collect the saved results
+    W->>W: Compare with local reference labels and rewards
+```
+
+The completed pilot selected `openai/gpt-5.4-mini` as its judge. The returned rows leave the downstream serving provider unspecified. The first cross-service arrow uploads the collection to Docent; the second supplies the Reading context to the configured judge. A **Reading** is Docent's name for a model-based analysis step. **DQL**, the Docent Query Language, selects and counts the records without a model judgment.
+
+### What data is used
+
+| Data in this exercise | Stored in hosted Docent? | Included in this judge's context? |
+|---|---|---|
+| Task question, assistant text and final answer text, tool-call arguments, tool results and reported errors | Yes, as the recorded messages with their tool-call associations | Yes, for the selected trajectory |
+| Record-completeness flag and source message IDs | Yes | Yes, to distinguish missing evidence and identify supporting messages |
+| Corpus ID, neutral source trace ID, source hash and synthetic-origin marker | Yes, as provenance metadata | These metadata fields are excluded by the Reading configuration |
+| Recorded rewards, scored outcomes and reference labels | No; they stay local | No; they are joined to the saved judgments during local review |
+
+The agent's own answer is part of the uploaded conversation. The separate reference labels and recorded rewards are kept for the later comparison. Selecting metadata for the judge controls its context; it does not remove metadata already stored in Docent.
+
+### How the connection is configured
+
+The [optional environment](../../../analysis/docent/README.md) pins `docent==0.1.88`. The SDK authenticates the client to Docent with the [effective account key](#run-the-hosted-pilot). The explicit `--model` argument selects the analysis model. The [adapter](../../../tutorials/docent_sdk.py) imports one transcript per run, then requests one fixed recovery Reading over the fourteen imported IDs, with one judgment per run and a 512-token response limit. It uploads conversation records, not model weights or checkpoints. The results do not update the lab's reward function or policy.
+
+Inspect the prepared inputs and rubric before running the hosted commands below. The explicit `analyze --execute` operation approves and submits this fixed plan; it does not wait for an additional approval in the web UI.
+
+> **About hosted analysis.** This lesson uses public, authored synthetic traces. Hosted analysis shares the selected messages and metadata with Docent, and the configured Reading context with its model provider. If you adapt the exercise to your own traces, use data you are permitted to share and review the [Trust Center and published terms](https://trust.transluce.org/resources) alongside your selected model provider's terms. The diagram and table above show the data involved in this exercise.
 
 ## Know which question each step answers
 
@@ -72,11 +118,13 @@ An SDK check can establish that the prepared objects match the installed interfa
 
 ## Run the hosted pilot
 
-This section is a service procedure to validate, not a record that it has already succeeded. The [Codex handoff](../../workshop/docent-live-validation.md) supplies the operational sequence and acceptance checks. If you only want the credential-free exercise, continue using the local behavioral-analysis lesson.
+The [pilot record](../../workshop/docent-pilot-record.md#hosted-execution-and-recovery) reports one execution of this procedure. The [operational handoff](../../workshop/docent-live-validation.md) gives the scope and recovery checks for a separately authorized pilot.
 
 Before the first hosted write, establish the intended Docent account and collection, applicable service terms, and an explicit bounded analysis allowance. Reuse an existing authorization if it covers this pilot. Tinker credits and its training budget do not establish a Docent allowance. Do not put API keys in the bundle, source files, receipts or reports; use the service's supported credential environment or login mechanism.
 
-The client reads `DOCENT_API_KEY`. If it is not already available in your shell, obtain a key for the intended account using the [Docent SDK setup](https://docs.transluce.org/ingestion/sdk), then enter it without storing its value in shell history:
+An unset shell variable is compatible with a configured account. The pinned SDK uses an explicit API-key argument first, then the key in its selected configuration file, then the `DOCENT_API_KEY` environment variable. From the current directory it searches upward for the nearest `docent.env` before falling back to `~/.docent/docent.env`. Run the commands as the intended Workbench user from the repository root. Before the first hosted write, authenticate read-only and confirm the returned account identity in that same context. [Docent authentication and configuration priority](https://docs.transluce.org/sdk/authentication#configuration-priority)
+
+If neither an explicit argument nor the selected file supplies a key, use the silent prompt below as an environment fallback. Exporting a variable cannot override a key in the selected file.
 
 ```bash
 read -rsp 'Docent API key: ' DOCENT_API_KEY
@@ -145,6 +193,8 @@ uv run --project analysis/docent --frozen python -m tutorials.docent_analysis co
 
 `collect` performs a readback of the existing analysis. It may still report `pending`; collect the same saved Reading again after it has had time to finish. This readback does not submit a new model pass. If a submission was ambiguous and no Reading identifier was retained, resolve that identity through the service before retrying. The offline `status` command shows local receipts; it does not establish current remote state.
 
+The manifest binds the bundle to hashes of its source files. Pulling a collector or SDK-adapter change can therefore make ordinary verification of a saved bundle fail. For a submitted Reading, preserve the original checkout, manifest, receipts and Reading ID. In the [pilot recovery](../../workshop/docent-pilot-record.md#hosted-execution-and-recovery), the original checkout verified the bundle and the reviewed adapter collected that same ID read-only. Keep the original hashes intact through reconciliation. A new bundle or Reading is a separate experiment. For a genuinely new pilot, prepare at the corrected revision and use the ordinary commands.
+
 Use the fixed recovery prompt and output schema. Hide reference labels and scored outcomes from Reading context, including names and metadata that could reveal the answers. Retain the exact selection, prompt, context configuration and schema hashes with the source mapping and SDK version.
 
 After submitting analysis, retain its run identifier and inspect its status. Resume or fetch that same run after an interruption. A network timeout does not establish that the server rejected the request, and repeating a model analysis is additional work with potentially different judgments.
@@ -181,7 +231,7 @@ After the judgments are fixed, join them locally with outcome metadata to ask ho
 
 ## What this pilot establishes
 
-A successful live pilot establishes that the prepared workflow can import this corpus, select it correctly, produce inspectable judgments, and support a human comparison. It also establishes the observed setup effort and any reported usage or cost for that execution. It does not establish a production-quality judge, deterministic model outputs or a training improvement.
+The [hosted results](../../workshop/docent-pilot-record.md#agent-review) make the review exercise concrete: the repeat import added zero runs, and one Reading produced fourteen judgments. Codex's review found label agreement on 2/4 calibration and 8/10 review traces. On trace-003 all three native links resolved, yet the judge called 36 an incorrect result for `(7 + 5) * 3`. Following those links lets you inspect and challenge the explanation. The [constant baseline](../../workshop/docent-pilot-record.md#constant-baseline) matched the judge’s total while getting different cases right. A human walkthrough and judge performance on other workloads remain unmeasured.
 
 Retain a compact receipt containing source hashes, the collection/object mapping, SDK and lock versions, prompt/schema/context identities, selected and returned counts, analysis IDs, reported service usage, raw judgments and human review. When a provider exposes only a model alias or omits cost fields, record that limitation rather than inventing an immutable model identity or a zero charge.
 

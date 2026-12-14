@@ -14,7 +14,7 @@ You should be able to point to a real calculator interaction, explain how its an
 
 Practice that interpretation in the shared [behavior-analysis lab](learning/labs/behavior-analysis.md): inspect authored traces locally, explain what a reward conceals and justify one controlled follow-up. The same lesson supports the Tinker route.
 
-Use the [observability guide](OBSERVABILITY.md) to choose between collected traces, paired outcomes, W&B metrics and optional Docent analysis. This Modal recipe still requires its writable W&B project. The optional Docent lesson starts with local synthetic preparation, has no effect on the training stack and has not yet passed a hosted service pilot.
+Use the [observability guide](OBSERVABILITY.md) to choose between collected traces, paired outcomes, W&B metrics and optional Docent analysis. This Modal recipe still requires its writable W&B project. The optional [Docent pilot](workshop/docent-pilot-record.md) ran on fourteen synthetic traces in a separate analysis environment.
 
 The [historical calculator qualification](READER_QUALIFICATION_2026-11-19.md) and [asset-status qualification](PHASE3_QUALIFICATION_2026-11-24.md) establish earlier live runs of the public reader workflow. The [Volume v2 workshop qualification](READER_QUALIFICATION_2026-12-13.md) exercised the current six-stage workshop on newly provisioned Volume v2 storage, with one GPU lane. It records the normal-cache image build, a dependency correction and the actual scores. Each workspace still needs its own access and funding checks. Keep the [qualification and build boundaries](workshop/evidence-reference.md) with your results.
 

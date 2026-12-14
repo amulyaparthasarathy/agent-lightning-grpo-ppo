@@ -24,7 +24,7 @@ The lab also derives selected counts from the [Tinker diagnostic summary](../../
 
 The [observability guide](../OBSERVABILITY.md) maps learner questions to local transcripts, deterministic comparisons, W&B histories and optional behavioral analysis. The [Docent lesson](labs/docent.md) uses the same original synthetic corpus, with a [standard-library preparation and verification module](../../tutorials/docent_analysis.py) and a separate [pinned SDK environment](../../analysis/docent/). It adds no training-runtime dependency or historical trace adapter.
 
-Bundle manifests and import receipts retain the source hashes and identities needed to trace an analysis back to its inputs. Behavior inputs, stored outcomes and human annotations have separate roles. Local schema and SDK contract checks are preparation evidence; hosted ingestion, Reading results, citations and repeated-import behavior require the [separate service pilot](../workshop/docent-live-validation.md). That live validation is pending. No new Docent judgments belong to the historical experiment evidence.
+Bundle manifests and import receipts retain the source hashes and identities needed to trace an analysis back to its inputs. Behavior inputs, stored outcomes and human annotations have separate roles. The [hosted pilot record](../workshop/docent-pilot-record.md) links local SDK checks, remote ingestion and repeat-import evidence, original judgments and agent citation review. No new Docent judgments belong to the historical experiment evidence.
 
 ## Public source representations
 

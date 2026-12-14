@@ -228,7 +228,7 @@ Keep the current study's final panel closed. Use the authored fixtures and alrea
 | Does a recurring behavior occur across many traces? | Fixed manual rubric, then an evaluated automated analysis if useful |
 | Did a proposed change improve behavior? | Controlled follow-up experiment |
 
-Continue with [Choose how to inspect an experiment](../../OBSERVABILITY.md) to connect this manual exercise to local records, W&B metrics and optional analysis tools. The [Docent lesson](docent.md) prepares the same corpus for a hosted investigation while keeping behavior inputs separate from reference labels and outcomes. Local preparation is available; live ingestion and analysis validation remain pending. The planned pilot checks message citations and human disagreements. Weave offers overlapping tracing and evaluation capabilities; neither service is required for this local lesson.
+Continue with [Choose how to inspect an experiment](../../OBSERVABILITY.md) to connect this manual exercise to local records, W&B metrics and optional analysis tools. The [Docent lesson](docent.md) prepares the same corpus for a hosted investigation while keeping behavior inputs separate from reference labels and outcomes. The [hosted pilot](../../workshop/docent-pilot-record.md#agent-review) compares the original judgments with this reference key and identifies the agent reviewer. Weave offers overlapping tracing and evaluation capabilities; neither service is required for this local lesson.
 
 For optional tool preparation, inspect a machine-readable behavior view:
 

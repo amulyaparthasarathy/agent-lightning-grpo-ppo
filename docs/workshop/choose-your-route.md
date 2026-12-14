@@ -56,7 +56,7 @@ Read [Chapter 1](../learning/01-agent-training-and-frameworks.md) for the model/
 
 Continue with [Analyze agent behavior](../learning/labs/behavior-analysis.md) to practice the same investigation locally: inspect authored traces, distinguish tool success from task success, and justify one follow-up. The lesson uses Python 3.12 and the standard library and works independently of either provider account.
 
-Choose the analysis tool separately from the training provider. The [observability guide](../OBSERVABILITY.md) explains when to use local transcripts, paired outcome checks, W&B histories and optional Docent analysis. Both routes share the local lesson and synthetic Docent preparation. The hosted Docent pilot is pending, and adapters for authentic provider journals are not part of that preparation.
+Choose the analysis tool separately from the training provider. The [observability guide](../OBSERVABILITY.md) explains when to use local transcripts, paired outcome checks, W&B histories and optional Docent analysis. Both routes share the local lesson and synthetic Docent preparation. The [hosted results](docent-pilot-record.md) cover those fourteen synthetic fixtures. Authentic provider journals require separate adapters.
 
 ## Limitations to understand before running
 

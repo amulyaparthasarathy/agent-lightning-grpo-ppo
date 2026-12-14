@@ -10,7 +10,7 @@ uv sync --project analysis/docent --frozen
 
 The first installation downloads Python packages and needs network access. It does not create a Docent client, upload data, or execute a judge. Keep using the existing Workbench; no additional container or local GPU is needed. `--frozen` uses the committed lock. With all packages cached, add `--offline` to the installation command.
 
-The [lesson](../../docs/learning/labs/docent.md) supplies the complete preparation, SDK-check and future hosted commands. Run its optional SDK commands with `analysis/docent/.venv/bin/python` from the repository root. The SDK contract check constructs fourteen agent runs and transcripts containing sixty messages, thirteen complete records and one incomplete record. It leaves the missing outcome missing and excludes both outcomes and the human answer key. It creates no service client and requires no credentials.
+The [lesson](../../docs/learning/labs/docent.md) supplies the complete preparation, SDK-check and hosted commands. Run its optional SDK commands with `analysis/docent/.venv/bin/python` from the repository root. The SDK contract check constructs fourteen agent runs and transcripts containing sixty messages, thirteen complete records and one incomplete record. It leaves the missing outcome missing and excludes both outcomes and the human answer key. It creates no service client and requires no credentials.
 
 ## What has been verified locally
 
@@ -24,11 +24,11 @@ env -i PATH="$PATH" MODAL_CONFIG_PATH=/dev/null \
   analysis/docent/.venv/bin/python -m unittest -v tests.test_docent_sdk
 ```
 
-The environment-clearing and transport-denial settings above belong only to tests. The service double does not establish successful upload, judging, service prices or hosted citation behavior. Actual live validation remains pending the [bounded service pilot](../../docs/workshop/docent-live-validation.md).
+The environment-clearing and transport-denial settings above belong only to tests. The service double does not establish successful upload, judging, service prices or hosted citation behavior. The [hosted pilot record](../../docs/workshop/docent-pilot-record.md) documents the separate service execution, collector repair and citation findings.
 
 ## The adapter's execution boundary
 
-[`tutorials/docent_sdk.py`](../../tutorials/docent_sdk.py) delays SDK imports. Its `sdk_contract` function constructs data models only. Constructing `DocentBackend` authenticates using the SDK, including its API-key test request, and belongs only inside an explicitly selected hosted command. Configure `DOCENT_API_KEY` privately for that later step; the preparation bundle and receipts contain no credentials. This lesson does not install the coding-agent plugin or change account preferences.
+[`tutorials/docent_sdk.py`](../../tutorials/docent_sdk.py) delays SDK imports. Its `sdk_contract` function constructs data models only. Constructing `DocentBackend` authenticates using the SDK, including its API-key test request, and belongs only inside an explicitly selected hosted command. For future hosted work, confirm the effective account by read-only authentication from the intended repository directory and Workbench user before writing. The pinned SDK prefers an explicit API-key argument, then a key in its selected configuration, then the environment variable. Discovery searches upward for `docent.env` before selecting `~/.docent/docent.env`, so an unset shell variable is insufficient evidence of a missing credential. The lesson’s silent environment fallback applies only when no higher-priority key takes precedence. Keep keys out of examples, bundles, receipts and Git. [SDK authentication](https://docs.transluce.org/sdk/authentication#configuration-priority) This lesson does not install the coding-agent plugin or change account preferences.
 
 The installed SDK normally retries some ingestion POSTs and can submit pending Reading steps when a process exits. The adapter sets `auto_flush=False` and overrides the pinned ingestion retry helper to make one POST attempt. The controller records intent before submitting work and reconciles ambiguous outcomes before any retry. The explicit analysis operation approves only its fixed plan, uses one Reading over fourteen selected runs, one rollout per input, at most 512 generated judge tokens per result, and concurrency one. The operator supplies an approved model identifier; no service model or price is assumed here.
 

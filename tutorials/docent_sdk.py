@@ -294,6 +294,10 @@ def normalize_results(raw, collection_id, mappings):
         require(isinstance(result, dict), "Unexpected Reading result record")
         arguments = result.get("arguments_dict")
         argument = arguments.get("run") if isinstance(arguments, dict) else None
+        if isinstance(argument, dict):
+            # Hosted Reading rows carry typed, collection-scoped references.
+            if argument.get("type") == "agent_run" and argument.get("collection_id") == collection_id:
+                argument = argument.get("id")
         run_id = argument if isinstance(argument, str) else None
         mapping = by_run.get(run_id, {})
         output = result.get("output")
