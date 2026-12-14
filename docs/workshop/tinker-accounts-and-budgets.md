@@ -1,6 +1,6 @@
 # Tinker accounts and experiment budgets
 
-**The intended learner setup is a standard funded Tinker account. An expiring promotional or academic grant is optional.** The lab should support a bounded experiment without requiring a grant-expiry date when the selected funding source has no applicable expiry. This is the account direction adopted on December 13, 2026. Standard-account support still needs an implementation change in the current runners.
+**The intended learner setup is a standard funded Tinker account. An expiring promotional or academic grant is optional.** The lab should support a bounded experiment without requiring a grant-expiry date when the selected funding source has no applicable expiry. General standard-account support still needs an implementation change in the current runners.
 
 Start with your own Tinker organization and project, confirm that its funding is usable, and choose an experiment budget. Tinker's [getting-started guide](https://tinker-docs.thinkingmachines.ai/tinker/quickstart/) directs users to configure billing. Its [account documentation](https://tinker-docs.thinkingmachines.ai/tinker/data-model/) says an organization needs a balance or enterprise agreement before training and sampling. A recorded payment method alone is not evidence of an available balance, configured automatic replenishment, or a particular spending allowance. Follow the funding arrangement shown for your account.
 
@@ -33,11 +33,13 @@ Use `python -m companion.study_accounting status` to inspect holds, final gross,
 
 The offline exercises remain available. The current hosted commands require the funding checks their implementations actually enforce. A fake future expiry, an inaccurate no-card assertion or a replacement empty ledger does not establish a supported standard-account run.
 
-An account with a card can still use the existing credit-funded mode when its credit expiry, coverage and budget are verified. The owner's [latest grant observation](../PROJECT_CONTINUATION.md#resume-here) extends well beyond the planned diagnostic window, so standard-account support need not delay that credit-funded readiness work. The earlier concern about credits expiring next week is superseded.
+An account with a card can still use the existing credit-funded mode when its credit expiry, coverage and budget are verified. Check the terms of that account's funding rather than copying another experiment's grant dates or allowance. The [completed diagnostic](../TINKER_SEED101_RESULTS_2026-12-14.md) records the original account's execution and remaining obligations.
 
 ## Read a completed diagnostic reservation
 
 The two seed-101 runs left $55.742304 in token reservations and one $20 checkpoint-fee reserve at diagnostic closeout. The four earlier holds remained separate. The local journals support a token-cost estimate. Releasing an attempt’s hold also requires attributable final gross, applied credit, checkpoint fees and closure of its storage liability. The report shows how this distinction affects the six-run forecast. [Diagnostic accounting](../TINKER_SEED101_RESULTS_2026-12-14.md)
+
+A reservation is a conservative allowance for unresolved work. It is not a statement that the provider charged that amount. The closeout forecast counts the open diagnostic holds and fee reserve before adding the next study's estimated work and margin. Once attributable settlement replaces holds with final charges, recompute both study lengths. Each new segment must still fit its full reservation bound, available funding, checkpoint capacity and remaining time.
 
 ## Next implementation: standard accounts with bounded spending
 

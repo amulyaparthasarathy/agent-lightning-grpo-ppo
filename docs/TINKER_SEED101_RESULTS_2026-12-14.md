@@ -51,7 +51,7 @@ The trajectory inspector selects the lexicographically first training episode at
 | PPO-MC | 10 | `ape210k__00067949` | 0/1 | 1024 | 0 |
 | PPO-MC | 20 | `ape210k__00202840` | 0/1 | 623 | 0 |
 
-For a worked tool call, the first GRPO training collection contains case `ape210k__00635219`. The agent asked the calculator for `(5/6) / (5/12)`, received `2.0`, and submitted `1` as its final answer. The independent verifier assigned reward 1. The calculator result was an intermediate value. [Inspect a trajectory locally](workshop/tinker-learning-study.md)
+For a worked tool call, the first GRPO training collection contains case `ape210k__00635219`. The agent asked the calculator for `(5/6) / (5/12)`, received `2.0`, and submitted `1` as its final answer. The independent verifier assigned reward 1. The calculator result was an intermediate value. The public excerpt omits the original question, so the recorded verifier reward cannot be independently checked from this excerpt alone. [Inspect a trajectory locally](workshop/tinker-learning-study.md)
 
 ## Attempts, checkpoints and tracking
 
@@ -122,6 +122,8 @@ For each algorithm, the forecast uses the more expensive and slower observed seg
 | PPO-MC | 0.0000 / 0.66 | 2.5349 / 40.14 | 0.0154 / 6.67 |
 
 The planning exposure is the existing $75.742304 commitment plus 1.30 times the remaining scheduled and recovery estimates. The historical holds and protected headroom continue to constrain account funding separately. Seven-day storage on the free tier adds zero known storage charge. The shared checkpoint contingency is included once.
+
+These are forecasts under the **closeout reservation state**. The existing commitment includes $55.742304 of diagnostic holds, rather than the much smaller token estimate. The 100-update design exceeds the $200 ceiling in that state. Attributable settlement can replace holds with final charges and change the forecast, so recalculate both designs before selecting a length. The token estimate and aggregate grant debit alone do not authorize releasing holds.
 
 | Six-run design | Estimated scheduled USD | Recovery USD | Gross exposure with 30% margin | Hours with 30% margin | Future scheduled holds if none settle |
 |---|---:|---:|---:|---:|---:|

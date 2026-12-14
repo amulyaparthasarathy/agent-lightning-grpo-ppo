@@ -12,7 +12,7 @@ The recipe pairs group relative policy optimization (GRPO) and a Monte Carlo for
 
 You should be able to point to a real calculator interaction, explain how its answer earned a reward, identify the recorded training updates, and show that another worker loaded the checkpoint for evaluation. You will also have case-level baseline/reload results and know which cases improved or regressed. A completed workflow is an operational result; improved model quality is a separate experimental outcome.
 
-The [historical calculator qualification](READER_QUALIFICATION_2026-11-19.md) and [asset-status qualification](PHASE3_QUALIFICATION_2026-11-24.md) establish earlier live runs of the public reader workflow. The [December calculator qualification](READER_QUALIFICATION_2026-12-13.md) exercised the current six-stage workshop on newly provisioned Volume v2 storage, with one GPU lane. It records the normal-cache image build, a dependency correction and the actual scores. Each workspace still needs its own access and funding checks. Keep the [qualification and build boundaries](workshop/evidence-reference.md) with your results.
+The [historical calculator qualification](READER_QUALIFICATION_2026-11-19.md) and [asset-status qualification](PHASE3_QUALIFICATION_2026-11-24.md) establish earlier live runs of the public reader workflow. The [Volume v2 workshop qualification](READER_QUALIFICATION_2026-12-13.md) exercised the current six-stage workshop on newly provisioned Volume v2 storage, with one GPU lane. It records the normal-cache image build, a dependency correction and the actual scores. Each workspace still needs its own access and funding checks. Keep the [qualification and build boundaries](workshop/evidence-reference.md) with your results.
 
 ## Where the work happens
 
@@ -30,7 +30,7 @@ For this Modal route, you also need a workspace with GPU access, individual acce
 
 ## Limits to understand before starting
 
-- The reference reader supports the pinned Llama model, two updates and one GPU stage at a time. New Volume v2 storage was observed in the December run. Multiple concurrent GPU writers and parallel multi-seed execution remain unqualified; Volume v2 alone does not change the supervisor's single-lane schedule.
+- The reference reader supports the pinned Llama model, two updates and one GPU stage at a time. New Volume v2 storage was observed in the workshop qualification. Multiple concurrent GPU writers and parallel multi-seed execution remain unqualified; Volume v2 alone does not change the supervisor's single-lane schedule.
 - Native actor and critic checkpoints contain training state, but this Modal workshop qualifies independent evaluation reload. It does not demonstrate resumed optimizer-state training. Terminal-session recovery in Workshop 9 recovers the existing allocation's status and evidence.
 - The image build used normal provider caches. A completely cold build of every parent layer, fresh-account access and future capacity are not established by a previous success. Build failures and retained storage can incur costs.
 - One seed, two updates and a reused evaluation panel establish the workflow. They do not establish reliable improvement, generalization or a ranking of Modal against Tinker. The routes use different base models and trainable parameters.

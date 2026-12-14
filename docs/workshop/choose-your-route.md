@@ -60,7 +60,7 @@ Read [Chapter 1](../learning/01-agent-training-and-frameworks.md) for the model/
 
 The models, tokenizers, renderers, dense versus LoRA parameter updates, learning rates, context limits and critic implementations differ. Modal serves a 4,096-token context; the Tinker recipe admits at most 2,048 prompt plus 1,024 generated tokens per call. The same textual task can therefore lead to different tokens and actions. These are two teaching implementations with declared differences. Their score changes do not isolate the effect of a provider or prove that GRPO is better than PPO-MC.
 
-The December 13 qualifications establish operation on one fixed panel and seed schedule. They do not establish reliable policy improvement, critic calibration, statistical superiority or generalization to new tasks. The earlier three-seed Modal calculator study is a separate experiment. Its results do not supply missing Tinker seeds. See the [Modal report](../READER_QUALIFICATION_2026-12-13.md), [Tinker report](../TINKER_QUALIFICATION_2026-12-13.md) and [historical study](../PHASE2_CLOSEOUT_2026-11-15.md).
+The two-update workshop qualifications establish operation on one fixed panel and seed schedule. They do not establish reliable policy improvement, critic calibration, statistical superiority or generalization to new tasks. The earlier three-seed Modal calculator study is a separate experiment. Its results do not supply missing Tinker seeds. See the [Modal report](../READER_QUALIFICATION_2026-12-13.md), [Tinker report](../TINKER_QUALIFICATION_2026-12-13.md) and [historical study](../PHASE2_CLOSEOUT_2026-11-15.md).
 
 ### Parallel seeds are a future extension
 
@@ -82,7 +82,7 @@ The Modal reader validates a fixed model/parser/worker combination. Its successf
 
 The Tinker verifier requires working Bubblewrap namespaces and the documented system Python path. Native Windows/macOS execution and every CPU architecture were not qualified by the reported runs. Use the stated Linux/WSL setup and pass its scripted verifier checks before model dispatch. Neither route needs a local CUDA stack.
 
-Set a retention period for your own run. The Tinker recipe requests a **six-hour checkpoint TTL by default**; the operator separately extended selected December 13 checkpoints to seven days. That extension is not a default for new readers. Modal Volumes and downloaded files have their own storage and backup obligations. Verify exports before deleting the source, and use current account pricing and storage limits. The qualification's historical credits, budget and retention dates do not apply to your account.
+Set a retention period for your own run. The short Tinker recipe requests a **six-hour checkpoint TTL by default**; the operator separately extended selected qualification checkpoints to seven days. That extension is not a default for new readers. The longer learning study uses its own seven-day policy. Modal Volumes and downloaded files have their own storage and backup obligations. Verify exports before deleting the source, and use current account pricing and storage limits. The qualification's historical credits, budget and retention dates do not apply to your account.
 
 ### Funding and cost measurements have boundaries
 
@@ -104,12 +104,13 @@ The seed-101 diagnostic verified both hosted W&B histories against the local jou
 
 Asset-status and recovery have separate historical Modal evidence and limitations. The earlier Tinker asset companion is a small diagnostic with a different interaction protocol, not a second complete Tinker task workshop. Start with calculator before using the [task adaptation guide](../TASK_ADAPTATION.md).
 
-**Choose a study length after choosing a provider.** The short Tinker workshop runs two actor updates. The seed-101 diagnostic completed 20 per method on the same question schedule. The balanced six-run designs have a separate frozen final panel and fresh per-run initialization. The diagnostic report records their score-independent cost, runtime and settlement requirements. [Learning-study route](tinker-learning-study.md) · [Diagnostic results and study decision](../TINKER_SEED101_RESULTS_2026-12-14.md)
+**Choose a study length after choosing a provider.** The short Tinker workshop runs two actor updates. The seed-101 diagnostic completed 20 per method on the same question schedule. The proposed balanced six-run designs have a separate frozen final panel and fresh per-run initialization; neither has run. Their next decision requires settling existing obligations and recalculating both cost and runtime forecasts. [Learning-study route](tinker-learning-study.md) · [Diagnostic results and study decision](../TINKER_SEED101_RESULTS_2026-12-14.md)
 
 ## Evidence and next reading
 
-- [Modal December 13 qualification](../READER_QUALIFICATION_2026-12-13.md) and [public measurements](../../evidence/reader-qualification-20261213.json).
-- [Tinker December 13 qualification](../TINKER_QUALIFICATION_2026-12-13.md) and [public case, update and export records](../../evidence/tinker-calculator-20261213/qualification.json).
+- [Modal workshop qualification](../READER_QUALIFICATION_2026-12-13.md) and [public measurements](../../evidence/reader-qualification-20261213.json).
+- [Tinker workshop qualification](../TINKER_QUALIFICATION_2026-12-13.md) and [public case, update and export records](../../evidence/tinker-calculator-20261213/qualification.json).
+- [Tinker 20-update diagnostic](../TINKER_SEED101_RESULTS_2026-12-14.md) and [local evidence exercises](tinker-learning-study.md#read-the-completed-seed-101-comparison-locally).
 - [Shared learning guide](../learning/README.md) for the derivations and [source map](../learning/source-map.md) for implementation references.
 
 Choose your next action: **[start Modal Workshop 1](01-local-workspace.md)**, **[start Tinker Step 1](tinker-calculator.md#1-set-up-the-cpu-client)**, or **[study the mechanics locally](../learning/README.md)**.
