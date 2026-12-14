@@ -54,6 +54,8 @@ Read [Chapter 1](../learning/01-agent-training-and-frameworks.md) for the model/
 
 **Completion means inspecting evidence**, including case counts, tool observations and independent rewards, acknowledged optimizer steps, policy refreshes, checkpoint identity, paired outcomes and resource disposition. A passing setup check alone does not complete the workshop. After either route, [Chapter 7](../learning/07-read-the-experiment-results.md) explains how to interpret what changed.
 
+Continue with [Analyze agent behavior](../learning/labs/behavior-analysis.md) to practice the same investigation locally: inspect authored traces, distinguish tool success from task success, and justify one follow-up. The lesson uses Python 3.12 and the standard library and works independently of either provider account.
+
 ## Limitations to understand before running
 
 ### Comparable methods do not establish a provider ranking

@@ -14,6 +14,12 @@ Choose a route using the [Modal/Tinker comparison](../workshop/choose-your-route
 
 These relative code links follow the checkout you are reading. Each qualification report separately binds the source revisions that actually executed; a later documentation commit does not rerun those experiments. Tinker's LoRA actor and two-logit critic do not use Modal's dense Llama parameters or scalar value head. Its separate evaluation interpreter proves client/checkpoint identity, not a new physical hosted worker. No interchange of native training checkpoints between providers was qualified.
 
+## Local behavior-analysis sources
+
+The [behavior-analysis lab](labs/behavior-analysis.md) adds an offline exercise shared by the Modal and Tinker routes. Its [fourteen authored traces](../../examples/behavior_analysis/synthetic_v1/) are original synthetic teaching data. Outcomes and the human answer key are separate from the trace view. The [standard-library reader and checks](../../tutorials/behavior_analysis.py) run with `python3 -m tutorials.behavior_analysis`; they do not invoke a model, provider or Docent SDK.
+
+The lab also derives selected counts from the [Tinker diagnostic summary](../../evidence/tinker-seed101-20261214/results.json) and inspects a [short-workshop PPO-MC record](../../evidence/tinker-calculator-20261213/workshop-ppo-mc-trace.json). These inputs retain their recorded experiment identities and limitations. Checking those records does not replay historical raw trajectories or establish fresh training results. The synthetic traces do not reconstruct those experiments or the earlier chapters' illustrative token arrays. Docent integration remains a later optional milestone.
+
 ## Public source representations
 
 This standalone educational snapshot was exported from the private historical record at `eef9c78707b33725847fb15ca19592733a84c6c3`. **The publication history did not execute the experiment.** r03 executed at `5fb6adfd48ee245509f7dff3ab1d849fcf707d86`; its commit object remains private and is not imported here.

@@ -178,3 +178,5 @@ same recorded checkpoint digest: True
 The reload's `20` identifies the state it read. The two zeros count optimizer calls in that evaluation worker. This command compares published records without reopening checkpoint files. The reused 64-question development panel measures behavior on those questions. The separate recovery GRPO pilot P02 saved and reloaded **step 16** and evaluated 24 development cases. Those counts belong to the recovery task. [Recovery P02 closeout](../PHASE4C_FUNCTIONAL_PILOT_CLOSEOUT.md)
 
 Continue to [Chapter 7 · Read the experiment results](07-read-the-experiment-results.md) to compare what the six calculator runs did on that panel.
+
+Then use the [behavior-analysis lab](labs/behavior-analysis.md) to ask what the visible interactions support. An optimizer receipt establishes an update; explaining a gained or regressed case also requires its outcome and the relevant actions and observations.

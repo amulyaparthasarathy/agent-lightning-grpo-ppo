@@ -211,4 +211,6 @@ To regenerate all four P02 figures together, run the command below. It prints th
 uv run --no-project --script scripts/plot_p02_lesson.py
 ```
 
+For hands-on interpretation, follow [Analyze agent behavior](labs/behavior-analysis.md). Its fourteen authored traces let you explain distinct failures behind the same reward, review message-cited annotations and design a controlled follow-up. A separate exercise checks public Tinker summaries without claiming to reconstruct their missing raw interactions.
+
 Continue to [Chapter 8 · Reproduce and operate](08-reproduce-and-operate.md) for the route from offline checks to a reader-owned experiment.

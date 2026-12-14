@@ -1,0 +1,58 @@
+{
+  "trace-001": {
+    "expected": "36",
+    "reward": 0
+  },
+  "trace-002": {
+    "expected": "36",
+    "reward": 0
+  },
+  "trace-003": {
+    "expected": "36",
+    "reward": 0
+  },
+  "trace-004": {
+    "expected": "36",
+    "reward": 1
+  },
+  "trace-005": {
+    "expected": "12",
+    "reward": 1
+  },
+  "trace-006": {
+    "expected": "9",
+    "reward": null
+  },
+  "trace-007": {
+    "expected": "10",
+    "reward": 1
+  },
+  "trace-008": {
+    "expected": "10",
+    "reward": 1
+  },
+  "trace-009": {
+    "expected": "24",
+    "reward": 1
+  },
+  "trace-010": {
+    "expected": "24",
+    "reward": 0
+  },
+  "trace-011": {
+    "expected": "6",
+    "reward": 0
+  },
+  "trace-012": {
+    "expected": "6",
+    "reward": 1
+  },
+  "trace-013": {
+    "expected": "3",
+    "reward": 0
+  },
+  "trace-014": {
+    "expected": "3",
+    "reward": 0
+  }
+}

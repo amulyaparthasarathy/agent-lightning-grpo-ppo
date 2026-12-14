@@ -19,6 +19,8 @@ This is a **synthetic trajectory**. The task, request and responses below were c
 
 The number `36` appears in three roles. In the calculator reply it is information for the model. In the final answer it is the model's claim. In the task record it is the verifier's independent reference. **The reward depends on the claim compared with the reference.** The calculator could do its job perfectly and the actor could still copy the wrong number.
 
+The later [behavior-analysis lab](labs/behavior-analysis.md) contrasts this outcome with a wrong expression, repeated ineffective requests and successful recovery. You will inspect the visible messages before predicting each synthetic reward.
+
 ## Check the endpoint in Python
 
 Use Python 3.12 and a Unix shell. If you need a checkout, follow the [repository setup](../../README.md#credential-free-offline-quick-start). Paste this block from the repository root, the directory containing `experiment/`. It needs only the standard library. It uses Python arithmetic for the calculator observation and supplies the model's final text by hand. For this marked answer, strip the literal delimiters and compare the numbers with the same relative tolerance as the live scorer. The live harness also handles other answer formats.

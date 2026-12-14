@@ -34,6 +34,8 @@ $$
 
 For four successes, every centered reward is $1-1=0$. For four failures, each is $0-0=0$. Both groups yield four zero advantages. The matched trainer retains these groups. Their outcomes count toward performance, but they supply no relative preference for their actions in this update. [Matched advantage calculation](https://github.com/amulyaparthasarathy/agent-lightning-grpo-ppo/blob/89fe32f92f29209803c13264baed951713741d42/experiment/matched_runtime.py#L117)
 
+The [behavior-analysis lab](labs/behavior-analysis.md) gives three distinct failure trajectories for this chapter's `[0, 0, 0, 1]` group. Each failure gets reward zero and the same negative advantage. Equal scalar advantages do not imply equal gradients: generated actions, histories, probabilities and reduction weights can differ. Those companion traces reuse this question and reward vector; they are not the serialized source of this chapter's invented token arrays.
+
 ## Which decisions receive D's advantage?
 
 Bring back D's response IDs and mask. Each generated token inherits the episode's advantage, including the tokens that requested the tool before the reward was known. The verifier gave one score for the whole attempt. It did not identify which individual choice caused success.
