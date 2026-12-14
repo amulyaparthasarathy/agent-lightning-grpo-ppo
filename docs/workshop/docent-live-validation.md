@@ -18,7 +18,7 @@ The repository does not grant a new monetary allowance. Read the available Docen
 
 After admission, continue through routine inspection, read-only reconciliation and cause-directed local repairs within that scope. An ambiguous write must be reconciled before retrying. Expanding the corpus, rubric, number of model analysis passes or spending limit is a changed action, rather than a routine recovery.
 
-Never print or commit credentials. Reuse `DOCENT_API_KEY` if it is already available; otherwise include the missing account credential in the same consolidated admission request. The learner-facing [credential setup](../learning/labs/docent.md#run-the-hosted-pilot) shows a silent shell prompt. Keep private account readbacks and operational receipts in the ignored local working directory; publish only the evidence appropriate for this public synthetic exercise.
+Verify the effective account with read-only authentication before the first write, using the same Workbench user and working directory as the hosted commands. An empty shell variable alone is inconclusive. An explicit SDK key takes precedence over a configuration-file key, which takes precedence over the environment variable. The nearest `docent.env` in the current directory or its ancestors overrides `~/.docent/docent.env`. Request a credential only if the intended account still lacks one. The [learner setup](../learning/labs/docent.md#run-the-hosted-pilot) gives the silent environment fallback. Never print or commit keys. [SDK authentication](https://docs.transluce.org/sdk/authentication#configuration-priority) Keep private account readbacks and operational receipts in the ignored local working directory; publish only the evidence appropriate for this public synthetic exercise.
 
 ## 1. Verify the merged source and prepare locally
 
@@ -101,6 +101,8 @@ uv run --project analysis/docent --frozen python -m tutorials.docent_analysis co
 ```
 
 `collect` is read-only service access and may return `pending` again. Continue readback of the same saved Reading until completion can be established; no new model submission is needed for this continuation. Offline `status` reports local receipt state only. If a submission is ambiguous and its identifier is missing, establish the remote identity through service readback before another submission. Do not submit a replacement model analysis merely because the response was lost. If a replacement is necessary, first establish the original operation's disposition and that the replacement fits the approved recovery allowance.
+
+If ordinary verification fails after pulling a collector or SDK-adapter change, check the source hashes bound by the original manifest. Preserve the original checkout, manifest, receipts and Reading ID. Reconcile the existing operation before any retry. In the [reviewed pilot recovery](docent-pilot-record.md#hosted-execution-and-recovery), the original checkout verified the bundle, the corrected adapter collected the saved ID read-only, and the original checkout ran local review. Do not refresh the old manifest, replace its hashes or create a new bundle or Reading to bypass verification. For a genuinely new pilot, prepare at the corrected revision and follow the ordinary commands.
 
 ## 4. Review results without answer leakage
 

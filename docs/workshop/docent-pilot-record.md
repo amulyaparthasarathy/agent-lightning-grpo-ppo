@@ -62,7 +62,19 @@ Codex compared each judgment, native citation target and list of message IDs wit
 
 The reference comparison and reward join followed retention of the original outputs. The [row-by-row record](../../evidence/docent-pilot-results-20261214.json) includes all disagreements, per-label counts and support assessments for both subsets. These observations concern one judge pass over authored teaching fixtures.
 
-To check the disagreements from the repository root without credentials, run:
+### Constant baseline
+
+How often would a rule that always predicts `not_applicable` agree with the reference? Ten traces have no reported tool error. Each cell below counts exact label matches in the retained rows.
+
+| Subset | Always `not_applicable` | Recorded judge |
+| --- | ---: | ---: |
+| Calibration | 2/4 | 2/4 |
+| Review | 8/10 | 8/10 |
+| All | 10/14 | 10/14 |
+
+The judge correctly classified all four cases with other reference labels: trace-002, trace-004, trace-006 and trace-007. It misclassified four cases with no reported tool error: trace-001, trace-003, trace-011 and trace-014. The constant rule made the opposite decisions on those eight cases and agreed with the judge on the other six. These counts describe this small authored corpus. An independent assessment of judge quality would require other data.
+
+Recompute the table and print the judge’s disagreements from the repository root without credentials:
 
 ```bash
 python3 - <<'PY'
@@ -70,16 +82,23 @@ import json
 from pathlib import Path
 
 evidence = json.loads(Path("evidence/docent-pilot-results-20261214.json").read_text())
-for row in evidence["review_rows"]:
+rows = evidence["review_rows"]
+for subset in ("calibration", "review", "all"):
+    selected = [r for r in rows if subset == "all" or r["role"] == subset]
+    baseline = sum(r["reference_label"] == "not_applicable" for r in selected)
+    judge = sum(r["judge_label"] == r["reference_label"] for r in selected)
+    print(subset, f"{baseline}/{len(selected)}", f"{judge}/{len(selected)}")
+
+for row in rows:
     if row["judge_label"] != row["reference_label"]:
         print(row["source_id"], row["judge_label"], row["reference_label"])
 PY
 ```
 
-The four printed IDs should be `trace-001`, `trace-003`, `trace-011` and `trace-014`. For each, ask which observation actually reported a tool error.
+After the counts, the four printed IDs should be `trace-001`, `trace-003`, `trace-011` and `trace-014`. For each, ask which observation actually reported a tool error.
 
 ## Usage and next review
 
 The fourteen rows reported **18,504 input tokens and 1,311 output tokens**. The seven-day account meter increased from 0 to **1.97775 free cents (USD 0.0197775)**, attributed by the meter to `gpt-5.4-mini-2026-03-17`. The service returned the requested model alias on the rows. The dated meter label does not establish an immutable weight identity. Service fields for a Reading-specific charge, an ingestion fee, a cash invoice and the separately served provider were unavailable. There was no paid fallback.
 
-A bounded next step is for a person to audit the four disagreements against the visible tool observations using the retained rows. This requires no new Reading.
+Start with trace-003, then manually audit the other three saved disagreements against their visible tool observations. This requires no new Reading.

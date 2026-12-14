@@ -31,7 +31,7 @@ sequenceDiagram
     W->>W: Compare with local reference labels and rewards
 ```
 
-The completed pilot selected `openai/gpt-5.4-mini` as its judge. The first cross-service arrow uploads the collection to Docent; the second supplies the Reading context to the configured model provider. A **Reading** is Docent's name for a model-based analysis step. **DQL**, the Docent Query Language, selects and counts the records without a model judgment.
+The completed pilot selected `openai/gpt-5.4-mini` as its judge. The returned rows leave the downstream serving provider unspecified. The first cross-service arrow uploads the collection to Docent; the second supplies the Reading context to the configured judge. A **Reading** is Docent's name for a model-based analysis step. **DQL**, the Docent Query Language, selects and counts the records without a model judgment.
 
 ### What data is used
 
@@ -46,11 +46,11 @@ The agent's own answer is part of the uploaded conversation. The separate refere
 
 ### How the connection is configured
 
-The [optional environment](../../../analysis/docent/README.md) pins `docent==0.1.88`. `DOCENT_API_KEY` authenticates the client to Docent, while the explicit `--model` argument selects the analysis model. The [adapter](../../../tutorials/docent_sdk.py) imports one transcript per run, then requests one fixed recovery Reading over the fourteen imported IDs, with one judgment per run and a 512-token response limit. It uploads conversation records, not model weights or checkpoints. The results do not update the lab's reward function or policy.
+The [optional environment](../../../analysis/docent/README.md) pins `docent==0.1.88`. The SDK authenticates the client to Docent with the [effective account key](#run-the-hosted-pilot). The explicit `--model` argument selects the analysis model. The [adapter](../../../tutorials/docent_sdk.py) imports one transcript per run, then requests one fixed recovery Reading over the fourteen imported IDs, with one judgment per run and a 512-token response limit. It uploads conversation records, not model weights or checkpoints. The results do not update the lab's reward function or policy.
 
 Inspect the prepared inputs and rubric before running the hosted commands below. The explicit `analyze --execute` operation approves and submits this fixed plan; it does not wait for an additional approval in the web UI.
 
-> **About hosted analysis.** This lesson uses public, authored synthetic traces. Hosted analysis shares the selected messages and metadata with Docent, and the configured Reading context with its model provider. Transluce's published Terms state that it does not use uploaded user data to train AI models. If you adapt the exercise to your own traces, use data you are permitted to share and review the [Trust Center and published terms](https://trust.transluce.org/resources) alongside your selected model provider's terms. The diagram and table above show the data involved in this exercise.
+> **About hosted analysis.** This lesson uses public, authored synthetic traces. Hosted analysis shares the selected messages and metadata with Docent, and the configured Reading context with its model provider. If you adapt the exercise to your own traces, use data you are permitted to share and review the [Trust Center and published terms](https://trust.transluce.org/resources) alongside your selected model provider's terms. The diagram and table above show the data involved in this exercise.
 
 ## Know which question each step answers
 
@@ -122,7 +122,9 @@ The [pilot record](../../workshop/docent-pilot-record.md#hosted-execution-and-re
 
 Before the first hosted write, establish the intended Docent account and collection, applicable service terms, and an explicit bounded analysis allowance. Reuse an existing authorization if it covers this pilot. Tinker credits and its training budget do not establish a Docent allowance. Do not put API keys in the bundle, source files, receipts or reports; use the service's supported credential environment or login mechanism.
 
-The client reads `DOCENT_API_KEY`. If it is not already available in your shell, obtain a key for the intended account using the [Docent SDK setup](https://docs.transluce.org/ingestion/sdk), then enter it without storing its value in shell history:
+An unset shell variable is compatible with a configured account. The pinned SDK uses an explicit API-key argument first, then the key in its selected configuration file, then the `DOCENT_API_KEY` environment variable. From the current directory it searches upward for the nearest `docent.env` before falling back to `~/.docent/docent.env`. Run the commands as the intended Workbench user from the repository root. Before the first hosted write, authenticate read-only and confirm the returned account identity in that same context. [Docent authentication and configuration priority](https://docs.transluce.org/sdk/authentication#configuration-priority)
+
+If neither an explicit argument nor the selected file supplies a key, use the silent prompt below as an environment fallback. Exporting a variable cannot override a key in the selected file.
 
 ```bash
 read -rsp 'Docent API key: ' DOCENT_API_KEY
@@ -191,6 +193,8 @@ uv run --project analysis/docent --frozen python -m tutorials.docent_analysis co
 
 `collect` performs a readback of the existing analysis. It may still report `pending`; collect the same saved Reading again after it has had time to finish. This readback does not submit a new model pass. If a submission was ambiguous and no Reading identifier was retained, resolve that identity through the service before retrying. The offline `status` command shows local receipts; it does not establish current remote state.
 
+The manifest binds the bundle to hashes of its source files. Pulling a collector or SDK-adapter change can therefore make ordinary verification of a saved bundle fail. For a submitted Reading, preserve the original checkout, manifest, receipts and Reading ID. In the [pilot recovery](../../workshop/docent-pilot-record.md#hosted-execution-and-recovery), the original checkout verified the bundle and the reviewed adapter collected that same ID read-only. Keep the original hashes intact through reconciliation. A new bundle or Reading is a separate experiment. For a genuinely new pilot, prepare at the corrected revision and use the ordinary commands.
+
 Use the fixed recovery prompt and output schema. Hide reference labels and scored outcomes from Reading context, including names and metadata that could reveal the answers. Retain the exact selection, prompt, context configuration and schema hashes with the source mapping and SDK version.
 
 After submitting analysis, retain its run identifier and inspect its status. Resume or fetch that same run after an interruption. A network timeout does not establish that the server rejected the request, and repeating a model analysis is additional work with potentially different judgments.
@@ -227,7 +231,7 @@ After the judgments are fixed, join them locally with outcome metadata to ask ho
 
 ## What this pilot establishes
 
-The [hosted results](../../workshop/docent-pilot-record.md#agent-review) make the review exercise concrete: the repeat import added zero runs, and one Reading produced fourteen judgments. Codex's review found label agreement on 2/4 calibration and 8/10 review traces. On trace-003 all three native links resolved, yet the judge called 36 an incorrect result for `(7 + 5) * 3`. Following those links lets you inspect and challenge the explanation. A human walkthrough and judge performance on other workloads remain unmeasured.
+The [hosted results](../../workshop/docent-pilot-record.md#agent-review) make the review exercise concrete: the repeat import added zero runs, and one Reading produced fourteen judgments. Codex's review found label agreement on 2/4 calibration and 8/10 review traces. On trace-003 all three native links resolved, yet the judge called 36 an incorrect result for `(7 + 5) * 3`. Following those links lets you inspect and challenge the explanation. The [constant baseline](../../workshop/docent-pilot-record.md#constant-baseline) matched the judge’s total while getting different cases right. A human walkthrough and judge performance on other workloads remain unmeasured.
 
 Retain a compact receipt containing source hashes, the collection/object mapping, SDK and lock versions, prompt/schema/context identities, selected and returned counts, analysis IDs, reported service usage, raw judgments and human review. When a provider exposes only a model alias or omits cost fields, record that limitation rather than inventing an immutable model identity or a zero charge.
 
