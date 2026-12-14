@@ -248,6 +248,24 @@ class PinnedSDK(unittest.TestCase):
             self.assertFalse(item["citation_message_ids"])
         self.assertIs(normalized[0]["raw_result"], raw[0])
 
+    def test_hosted_run_references_are_bound_to_collection_and_type(self):
+        raw = raw_results(self.mappings)
+        for row in raw:
+            row["arguments_dict"]["run"] = {"type": "agent_run", "collection_id": "collection-test",
+                                            "id": row["arguments_dict"]["run"]}
+        with patch.object(self.fake, "get_reading_results", return_value=raw):
+            def collect():
+                return self.backend.collect_analysis("collection-test", self.records, self.mappings,
+                                                     "provider/model", specification(), "reading-test", "plan-test")
+            self.assertTrue(collect()["completion_verified"])
+            raw[0]["arguments_dict"]["run"]["collection_id"] = "other"
+            raw[1]["arguments_dict"]["run"]["type"] = "transcript"
+            result = collect()
+            self.assertFalse(result["completion_verified"])
+            for row in result["results"][:2]:
+                self.assertIsNone(row["source_id"])
+                self.assertFalse(row["citation_message_ids"])
+
 
 if __name__ == "__main__":
     unittest.main()
