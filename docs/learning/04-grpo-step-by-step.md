@@ -176,6 +176,19 @@ The output is `loss, slope: 0.0 -0.5`. Analytically, $\sigma'(0)=1/4$, so the de
 
 The three GRPO study runs had **110 informative groups out of 480**. An informative group contained different rewards for the same question. On eight of the 60 GRPO steps, all eight groups were constant. The current actor gradient was zero on those steps and the optimizer was called. On other steps, near-zero scalar losses coexisted with nonzero gradients. An optimizer with momentum or weight decay can still move weights on a zero-current-gradient step. The audit did not measure every parameter change. [Recorded calculator analysis](../../evidence/phase2-r03/SCIENTIFIC_ANALYSIS.md)
 
+The per-run figures behind those counts are below. Compare the largest absolute actor loss with the actor gradient norms before clipping. Across all 60 GRPO updates the actor loss stayed within 0.000000015 of zero, while the gradient norm reached 13.3.
+
+| Method | Seed | Mean sampled reward | Mean informative groups | Updates with zero actor gradient | Largest absolute actor loss | Mean actor gradient norm before clipping | Actor gradient norm, lowest to highest |
+|---|---|---:|---:|---:|---:|---:|---:|
+| GRPO | 2001 | 0.135937 | 2.00 / 8 | 3 | 1.34e-08 | 4.0819 | 0.0000–13.3219 |
+| PPO-MC | 2001 | 0.085938 | 1.20 / 8 | 0 | 0.424 | 11.2352 | 5.4623–26.9453 |
+| GRPO | 2002 | 0.165625 | 1.70 / 8 | 2 | 1.42e-08 | 4.2586 | 0.0000–12.8977 |
+| PPO-MC | 2002 | 0.142187 | 1.30 / 8 | 0 | 0.522 | 9.9797 | 5.6563–26.7510 |
+| GRPO | 2003 | 0.156250 | 1.80 / 8 | 3 | 1.2e-08 | 3.7349 | 0.0000–8.0739 |
+| PPO-MC | 2003 | 0.143750 | 1.50 / 8 | 0 | 0.524 | 9.8444 | 5.7404–18.5066 |
+
+This table copies the "Training signal and critic behavior" table in the [recorded calculator analysis](../../evidence/phase2-r03/SCIENTIFIC_ANALYSIS.md#training-signal-and-critic-behavior) with plain-language column names. The record itself is kept byte for byte, so one of its header rows renders with extra columns on GitHub.
+
 The study recorded zero actor clipping fractions with one optimizer update per collection. The changed probabilities and active clipping above are synthetic arithmetic to show how the objective works. They add no observed model behavior or evidence of improved performance. [Study diagnostics](../../evidence/phase2-r03/SCIENTIFIC_ANALYSIS.md) · [GRPO method reference](https://arxiv.org/abs/2402.03300v3)
 
 Continue to [Chapter 5 · PPO-MC step by step](05-ppo-mc-step-by-step.md) to see what changes when a critic predicts the eventual return.
