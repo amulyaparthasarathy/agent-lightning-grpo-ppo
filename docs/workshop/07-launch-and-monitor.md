@@ -1,8 +1,10 @@
-# Workshop 7 · Launch and monitor the six-stage workflow
+<a name="workshop-7--launch-and-monitor-the-six-stage-workflow"></a>
 
-**Modal route** · [Itinerary](../READER_TRAINING.md#itinerary) · [Choose Modal or Tinker](choose-your-route.md)
+# Launch training and watch it
 
-Use the same local Bash terminal at the checkout root, `reader` client and asset-bound `train_plan`. Confirm the passing preflight from Workshop 6 and the funding for the entire allocation. If the terminal changed, [restore the session](09-recover-and-retain.md#restore-the-local-session). This is the GPU spending boundary. One launch submits **both algorithms and all six stages** to a detached supervisor, the process that schedules workers and records their outcomes.
+**[Run on Modal](../READER_TRAINING.md)** · Unit 6 of 8 · Next: [Read your results](08-collect-and-verify.md)
+
+Use the same local Bash terminal at the checkout root, `reader` client and asset-bound `train_plan`. Confirm the passing preflight from Unit 5 and the funding for the entire allocation. If the terminal changed, [restore the session](09-recover-and-retain.md#restore-the-local-session). This is the GPU spending boundary. One launch submits **both algorithms and all six stages** to a detached supervisor, the process that schedules workers and records their outcomes.
 
 ## 1. Submit the workflow once
 
@@ -47,7 +49,7 @@ The reader profile requires `bounds.concurrency=1`; changing it is not a support
 | Training | Two collections of 8 questions × 4 complete attempts. Two actor optimizer calls, also two critic calls for PPO-MC. Serving refresh at steps 0, 1 and 2. Native step-two checkpoint with hashes for each role. | A missing reward or missing generated tokens invalidates the collection. Keep the failure. Four confirmed zero rewards in one group are valid data. |
 | Checkpoint evaluation | A different worker verifies and loads the checkpoint, refreshes at step 2 and evaluates all 64 cases with zero optimizer calls. | Check the matched checkpoint digest, distinct call/container identities and complete evaluation receipt. A directory name alone cannot establish reload. |
 
-Use the `app_id` in `training-submission.json` to open the corresponding App in the selected Modal workspace. Use the printed W&B IDs to find each stage in your existing project. The next workshop collects `logs/gateway.log`, `logs/controller.log`, `logs/trainer.log` and audit records for detailed local inspection. A growing hosted chart is useful progress information; the terminal receipts and collected evidence establish completion.
+Use the `app_id` in `training-submission.json` to open the corresponding App in the selected Modal workspace. Use the printed W&B IDs to find each stage in your existing project. Unit 7 collects `logs/gateway.log`, `logs/controller.log`, `logs/trainer.log` and audit records for detailed local inspection. A growing hosted chart is useful progress information. The terminal receipts and collected evidence establish completion.
 
 For the calculator, the harness asks the model for an action, runs the tool, feeds its observation into the next request and verifies the final answer. In training, the gateway samples at temperature 1.0. Baseline and reload request greedy answers at 0.0. The controller can run up to eight episodes inside a worker. vLLM serves the actor with a 4,096-token context and a 0.5 GPU memory fraction. These fixed settings govern traffic and memory inside one stage. [Serving settings](training-settings.md#where-the-recipe-runs)
 
@@ -55,6 +57,6 @@ At each update, the trainer masks tool observations and gives each of the 32 att
 
 The GPU stage performs its CUDA/kernel checks before running the model. If it fails there, inspect that stage's `gpu-preflight.json` and `gpu-preflight.log` before interpreting training metrics. If training does run, inspect finite role losses and gradient events, then ask how many GRPO groups had different rewards among their four attempts. Constant groups are valid completed data but provide no relative task-reward signal. A completed optimizer call and a useful policy improvement are separate observations. [Metric interpretation](evidence-reference.md#reading-the-collected-metrics)
 
-**Ready to collect** when the supervisor reports a terminal outcome, including failure. If all stages completed, expect 384 episodes across the two jobs. Exit 2 with JSON can also mean pending, skipped or failed stages. Read the index and receipts before deciding what happened. If a call is unknown, reconcile it in Workshop 9. Partial evidence can be collected while investigating.
+**Ready to collect** when the supervisor reports a terminal outcome, including failure. If all stages completed, expect 384 episodes across the two jobs. Exit 2 with JSON can also mean pending, skipped or failed stages. Read the index and receipts before deciding what happened. If a call is unknown, reconcile it in Unit 8. Partial evidence can be collected while investigating.
 
-[Previous](06-bind-and-preflight.md) · [Workshop index](../READER_TRAINING.md) · [Next](08-collect-and-verify.md)
+[Previous: Check that everything is ready](06-bind-and-preflight.md) · [All units](../READER_TRAINING.md#itinerary) · [Next: Read your results](08-collect-and-verify.md)

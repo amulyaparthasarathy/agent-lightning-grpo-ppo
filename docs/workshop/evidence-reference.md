@@ -1,6 +1,6 @@
 # Evidence and qualification reference
 
-**Modal route** · [Itinerary](../READER_TRAINING.md#itinerary) · [Choose Modal or Tinker](choose-your-route.md)
+**Modal route** · [All units](../READER_TRAINING.md#itinerary) · [Choose Modal or Tinker](choose-your-route.md)
 
 This reference describes the Modal reader's schemas, native checkpoints, worker identities and W&B evidence. Tinker has [its own qualification report](../TINKER_QUALIFICATION_2026-12-13.md) and [evidence inspection procedure](tinker-calculator.md#7-read-the-paired-result-and-trace-one-episode). A Modal-only gap below, such as alternate-model or optimizer-resume qualification, does not negate a separately demonstrated Tinker capability.
 
@@ -12,7 +12,7 @@ This reference describes the Modal reader's schemas, native checkpoints, worker 
 
 Recovery-specific PPO-MC live training and reload remain unqualified. The full three-seed recovery study remains unexecuted, including its final-panel evaluations. The witness-selection supervised fine-tuning (SFT) proposal remains deferred. [Offline qualification checks](../PHASE4C_VERIFICATION.md) · [Study protocol](../PHASE4C_LEARNING_STUDY_PROPOSAL.md) · [Draft PR #14](https://github.com/amulyaparthasarathy/agent-lightning-grpo-ppo/pull/14)
 
-**The reference Llama/calculator workflow has completed real baseline evaluation, two-update training, native checkpoint saving and fresh-worker reload for both algorithms.** CPU preflight and model/tool integration passed. In the earlier calculator qualification, GRPO observed zero informative reward groups. See the [earlier qualification report](../READER_QUALIFICATION_2026-11-19.md) for exact executed source, evidence, earlier failures and costs. The [workshop index](../READER_TRAINING.md) leads to the current procedure.
+**The reference Llama/calculator workflow has completed real baseline evaluation, two-update training, native checkpoint saving and fresh-worker reload for both algorithms.** CPU preflight and model/tool integration passed. In the earlier calculator qualification, GRPO observed zero informative reward groups. See the [earlier qualification report](../READER_QUALIFICATION_2026-11-19.md) for exact executed source, evidence, earlier failures and costs. See [All units](../READER_TRAINING.md#itinerary) for the current procedure.
 
 The [Volume v2 workshop qualification](../READER_QUALIFICATION_2026-12-13.md) exercised the calculator on a fresh, provider-confirmed Volume v2 with one GPU lane. GRPO observed one informative group in 16 and scored 27/64 before training and 25/64 after reload. PPO-MC scored 27/64 and 30/64 on that same panel. These single-seed results leave reliable improvement on fresh cases open. The run does not qualify concurrent GPU writers or parallel seeds; the reader contract still fixes `bounds.concurrency=1`.
 
@@ -39,7 +39,7 @@ For deeper local checks, the repository includes the [reader offline suite](../.
 
 ### Reading the collected metrics
 
-For copyable commands that inspect your own downloaded files, use Workshop 8's [optimizer and refresh summary](08-collect-and-verify.md#read-the-optimizer-and-refresh-events) and [linked agent trace](08-collect-and-verify.md#follow-one-of-your-actual-agent-interactions). The commands expose the records behind the checks described here. They do not run a model or turn historical evidence into a result for a new allocation.
+For copyable commands that inspect your own downloaded files, use Unit 7's [optimizer and refresh summary](08-collect-and-verify.md#read-the-optimizer-and-refresh-events) and [linked agent trace](08-collect-and-verify.md#follow-one-of-your-actual-agent-interactions). The commands expose the records behind the checks described here. They do not run a model or turn historical evidence into a result for a new allocation.
 
 Additional checks require positive valid generated-token counts, two complete collections, finite loss/gradient diagnostics and checkpoint-save events. Require `actor/pg_loss` at both global updates 1 and 2; PPO-MC additionally requires `critic/vf_loss` at both updates. Finite zero is valid. Records are joined by update/metric, permitting split role records and identical duplicates while rejecting missing, invalid or conflicting evidence. The pinned [VERL loss emitter](https://github.com/volcengine/verl/blob/7aed6b230776f963fa09509c10d9c3a767d1102c/verl/workers/utils/losses.py) and [Agent Lightning trainer](https://github.com/microsoft/agent-lightning/blob/cbc56e41e0eab643aa71d195e92e5bba652fa683/agentlightning/verl/trainer.py) reduce minibatch metrics and log at global training steps; this check does not assume one JSONL record per update. The lab's existing matched runtime emits the corresponding critic metric. Retain reward-group variation. If all GRPO groups have equal reward, report successful operational execution separately from the absence of informative task-directed policy-gradient signal. Nonzero optimizer calls alone do not establish learning. Reload here qualifies evaluation of the saved native checkpoint; resumed training and arbitrary weight exports are separate claims.
 
@@ -59,4 +59,4 @@ The immutable historical distinctions remain: private export `eef9c78707b3372584
 
 Task customization is implemented at `reader_contract.task_identity`, task preparation/inspection/probe dispatch and the shared launcher. [Task adaptation](../TASK_ADAPTATION.md) explains the working asset-status task, exact visible/privileged data boundary and third-task extension points. Alternate models on this Modal reader still need a new immutable actor/tokenizer/template/parser/critic compatibility profile and live qualification; a legacy selector is insufficient. The qualified Qwen Tinker route uses a separate adapter and does not establish that this Modal launcher supports Qwen.
 
-[Previous · Collect evidence and verify independent reload](08-collect-and-verify.md) · [Workshop index](../READER_TRAINING.md) · [Next · Recover your terminal, stop owned work and retain evidence](09-recover-and-retain.md)
+[Previous · Read your results](08-collect-and-verify.md) · [All units](../READER_TRAINING.md#itinerary) · [Next · Recover, stop and clean up](09-recover-and-retain.md)

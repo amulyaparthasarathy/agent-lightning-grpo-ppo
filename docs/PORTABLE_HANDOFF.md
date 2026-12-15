@@ -4,7 +4,7 @@
 
 ## Independent reader path
 
-Follow [README client setup](../README.md#2-local-client-setup): obtain access to this private GitHub repository or an authorized fork, choose a directory in your Linux filesystem, clone, then run `uv sync --locked --python 3.12` and `uv run --locked python -m unittest discover -s tests -v` from the repository root. Git, a Unix shell, Python 3.12, uv and network access are prerequisites. Suitable Linux/WSL is enough; a compatible existing Linux container is optional. The lab has no `.devcontainer/` configuration. Host Docker/VS Code attachment and container authentication/cache persistence are environment-specific.
+Follow [README client setup](PROJECT_HISTORY.md#2-local-client-setup): obtain access to this private GitHub repository or an authorized fork, choose a directory in your Linux filesystem, clone, then run `uv sync --locked --python 3.12` and `uv run --locked python -m unittest discover -s tests -v` from the repository root. Git, a Unix shell, Python 3.12, uv and network access are prerequisites. Suitable Linux/WSL is enough. A compatible existing Linux container is optional. The lab has no `.devcontainer/` configuration. Host Docker/VS Code attachment and container authentication/cache persistence are environment-specific.
 
 Use your own Modal account/workspace/environment, gated HF access to the pinned Llama base and W&B account/entity. The fixed training app/Volume/Secret names in current source apply within that selected environment, not globally. No flags overriding those names are implied by this guide. The optional [external local-inference patch](../integration/README.md) and self-managed GPU Compose files are separate from the Modal client.
 

@@ -1,6 +1,6 @@
 # Effective training settings
 
-**Modal route** · [Itinerary](../READER_TRAINING.md#itinerary) · [Choose Modal or Tinker](choose-your-route.md)
+**Modal route** · [All units](../READER_TRAINING.md#itinerary) · [Choose Modal or Tinker](choose-your-route.md)
 
 These tables describe the Llama/Agent Lightning/VERL recipe running on Modal. The [Tinker recipe](tinker-calculator.md#2-freeze-the-questions-and-the-two-recipes) shares the calculator panels and loss accounting while using Qwen attention LoRA, different fixed learning rates and a different critic parameterization. Use the effective settings for the route you are executing.
 
@@ -75,4 +75,4 @@ Start in the collected algorithm/stage directory. For each fixed trainer key abo
 | Did the roles actually step, refresh and save? | Join `optimizer_step`, `weight_refresh` and `native_checkpoint_saved` events with `metrics.jsonl` and `completion.json`. The checkpoint inventory identifies the saved role files. The separate evaluation completion identifies the worker and digest used at reload. |
 | Which resources were requested and used? | The bound profile and worker declaration specify CPU, GPU and host RAM. The submission receipt records observed Volume backend metadata. A request or a memory-fraction setting alone cannot establish measured peak usage. |
 
-[Previous · Launch and monitor the six-stage workflow](07-launch-and-monitor.md) · [Workshop index](../READER_TRAINING.md) · [Next · Collect evidence and verify independent reload](08-collect-and-verify.md)
+[Previous · Launch training and watch it](07-launch-and-monitor.md) · [All units](../READER_TRAINING.md#itinerary) · [Next · Read your results](08-collect-and-verify.md)

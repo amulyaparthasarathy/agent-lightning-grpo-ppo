@@ -42,15 +42,15 @@ Tinker here means **Thinking Machines' hosted service**. A Tinker-compatible API
 
 ## Follow one complete path
 
-Read [Chapter 1](../learning/01-agent-training-and-frameworks.md) for the model/harness distinction. Then follow the numbered itinerary for your chosen route. The table maps the same milestones across providers; Modal's itinerary still determines the order of its numbered workshops. Each route provides its own variables, plans and credential checks. Switching providers requires that route's setup and a new plan.
+Read [Chapter 1](../learning/01-agent-training-and-frameworks.md) for the model/harness distinction. Then follow the numbered itinerary for your chosen route. The table maps the same milestones across providers. Each route provides its own variables, plans and credential checks. Switching providers requires that route's setup and a new plan.
 
 | Milestone | Modal path | Tinker path |
 |---|---|---|
-| Prepare the client | [Workshop 1](01-local-workspace.md); [Workshop 2](02-practice-plan.md) is optional local practice | [Step 1: CPU client](tinker-calculator.md#1-set-up-the-cpu-client) |
-| Understand inputs and learning | [Profile and allocation](04-profile-and-allocation.md), [effective settings](training-settings.md), shared Chapters 2–6 | [Steps 2–4](tinker-calculator.md#2-freeze-the-questions-and-the-two-recipes): freeze data, inspect the tool loop and derive the loss |
-| Establish access and budget | [Workshop 3: accounts](03-provider-accounts.md), [preparation](05-prepare-assets.md) and [preflight](06-bind-and-preflight.md) | [Step 5: account and batch reservation](tinker-calculator.md#5-check-the-credited-account-and-reserve-the-batch) |
-| Train and evaluate the checkpoint | [Workshop 7: launch and monitor](07-launch-and-monitor.md), then [Workshop 8: collect and verify](08-collect-and-verify.md) | [Step 6: dispatch](tinker-calculator.md#6-dispatch-refresh-and-save), then [Step 7: paired results and episode evidence](tinker-calculator.md#7-read-the-paired-result-and-trace-one-episode) |
-| Recover and retain | [Workshop 9](09-recover-and-retain.md) | [Step 8](tinker-calculator.md#8-recover-and-retain-evidence) |
+| Prepare the client | [Unit 1](01-local-workspace.md) and [optional practice](02-practice-plan.md) | [Step 1: CPU client](tinker-calculator.md#1-set-up-the-cpu-client) |
+| Understand inputs and learning | [Effective settings](training-settings.md), shared Chapters 2–6 | [Steps 2–4](tinker-calculator.md#2-freeze-the-questions-and-the-two-recipes): freeze data, inspect the tool loop and derive the loss |
+| Establish access and budget | [Unit 2 · Accounts](03-provider-accounts.md), [Unit 3 · Run configuration and budget](04-profile-and-allocation.md), [Unit 4 · Preparation](05-prepare-assets.md) and [Unit 5 · Preflight](06-bind-and-preflight.md) | [Step 5: account and batch reservation](tinker-calculator.md#5-check-the-credited-account-and-reserve-the-batch) |
+| Train and evaluate the checkpoint | [Unit 6 · Launch training and watch it](07-launch-and-monitor.md), then [Unit 7 · Read your results](08-collect-and-verify.md) | [Step 6: dispatch](tinker-calculator.md#6-dispatch-refresh-and-save), then [Step 7: paired results and episode evidence](tinker-calculator.md#7-read-the-paired-result-and-trace-one-episode) |
+| Recover and retain | [Unit 8](09-recover-and-retain.md) | [Step 8](tinker-calculator.md#8-recover-and-retain-evidence) |
 
 **Completion means inspecting evidence**, including case counts, tool observations and independent rewards, acknowledged optimizer steps, policy refreshes, checkpoint identity, paired outcomes and resource disposition. A passing setup check alone does not complete the workshop. After either route, [Chapter 7](../learning/07-read-the-experiment-results.md) explains how to interpret what changed.
 
@@ -62,7 +62,9 @@ Choose the analysis tool separately from the training provider. The [observabili
 
 ### Comparable methods do not establish a provider ranking
 
-The models, tokenizers, renderers, dense versus LoRA parameter updates, learning rates, context limits and critic implementations differ. Modal serves a 4,096-token context; the Tinker recipe admits at most 2,048 prompt plus 1,024 generated tokens per call. The same textual task can therefore lead to different tokens and actions. These are two teaching implementations with declared differences. Their score changes do not isolate the effect of a provider or prove that GRPO is better than PPO-MC.
+Both routes share the concept chapters, but each has its own setup, accounts, budget, commands and evidence checks.
+
+The models, tokenizers, renderers, dense versus LoRA parameter updates, learning rates, context limits and critic implementations differ. Modal serves a 4,096-token context. The Tinker recipe admits at most 2,048 prompt plus 1,024 generated tokens per call. The same textual task can therefore lead to different tokens and actions. Together these differences prevent a controlled comparison of provider costs or scores. The results do not establish that one method is better.
 
 The two-update workshop qualifications establish operation on one fixed panel and seed schedule. They do not establish reliable policy improvement, critic calibration, statistical superiority or generalization to new tasks. The earlier three-seed Modal calculator study is a separate experiment. Its results do not supply missing Tinker seeds. See the [Modal report](../READER_QUALIFICATION_2026-12-13.md), [Tinker report](../TINKER_QUALIFICATION_2026-12-13.md) and [historical study](../PHASE2_CLOSEOUT_2026-11-15.md).
 
@@ -117,4 +119,4 @@ Asset-status and recovery have separate historical Modal evidence and limitation
 - [Tinker 20-update diagnostic](../TINKER_SEED101_RESULTS_2026-12-14.md) and [local evidence exercises](tinker-learning-study.md#read-the-completed-seed-101-comparison-locally).
 - [Shared learning guide](../learning/README.md) for the derivations and [source map](../learning/source-map.md) for implementation references.
 
-Choose your next action: **[start Modal Workshop 1](01-local-workspace.md)**, **[start Tinker Step 1](tinker-calculator.md#1-set-up-the-cpu-client)**, or **[study the mechanics locally](../learning/README.md)**.
+Choose your next action: **[start Modal Unit 1](01-local-workspace.md)**, **[start Tinker Step 1](tinker-calculator.md#1-set-up-the-cpu-client)**, or **[study the mechanics locally](../learning/README.md)**.

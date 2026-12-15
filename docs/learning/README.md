@@ -31,6 +31,19 @@ Then use [Choose how to inspect an experiment](../OBSERVABILITY.md) to connect t
 
 The [glossary](glossary.md) defines terms as you need them. For task adaptation, see the [calculator and asset walkthrough](../TASK_ADAPTATION.md). For an example where a higher score hid a policy that missed every ready case, see the [recovery diagnosis](../PHASE4C_PILOT_LEARNING_DIAGNOSIS.md).
 
+## Exercises you can run without an account
+
+These optional exercises support both routes and the learning chapters. Each linked lesson gives its environment and expected output. For cloud execution, use your chosen route's client setup: [Modal](../workshop/01-local-workspace.md) or [Tinker](../workshop/tinker-calculator.md#1-set-up-the-cpu-client). Offline practice is not a prerequisite for launching your own experiment.
+
+| Activity | What you do | What you learn |
+|---|---|---|
+| Synthetic mechanics | Work through the [calculator trajectory](02-follow-one-calculator-task.md). Then [change the answer after a successful asset lookup](../TASK_ADAPTATION.md#a-successful-lookup-and-two-different-outcomes) in the local CPU harness. | Which choices belong to the model, how the verifier scores an attempt, and how training keeps track of that attempt. |
+| Analyze agent behavior | Follow the [local behavior-analysis lab](labs/behavior-analysis.md) after Chapter 7. Predict outcomes, annotate visible events and compare paired cases in fourteen authored calculator traces. | Why equal rewards can conceal different failures, how to check an explanation against messages, and how to propose one controlled follow-up. Python 3.12 and its standard library are sufficient. |
+| Prepare optional behavioral analysis | Use the [observability guide](../OBSERVABILITY.md) to choose a tool, then [prepare the Docent bundle locally](labs/docent.md#prepare-the-local-bundle) from the same authored traces. | Separate judge inputs from outcomes and human labels, preserve evidence references, and inspect the [hosted results](../workshop/docent-pilot-record.md). Local preparation needs no account. |
+| Committed experimental evidence | Check the [six calculator runs and their baselines](07-read-the-experiment-results.md#preserve-every-baseline-and-paired-outcome). Plot the [recovery results by actual class](07-read-the-experiment-results.md#recovery-readiness-on-the-same-24-cases). | How a higher score on a development panel can hide the loss of every success on one class of cases. |
+| Tinker learning curves and paired cases | Follow the [completed diagnostic exercises](../workshop/tinker-learning-study.md#read-the-completed-seed-101-comparison-locally). Inspect an actual tool call, then count gained, regressed and unchanged cases. | Why a net score change can hide regressions, and why a smaller critic error alone does not establish useful value predictions. |
+| Local rehearsal before cloud work | Make and inspect the [Modal practice plan](../workshop/02-practice-plan.md), or follow Tinker's [plan preparation](../workshop/tinker-calculator.md#2-freeze-the-questions-and-the-two-recipes) and [scripted harness check](../workshop/tinker-calculator.md#3-follow-a-tool-call-through-the-verifier). | Predict the episodes and updates and check the local harness before paid model execution. Downloading public inputs still needs network access. |
+
 ## Source and guide history
 
 The calculator study `agl-explore-20-v1-r03` used `matched-rollout-mean-v2` and `exploratory-matched-20-v1`. Its historical execution commit was `5fb6adfd48ee245509f7dff3ab1d849fcf707d86`. The [source map](source-map.md#public-source-representations) identifies the public representations of that code. The [project plan](../PROJECT_PLAN.md#3-agreed-learning-structure-and-reuse-map) maps twelve teaching modules onto the eight chapters and their supporting guides. The [current continuation](../PROJECT_CONTINUATION.md) tracks implementation.

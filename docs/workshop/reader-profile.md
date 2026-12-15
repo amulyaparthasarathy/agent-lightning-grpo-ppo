@@ -1,10 +1,10 @@
 # Reader profile reference · all 41 fields
 
-**Modal route** · [Itinerary](../READER_TRAINING.md#itinerary) · [Choose Modal or Tinker](choose-your-route.md)
+**Modal route** · [All units](../READER_TRAINING.md#itinerary) · [Choose Modal or Tinker](choose-your-route.md)
 
 This profile belongs to `scripts/reader_training.py`. Tinker uses the [plans and effective settings in its workshop](tinker-calculator.md#2-freeze-the-questions-and-the-two-recipes); these 41 fields do not configure Tinker.
 
-Use this reference while filling in the private JSON in Workshop 4. These are the fields in the standard calculator profile. Account names and funding limits come from your allocation. The task template supplies the fixed recipe. Keep credentials in the named Modal Secret. Supply its name in the profile.
+Use this reference while filling in the private JSON in Unit 3. These are the fields in the standard calculator profile. Account names and funding limits come from your allocation. The task template supplies the fixed recipe. Keep credentials in the named Modal Secret. Supply its name in the profile.
 
 ## Fictitious calculator allocation
 
@@ -107,4 +107,4 @@ All `bounds` values must be positive and finite. Times, sizes, days and concurre
 
 For the example, six stage deadlines total 21,600 seconds. The supervisor gets those 21,600 seconds **plus 600**, so the training allowance must cover `(21,600 + 22,200) × $10 / 3,600`, about $121.67. The example reserves $125 for that category. All categories together require `$125 + $5 + $10 + $7 + $0.08 = $147.08`. A previously successful cached image provides no measurement of a fresh cold build.
 
-[Previous · Complete the reader profile and review the allocation](04-profile-and-allocation.md) · [Workshop index](../READER_TRAINING.md) · [Next · Create storage and prepare model and data](05-prepare-assets.md)
+[Previous · Describe your run and set a budget](04-profile-and-allocation.md) · [All units](../READER_TRAINING.md#itinerary) · [Next · Prepare the model and questions](05-prepare-assets.md)

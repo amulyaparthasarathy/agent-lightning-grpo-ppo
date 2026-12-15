@@ -12,7 +12,7 @@ For a new environment, the order is local offline suite → account/Secret selec
 
 ## 1. Local client and separate remote packages
 
-Use a suitable Linux/WSL terminal or an existing compatible Linux container. Run commands from your reader-owned checkout root. The lab has no `.devcontainer/` definition and needs no container rebuild; see the [client setup](README.md#2-local-client-setup).
+Use a suitable Linux/WSL terminal or an existing compatible Linux container. Run commands from your reader-owned checkout root. The lab has no `.devcontainer/` definition and needs no container rebuild. See the [client setup](docs/PROJECT_HISTORY.md#2-local-client-setup).
 
 | Location | Required software | How it gets installed |
 |---|---|---|
@@ -411,7 +411,7 @@ Relevant primary metadata: [VERL 0.8.0](https://pypi.org/pypi/verl/0.8.0/json), 
 
 ## 7. Continue the real experiment only after these gates
 
-Use [README section 5](README.md#5-prepare-on-modal-then-pass-the-smoke-checks) and the [experiment runbook](experiment/README.md#action-order-and-acceptance-evidence): `prepare`, two-step `smoke`, and `smoke-reload-eval` before baseline/main/final evaluation. Preserve `--detach` on every long-running Modal invocation. The existing training commands call a remote function that does the entire phase; their local log connection is not required once that remote phase is submitted.
+Use [README section 5](docs/PROJECT_HISTORY.md#5-prepare-on-modal-then-pass-the-smoke-checks) and the [experiment runbook](experiment/README.md#action-order-and-acceptance-evidence): `prepare`, two-step `smoke`, and `smoke-reload-eval` before baseline/main/final evaluation. Preserve `--detach` on every long-running Modal invocation. The existing training commands call a remote function that does the entire phase. Their local log connection is not required once that remote phase is submitted.
 
 Each invocation submits **one** action. A shell script waiting on your laptop to submit a later action will not continue after laptop shutdown. Detachment does not queue the rest of a local command sequence. These tests do not add a full remote multi-phase scheduler.
 
