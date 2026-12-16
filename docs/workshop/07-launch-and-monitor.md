@@ -377,9 +377,7 @@ Each valid generated token inherits its episode's final reward. Predicting zero 
 
 The four successful episodes contributed 118 tokens. The other 28 contributed 2,501. Average the squared errors over all 2,619 tokens.
 
-$$
-\mathrm{MSE} = \frac{118 \times 1 + 2501 \times 0}{2619} = \frac{118}{2619} \approx 0.0451
-$$
+**MSE = (118 × 1 + 2,501 × 0) / 2,619 = 118 / 2,619 ≈ 0.0451**
 
 The success fraction counts each episode once, so it is 4 / 32 = 0.125. The successful episodes were shorter on average, so they account for a smaller share of tokens. The prediction diagnostic weights tokens equally. The clipped critic training objective gives each episode equal total weight.
 
