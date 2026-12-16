@@ -4,7 +4,7 @@
 
 How does a language model learn to use a tool, read its response and produce a correct answer?
 
-In this hands-on lab you train a language model to solve math word problems with a calculator. You follow the agent as it requests a calculation, receives the result and earns a reward for its final answer. You train two copies of the same starting model, each with a different reinforcement learning method. The model’s **policy** gives the probability of each possible next token.
+In this hands-on lab you train a language model to solve math word problems with a calculator. You follow the agent as it requests a calculation, receives the result and earns a reward for its final answer. You train two copies of the same starting model, each with a different reinforcement learning method.
 
 - **GRPO** (group relative policy optimization) compares several attempts at the same question to decide which actions to reinforce.
 - **PPO-MC** (proximal policy optimization with Monte Carlo returns) trains a second model, called a critic, to predict how much reward to expect.
@@ -16,8 +16,8 @@ You can run the lab on Modal or Tinker without a local GPU.
 ## What you will do
 
 1. **Measure the starting point.** Score the starting pretrained model on 64 evaluation questions.
-2. **Train.** The agent makes four attempts at each of eight questions. The trainer uses those 32 attempts to update the model. Repeat once with a new batch.
-3. **Measure again.** Reload each saved policy for independent evaluation on the same 64 questions. Only the Modal run verified that a separate physical worker loaded the policy.
+2. **Train.** The agent makes four attempts at each of eight questions. The trainer uses those 32 attempts for one training update. Repeat once with a new batch.
+3. **Measure again.** Reload each saved model in a fresh process and score it on the same 64 questions.
 4. **Read what changed.** Compare answers question by question, follow one tool call from request to reward, and read the training metrics.
 
 You do this once for GRPO and once for PPO-MC.
@@ -56,10 +56,10 @@ Install your chosen client in this folder or try the [exercises you can run with
 
 | Run | GRPO | PPO-MC | Source |
 |---|---|---|---|
-| Modal, 2 updates (the workshop) | 27/64 → 25/64 | 27/64 → 30/64 | [Report](docs/READER_QUALIFICATION_2026-12-13.md#measured-stage-outcomes) |
-| Tinker, 2 updates (the workshop) | 51/64 → 55/64 | 51/64 → 53/64 | [Report](docs/TINKER_QUALIFICATION_2026-12-13.md) |
-| Modal, 20 updates, mean of three seeds | 41.7% → 52.1% | 40.1% → 51.0% | [Chapter 7](docs/learning/07-read-the-experiment-results.md#preserve-every-baseline-and-paired-outcome) |
-| Tinker, 20 updates, one seed | 51/64 → 56/64 | 51/64 → 52/64 | [Results](docs/TINKER_SEED101_RESULTS_2026-12-14.md) |
+| Modal, 2 training updates (the workshop) | 27/64 → 25/64 | 27/64 → 30/64 | [Report](docs/READER_QUALIFICATION_2026-12-13.md#measured-stage-outcomes) |
+| Tinker, 2 training updates (the workshop) | 51/64 → 55/64 | 51/64 → 53/64 | [Report](docs/TINKER_QUALIFICATION_2026-12-13.md) |
+| Modal, 20 training updates, mean of three seeds | 41.7% → 52.1% | 40.1% → 51.0% | [Chapter 7](docs/learning/07-read-the-experiment-results.md#preserve-every-baseline-and-paired-outcome) |
+| Tinker, 20 training updates, one seed | 51/64 → 56/64 | 51/64 → 52/64 | [Results](docs/TINKER_SEED101_RESULTS_2026-12-14.md) |
 
 Each pair is the score before training and the score of the saved model after training. These are small runs on a reused set of 64 questions, with a different model on each provider. They do not rank the two methods or the two providers. [Limitations](docs/workshop/choose-your-route.md#limitations-to-understand-before-running)
 
@@ -77,7 +77,7 @@ The last two exercises use 14 authored example transcripts. They do not import y
 
 ## Learn the concepts
 
-The [eight-chapter guide](docs/learning/README.md) follows one calculator answer from the agent's request to a model update. Read it before, during or after your run.
+The [eight-chapter guide](docs/learning/README.md) follows one calculator answer from the agent's request to a training update. Read it before, during or after your run.
 
 1. [Why train through the real agent harness?](docs/learning/01-agent-training-and-frameworks.md)
 2. [Follow one calculator task](docs/learning/02-follow-one-calculator-task.md)
@@ -94,7 +94,7 @@ Unfamiliar term? See the [glossary](docs/learning/glossary.md).
 
 ## Go further
 
-- [Study what changes over 20 updates](docs/workshop/tinker-learning-study.md). Work through a completed 20-update run on your own computer. Running it on your own account is not supported yet.
+- [Study what changes over 20 training updates](docs/workshop/tinker-learning-study.md). Explore the recorded results on your own computer. The hosted study still requires the original lab account.
 - [Adapt the agent to a different tool](docs/TASK_ADAPTATION.md). Replace the calculator with an asset-status lookup and a new scorer.
 - [See a score that hides a regression](docs/learning/07-read-the-experiment-results.md#recovery-readiness-on-the-same-24-cases). On a harder task, the score rose from 9/24 to 12/24 while the trained agent chose `not_ready` on all 24 cases.
 - [Practice without an account](docs/workshop/02-practice-plan.md). Optional. Plan a run and predict its workload before you spend anything.

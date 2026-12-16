@@ -75,13 +75,13 @@ ppo-mc-matched-v2 | run seed 9001 | question-order seed 1028282608
 - No model or data has been prepared, which is one reason this plan cannot train.
 - Both methods share one question-order seed, so they are scheduled the same batches of training questions. Open the file and look under `seed_streams` to see that every other random stream differs between the two methods.
 
-The run configuration lets you choose a supported task, your accounts and your spending limits. It has no field for the learning rate, the model family or the number of updates. Those are fixed by the recipe. See [Training settings](training-settings.md#model-episodes-and-updates).
+The run configuration lets you choose a supported task, your accounts and your spending limits. It has no field for the learning rate, the model family or the number of training updates. Those are fixed by the recipe. See [Training settings](training-settings.md#model-episodes-and-updates).
 
 <a name="3-predict-the-work-without-a-model"></a>
 
 ## Step 2: Predict the workload
 
-Predict the number of episodes, actor updates and critic updates for each method. Use what you know from Unit 1. Baseline and the final evaluation each score 64 questions once. Each of the two training iterations collects four attempts on each of eight questions.
+Predict the number of episodes, actor optimizer calls and critic optimizer calls for each method. Use what you know from Unit 1. Baseline and the final evaluation each score 64 questions once. Each of the two training updates collects four attempts on each of eight questions.
 
 ```bash
 .venv/bin/python - "$reader_dir/practice-plan.json" <<'PY'
@@ -107,7 +107,7 @@ grpo-matched-v2 episodes 192 actor 2 critic 0
 ppo-mc-matched-v2 episodes 192 actor 2 critic 2
 ```
 
-Each method accounts for 64 + 2 × 8 × 4 + 64 = 192 episodes. These are planned counts. The plan itself has run zero episodes.
+Each method accounts for 64 + 2 × 8 × 4 + 64 = 192 episodes. The `actor` and `critic` columns count planned optimizer calls. No episodes have run.
 
 ## Step 3: Plan a second task
 
@@ -197,7 +197,7 @@ An exit code of `2` is expected here. A plan is valid only for the exact source 
 
 ## Connect this to reinforcement learning
 
-Both tasks have the same schedule. Each method has 192 episodes and two actor updates. PPO-MC also has two critic updates.
+Both tasks have the same schedule. Each method has 192 planned episodes and two training updates. That means two actor optimizer calls for each method and two critic optimizer calls for PPO-MC alone.
 
 **Interpret.** When you switched tasks, did you change the starting policy, the environment or the learning method?
 
@@ -206,7 +206,7 @@ Both tasks have the same schedule. Each method has 192 episodes and two actor up
 
 The **environment**. In reinforcement learning the environment is everything the agent acts on and is scored by. Here that is the questions, the tool the agent can call and the scorer that turns a final answer into a reward.
 
-Both tasks use the same starting pretrained model. Its **policy** assigns probabilities to the next token given the history. Different questions and tool instructions can change those probabilities even with the same weights. The **learning methods** did not change either. GRPO and PPO-MC run the same number of updates with the same settings.
+Both tasks use the same starting pretrained model. Its **policy** assigns probabilities to the next token given the history. Different questions and tool instructions can change those probabilities even with the same weights. The **learning methods** did not change either. Each method keeps its training settings when you switch tasks.
 
 That separation is what lets you reuse a training pipeline on a new problem. [Adapt the agent to a different tool](../TASK_ADAPTATION.md) shows exactly which files define the environment. [Chapter 2](../learning/02-follow-one-calculator-task.md) follows one episode through it.
 

@@ -212,28 +212,28 @@ ppo-mc-matched-v2: 2 updates, seed 9001, stages: baseline, training, checkpoint-
 Each method runs three stages, one after another, with one GPU active at a time. That makes six stages in total.
 
 - **`baseline`** scores the starting pretrained model on 64 evaluation questions.
-- **`training`** updates the model twice.
+- **`training`** runs two training updates.
 - **`checkpoint-eval`** loads the saved model in a fresh worker and scores it on the same 64 questions. This shows that the saved model can be loaded and scored outside the training process. It does not explain why a score changed. You investigate that in [Read your results](08-collect-and-verify.md).
 
 Both methods use run seed 9001 and share a question-order seed, so they get the same scheduled batches of training questions. Their other random choices, such as which tokens the agent samples, are separate.
 
 ## Connect this to reinforcement learning
 
-The plan you just printed is a reinforcement learning experiment written as a schedule. The **actor** is the model that chooses the next token. Its **policy** gives the probabilities of those choices. PPO-MC also trains a **critic** to predict the expected reward given the history so far.
+The **actor** is the model that chooses the next token. Its **policy** gives the probabilities of those choices. PPO-MC also trains a **critic** to predict the return. In this lab, the return is the reward at the end of the episode.
 
 - An **episode** is one attempt at one question, from the first model call to the scored answer.
 - A **group** contains four attempts at the same question.
-- A **training iteration** collects 8 groups (32 episodes) and uses them to update the models. The preview labels iterations as `updates`.
+- A **training update** is one complete round of collecting eight groups (32 episodes) and training on them. The preview labels these rounds `updates`.
 
-An **optimizer** uses a learning signal to adjust model weights. Each iteration makes one actor optimizer call. PPO-MC also makes one critic optimizer call. A call alone does not prove that the model improved.
+An **optimizer** uses a learning signal to adjust model weights. Each GRPO training update makes one actor optimizer call. Each PPO-MC training update makes one critic optimizer call followed by one actor optimizer call. A call alone does not prove that the model improved.
 
-| Stage | Episodes | Actor updates | Critic updates | What it tells you |
+| Stage | Episodes | Actor optimizer calls | Critic optimizer calls | What it tells you |
 |---|---:|---:|---:|---|
 | GRPO `baseline` | 64 | 0 | 0 | How the starting policy performs |
 | GRPO `training` | 2 × 32 = 64 | 2 | 0 | Whether attempts at the same question earned different rewards |
 | GRPO `checkpoint-eval` | 64 | 0 | 0 | How the saved policy performs |
 | PPO-MC `baseline` | 64 | 0 | 0 | How the same starting policy performs |
-| PPO-MC `training` | 2 × 32 = 64 | 2 | 2 | How the critic and actor each get an update |
+| PPO-MC `training` | 2 × 32 = 64 | 2 | 2 | How many times the trainer calls each optimizer |
 | PPO-MC `checkpoint-eval` | 64 | 0 | 0 | How the saved policy performs |
 | **Whole run** | **384** | **4** | **2** | |
 
@@ -244,9 +244,11 @@ Each method runs 64 + 64 + 64 = 192 episodes. These are planned counts. They bec
 <details>
 <summary>Answer</summary>
 
-PPO-MC trains two models. Each iteration updates the critic and then the actor. Two iterations make four optimizer calls.
+Both methods compare the observed reward with a reference to calculate an **advantage**, a measure of how much better or worse an attempt did than expected.
 
-GRPO updates only the actor. It compares each reward with the average in its group. If all four rewards are equal, that group contributes zero to the policy gradient, the signal used to adjust the actor. See the [recorded example](../READER_QUALIFICATION_2026-12-13.md#measured-stage-outcomes).
+**GRPO** uses the average reward of the four attempts at the same question. That gives it a reference without training a critic. If all four rewards are equal, their advantages are zero. See the [recorded example](../READER_QUALIFICATION_2026-12-13.md#measured-stage-outcomes).
+
+**PPO-MC** uses a learned critic to predict the expected return given the history so far. That prediction is the reference. Training the critic takes the extra optimizer call.
 
 For the mathematics, read [Chapter 4, GRPO step by step](../learning/04-grpo-step-by-step.md) and [Chapter 5, PPO-MC step by step](../learning/05-ppo-mc-step-by-step.md).
 
@@ -263,9 +265,13 @@ You are ready for the next unit when all four are true.
 - [ ] You wrote down your session folder name
 - [ ] `plan` and `validate` printed the same `plan_sha256`, with `valid: true`
 
+## What you accomplished
+
+You installed and verified the local client, then created and validated a training plan at no cost. You counted six scheduled stages and 384 planned episodes. You can now explain why each training update takes one optimizer call for GRPO and two for PPO-MC.
+
 ## Clean up
 
-Nothing to clean up. This unit created no cloud resources and cost nothing. Keep your session folder for the next unit.
+There are no cloud resources to clean up. Keep your session folder for the next unit.
 
 ## Next steps
 
