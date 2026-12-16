@@ -67,6 +67,164 @@ For both algorithms, expect no optimizer calls in baseline or reload, refresh `[
 
 Finite zero losses or gradients can be valid. For GRPO, inspect `learning_diagnostics.collections` and `informative_reward_groups`: when all four attempts in a group receive the same reward, the group's task-relative advantage is zero. Report that observation even if optimizer calls and checkpoint reload passed. The inspector above summarizes evidence; the collection validator and the identity comparisons remain the completion checks.
 
+### Print your training signal
+
+[Unit 6](07-launch-and-monitor.md#connect-this-to-reinforcement-learning) compared the first update of each method. Neither had a successful attempt. Did your run have a similar surprise? After a complete collection, run this local check. It reads the losses, preclip norms and groups with a mix of rewards for each update.
+
+<details>
+<summary>Show the local command and how it matches measurements</summary>
+
+Losses and metrics carry step numbers. The audit identifies the collection by iteration and counts optimizer calls separately for each role. Gradient events lack step numbers, so the check finds the single matching event between that iteration's advantage calculation and weight refresh. It checks the norm against the step's logged metric. Missing or ambiguous records stop the comparison.
+
+```bash
+.venv/bin/python - "$reader_dir/training-evidence" <<'PY'
+import json
+import math
+import sys
+from pathlib import Path
+
+root = Path(sys.argv[1])
+output = []
+
+def require(ok, message):
+    if not ok:
+        raise ValueError(message)
+
+def rows(path):
+    return [json.loads(line) for line in path.read_text().splitlines()]
+
+def indexed(records, key, expected):
+    result = {key(row): row for row in records}
+    require(len(records) == len(result) and set(result) == set(expected),
+            f"Missing, duplicate or unexpected records for {expected}")
+    return result
+
+where = "collection"
+try:
+    report = json.loads((root / "collection.json").read_text())
+    require(report["evidence_complete"] is True and report["collection_errors"] == [],
+            "Incomplete collection")
+    for method in ("grpo-matched-v2", "ppo-mc-matched-v2"):
+        where = method
+        run = root / method / "training"
+        completion = json.loads((run / "completion.json").read_text())
+        require(completion["plan_sha256"] == report["plan_sha256"], "Plan mismatch")
+        diag = completion["learning_diagnostics"]
+        events = [e for path in (run / "audit").glob("events-*.jsonl") for e in rows(path)]
+        def audit(name):
+            return [e for e in events if e["event"] == name]
+
+        steps = (1, 2)
+        roles = {"actor": "actor/pg_loss"}
+        if method == "ppo-mc-matched-v2":
+            roles["critic"] = "critic/vf_loss"
+        metrics = indexed(rows(run / "metrics.jsonl"), lambda r: r["step"], steps)
+        batches = indexed(diag["collections"], lambda r: r["iteration"], steps)
+        groups = indexed(audit("matched_advantages"), lambda e: e["iteration"], steps)
+        refresh = indexed(audit("weight_refresh"), lambda e: e["step"], (0, 1, 2))
+        calls = indexed(audit("optimizer_step"), lambda e: (e["count"], e["role"]),
+                        [(i, role) for i in steps for role in roles])
+        losses = indexed(diag["losses_by_update"], lambda r: (r["step"], r["metric"]),
+                         [(i, key) for i in steps for key in roles.values()])
+        gradients = audit("gradient_step")
+        require(len(gradients) == len(calls), "Gradient count mismatch")
+        output.append(method)
+        for i in steps:
+            where = f"{method} update {i}"
+            m = metrics[i]["metrics"]
+            same = groups[i]["constant_groups"]
+            require(type(same) is int and m["training/n_groups"] == 8
+                    and groups[i]["real_rollouts"] == batches[i]["real_rollouts"] == 32
+                    and 0 <= same <= 8 and same == batches[i]["constant_groups"]
+                    == m["training/n_zero_adv_groups"], "Group count mismatch")
+            start, end = groups[i]["time"], refresh[i]["time"]
+            require(refresh[i-1]["time"] < start < end, "Ambiguous update boundaries")
+            line = f"  update {i}: {8-same} of 8 groups with a mix of rewards"
+            for role, key in roles.items():
+                call = calls[i, role]["time"]
+                matches = [e for e in gradients if e["role"] == role and start < e["time"] < end]
+                require(len(matches) == 1 and start < call < matches[0]["time"],
+                        f"Check {role} gradient and optimizer events")
+                event = matches[0]
+                norm, loss = event["preclip_norm"], losses[i, key]["value"]
+                require(event["optimizer_called"] is True and event["preclip_finite"] is True
+                        and type(norm) in (int, float) and type(loss) in (int, float)
+                        and math.isfinite(norm) and norm >= 0 and math.isfinite(loss)
+                        and norm == m[role + "/grad_norm"] and loss == m[key],
+                        f"Check {role} measurements")
+                if role == "actor":
+                    line += f" | actor loss {loss:.3g} | actor gradient norm {norm:.4f}"
+                else:
+                    line += f" | critic loss {loss:.4f} | critic gradient norm {norm:.2f}"
+            output.append(line)
+except (OSError, KeyError, ValueError, TypeError, AttributeError) as error:
+    sys.exit(f"Cannot verify {where} ({error}). Check collection.json and the stage records.")
+print(*output, sep="\n")
+PY
+```
+
+</details>
+
+**Output from the author's run on December 13, 2026**
+
+```text
+grpo-matched-v2
+  update 1: 0 of 8 groups with a mix of rewards | actor loss 0 | actor gradient norm 0.0000
+  update 2: 1 of 8 groups with a mix of rewards | actor loss -3.73e-09 | actor gradient norm 2.4594
+ppo-mc-matched-v2
+  update 1: 0 of 8 groups with a mix of rewards | actor loss -0.0183 | actor gradient norm 12.2329 | critic loss 1.8337 | critic gradient norm 89.58
+  update 2: 0 of 8 groups with a mix of rewards | actor loss -0.245 | actor gradient norm 13.5072 | critic loss 3.1305 | critic gradient norm 280.14
+```
+
+Compare your two GRPO updates. Did a mixed group coincide with a nonzero gradient? For PPO-MC, the count describes rewards within each question. The critic can still give different predictions across tokens. Judge the saved policy separately on the evaluation questions.
+
+If the check stops, keep the files. Inspect the named stage's receipt, audit and local metrics. This example expects one metric row per update as in the author's run. A different layout needs inspection before comparison. A missing measurement is never evidence of zero.
+
+<details>
+<summary>Optional: Check the critic's predictions before each update</summary>
+
+After the check above, read the two `critic_preupdate` events. Each generated token counts once. Compare the mean squared error with the fraction of predictions outside the possible return range.
+
+```bash
+.venv/bin/python - "$reader_dir/training-evidence" <<'PY'
+import json
+import math
+import sys
+from pathlib import Path
+
+audit = Path(sys.argv[1]) / "ppo-mc-matched-v2" / "training" / "audit"
+try:
+    events = [json.loads(line) for path in audit.glob("events-*.jsonl")
+              for line in path.read_text().splitlines()]
+    predictions = [e for e in events if e["event"] == "critic_preupdate"]
+    if sorted(e["iteration"] for e in predictions) != [1, 2]:
+        raise ValueError("Expected one critic record per update")
+    results = []
+    for event in sorted(predictions, key=lambda e: e["iteration"]):
+        p = event["prediction"]
+        mse, outside, n = p["mse"], p["out_of_unit_interval"], p["value"]["n"]
+        if not (type(n) is int and type(outside) is int and type(mse) in (int, float)
+                and math.isfinite(mse) and mse >= 0 and n == p["return"]["n"]
+                and n > 0 and 0 <= outside <= n):
+            raise ValueError("Invalid prediction diagnostics")
+        results.append(f"Update {event['iteration']}: MSE {mse:.4f}, outside [0, 1] {outside}/{n}")
+except (OSError, KeyError, TypeError, ValueError, AttributeError) as error:
+    sys.exit(f"Check the PPO-MC training audit ({error}).")
+print(*results, sep="\n")
+PY
+```
+
+**Output from the author's run on December 13, 2026**
+
+```text
+Update 1: MSE 2.7183, outside [0, 1] 5060/6593
+Update 2: MSE 4.4370, outside [0, 1] 2020/2619
+```
+
+The critic's training loss weights episodes equally and uses clipping. Use these direct measurements to [assess prediction quality](07-launch-and-monitor.md#reading-4-was-the-critic-a-useful-predictor).
+
+</details>
+
 ## 3. Decide what the result establishes
 
 | Where to look | What you can inspect |
