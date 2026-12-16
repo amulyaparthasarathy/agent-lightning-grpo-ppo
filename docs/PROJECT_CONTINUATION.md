@@ -12,7 +12,9 @@ Read [AGENTS.md](../AGENTS.md), then the [project plan](PROJECT_PLAN.md). This f
 
 **Validation.** The offline commands reproduced the sample plan preview, public example, final collection summary, training signals and critic errors. Fourteen incomplete or conflicting inputs stopped without partial output. Rechecked the December 13 source and plan identities, completion and configuration hashes, 384 trajectory hashes, all 64 GRPO advantages, paired evaluation and earlier hosted readback counts. A fresh full clone passed Unit 1 and three practice rounds including terminal recovery. Relative links, anchors, local Markdown, Mermaid and math rendering, redaction checks and the Phase 2 evidence checker passed.
 
-**Limits and next action.** The intermediate status is illustrative. No suitable project screenshot was retained. Hosted delivery relies on the prior qualification readback. This assignment authorized documentation and a review PR only. No experiment provider was contacted. Leave the PR unmerged and wait for the owner's Unit 6 review before further work.
+**Review follow-up.** The owner reviewed [PR #45](https://github.com/amulyaparthasarathy/agent-lightning-grpo-ppo/pull/45) at `24877a2`. Unit 6 now distinguishes a missing receipt, an uncertain launch and a confirmed submission awaiting the supervisor. It explains critic initialization, cached advantages and the zero predictor's error over 118 of 2,619 tokens. Unit 7 checks both prediction counts against the generated-token count for each update. Thirteen synthetic status cases passed. All 18 invalid training and critic cases stopped without partial results, including matching prediction counts that disagreed with the audit. The retained summaries still reproduced exactly.
+
+**Limits and next action.** The intermediate status is illustrative. No suitable project screenshot was retained. Hosted delivery relies on the prior qualification readback. No experiment provider was contacted. The owner authorized corrections on PR #45 only. Leave it unmerged and await approval of the revised head.
 
 ### Docent pilot completed · December 14, 2026 UTC
 

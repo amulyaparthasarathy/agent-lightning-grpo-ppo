@@ -115,7 +115,7 @@ reader launch --plan "$train_plan" --out "$reader_dir/training-submission.json"
 
 | Message or symptom | What to do |
 |---|---|
-| `Registry qualification allocation already reserved` or `Durable submission reservation exists` | Check status and [reconcile owned calls](09-recover-and-retain.md#stop-an-owned-operation). Changing the experiment or attempt cannot release the reservation. |
+| `Registry qualification allocation already reserved` or `Durable submission reservation exists` | Check status and [troubleshoot the reservation in Unit 8](09-recover-and-retain.md#if-a-check-or-submission-fails). Changing the experiment or attempt cannot release the reservation. |
 | `Submission receipt exists` or `Execution requires a new --out submission receipt` | Read the existing receipt, then check status. |
 | `Remote path collision` | Preserve the existing outputs and [investigate the collision](09-recover-and-retain.md#if-a-check-or-submission-fails). |
 | No `submitted` acknowledgment | Work may be running. Follow Step 3 and keep the original files. |
@@ -126,7 +126,7 @@ reader launch --plan "$train_plan" --out "$reader_dir/training-submission.json"
 
 ## Step 3: Check progress
 
-Repeat this block every few minutes. It saves each response in a fresh file. The first line of output reports the status command's exit code, even when the evidence is incomplete.
+Run this block once, then repeat every few minutes while work is progressing. It saves each response in a fresh file. The first line of output reports the status command's exit code, even when the evidence is incomplete.
 
 ```bash
 status_file=$(mktemp "$reader_dir/status-XXXXXX")
@@ -145,14 +145,29 @@ report = json.loads(text)
 index = report.get("index")
 print("results complete:", report["evidence_complete"])
 if not index:
-    raise SystemExit("The supervisor has not reported yet. Wait a minute and check again.")
+    receipt = report.get("operations", {}).get("launch", {}).get("submission")
+    if not receipt:
+        sys.exit("No launch receipt in status. Check your plan and any local receipt. See Unit 8. Do not relaunch.")
+    if receipt.get("status") != "submitted" or not receipt.get("call_id"):
+        sys.exit("Launch outcome unknown. Work may be running. Check owned calls in Unit 8. Do not relaunch.")
+    print("Submission confirmed. Wait a minute and check status again for the supervisor index.")
+    sys.exit(0)
 print("run:", index["status"])
 for job_id, job in index["jobs"].items():
     print(job_id, "->", job["status"])
     for stage in job["stages"]:
         print("   ", stage["stage"], "->", stage["status"])
-        if stage.get("reason"):
-            print("      reason:", stage["reason"])
+        if stage.get("error"):
+            print("      Inspect this stage's error privately in the saved response.")
+        reason = stage.get("reason")
+        if reason in ("baseline_integration_unqualified", "dependency_or_supervisor_failed"):
+            print("      reason:", reason)
+        elif reason:
+            print("      Inspect this stage's reason privately in the saved response.")
+if index["status"] == "completed" and not report["evidence_complete"]:
+    print("Workflow finished with incomplete evidence. Check the saved response and Unit 8.")
+if report.get("incomplete_reason") and index["status"] != "started":
+    print("Inspect incomplete_reason privately in the saved response.")
 for method, outcome in report.get("algorithms", {}).items():
     if outcome["informative_grpo_reward_groups"] != "not applicable":
         print(method, "| GRPO groups with different rewards:", outcome["informative_grpo_reward_groups"])
@@ -189,7 +204,17 @@ grpo-matched-v2 | GRPO groups with different rewards: 1
 summary: operational and harness evidence observed; learning success not established
 ```
 
-**Read the exit code separately.** Expect `0` when the evidence checks pass. With a JSON response, `2` means incomplete evidence. It can indicate work in progress, a failure or a missing record. If there's no JSON, read the command error. The saved response's `operations.launch.result` can stay `null` throughout. Follow `index.status` and `index.jobs`.
+**Read the status command's exit code separately.** Expect `0` when the evidence checks pass. With a JSON response, `2` means incomplete evidence. It can indicate work in progress, a failure or a missing record. If there's no JSON, read the command error.
+
+**No supervisor index yet?** Check `operations.launch.submission`. The separate `operations.launch.result` can stay `null` throughout. If you tried to launch, **do not submit again**. For missing or uncertain submissions, start with [Unit 8 troubleshooting](09-recover-and-retain.md#if-a-check-or-submission-fails).
+
+| Submission in the saved response | Next action |
+|---|---|
+| `null` or missing | Check that you used the intended plan, workspace and environment. Compare any local `training-submission.json` with the plan hash. The allocation may already be reserved. |
+| `unknown` or missing a call ID | A connection failure can hide a successful submission. Preserve your receipts and check calls owned by this plan in Modal. |
+| `submitted` with a call ID | Give the supervisor a minute to initialize, then check status again. If the index stays absent, inspect the acknowledged call in Modal. |
+
+Once the supervisor reports progress, use these historical stage times as a guide.
 
 | Stage | GRPO, December 13 | PPO-MC, December 13 |
 |---|---:|---:|
@@ -200,10 +225,12 @@ summary: operational and harness evidence observed; learning success not establi
 <details>
 <summary>What if a stage stops or the summary reports gaps?</summary>
 
-- **Planned, submitted or started.** Wait and check again. The supervisor may take a little time to publish its first index.
-- **Skipped.** Read the stage's `reason`. `baseline_integration_unqualified` means the baseline lacked a verified chain from tool action through observation to reward. `dependency_or_supervisor_failed` points to an earlier failure.
-- **Failed, cancelled or unknown.** [Investigate the operation](09-recover-and-retain.md) and preserve partial evidence. For an early GPU failure inspect `gpu-preflight.json` and `gpu-preflight.log` after collection.
-- **Completed with gaps.** Read each method's `qualification_gaps` in the saved response. All six stages can finish even if GRPO observes no groups with a mix of rewards.
+Run `printf '%s\n' "$status_file"` to find the saved response. Open it locally. Under `index.jobs`, find the job and its `stages` entry by name. Keep provider errors and identifiers private.
+
+- **Skipped.** Check `stage.reason`. `baseline_integration_unqualified` means the baseline lacked a verified chain from tool action through observation to reward. `dependency_or_supervisor_failed` points to an earlier failure.
+- **Failed, cancelled or unknown.** Check `stage.error` if present and [troubleshoot in Unit 8](09-recover-and-retain.md#if-a-check-or-submission-fails). Preserve partial evidence. For an early GPU failure inspect `gpu-preflight.json` and `gpu-preflight.log` after collection.
+- **Completed with incomplete evidence.** Read the top-level `incomplete_reason` if present and compare the stage receipts. This field can also appear during normal progress. A finished supervisor alone cannot establish that all records passed verification.
+- **Complete evidence with qualification gaps.** Read each method's `qualification_gaps`. All six stages can finish even if GRPO observes no groups with a mix of rewards.
 
 </details>
 
@@ -314,9 +341,11 @@ The loss gives each attempt the same total weight. At a current-to-old policy pr
 
 ### Reading 3: Why PPO-MC had a gradient
 
-PPO-MC uses a learned **critic** to predict the expected return given the history so far. Here the return is the episode's final reward. For each generated token, subtract the prediction from that reward, then standardize the differences across generated tokens.
+PPO-MC uses a **critic** to predict the expected return given the history so far. Its pretrained backbone turns each history into a set of features. A new **value head** combines those features into one number. Its weights start at random, so different inputs can produce different predictions even before the critic learns which calculator attempts tend to succeed.
 
-Even with a reward of zero everywhere, the predictions varied. The resulting advantages varied too. PPO-MC's actor gradient norm was **12.23** in update 1. Other collections could still produce a zero gradient.
+For each generated token, the trainer subtracts the prediction from the episode's final reward. It standardizes these differences across generated tokens and saves the resulting advantages **before updating the critic**. The actor then uses those cached advantages, even though the critic has changed.
+
+In update 1 every reward was zero, but the predictions and advantages varied. PPO-MC's actor gradient norm was **12.23**. Other collections could still produce a zero gradient.
 
 **Gradient clipping** limits the norm to 1.0 before the optimizer uses the gradient. This is separate from clipping in the policy or critic loss. Compare these recorded preclip and local postclip norms.
 
@@ -340,6 +369,21 @@ Check `critic_preupdate` in the audit records. It compares predictions with actu
 | MSE of the earlier training average | No earlier data | 0.0451 |
 
 All returns were zero or one. On update 2, simply predicting the previous collection's average reward of zero gave much lower MSE than the critic. The critic predicted poorly on these attempts.
+
+<details>
+<summary>Why was the zero predictor's MSE 0.0451 when 4 of 32 attempts succeeded?</summary>
+
+Each valid generated token inherits its episode's final reward. Predicting zero gives a squared error of 1 for each token in a successful episode and 0 for each token in a failed episode.
+
+The four successful episodes contributed 118 tokens. The other 28 contributed 2,501. Average the squared errors over all 2,619 tokens.
+
+$$
+\mathrm{MSE} = \frac{118 \times 1 + 2501 \times 0}{2619} = \frac{118}{2619} \approx 0.0451
+$$
+
+The success fraction counts each episode once, so it is 4 / 32 = 0.125. The successful episodes were shorter on average, so they account for a smaller share of tokens. The prediction diagnostic weights tokens equally. The clipped critic training objective gives each episode equal total weight.
+
+</details>
 
 <details>
 <summary>Why use these errors instead of the critic loss?</summary>
@@ -378,7 +422,7 @@ Check for groups with a mix of rewards, then read the actor gradient norm before
 
 ## Clean up
 
-Keep the files for Unit 7. Workers stop when their stages finish. Stored assets and checkpoints continue to incur charges. The entire replacement Volume held 116.74 GiB, about $0.35 per day at the historical list price. [Stop an owned operation](09-recover-and-retain.md#stop-an-owned-operation) if needed.
+Keep the files for Unit 7. Workers stop when their stages finish. Stored assets and checkpoints continue to incur charges. The entire replacement Volume held 116.74 GiB, about $0.35 per day at the historical list price. [Troubleshoot an uncertain launch first](09-recover-and-retain.md#if-a-check-or-submission-fails). Only [stop an owned operation](09-recover-and-retain.md#stop-an-owned-operation) if you intend to cancel it.
 
 ## Next steps
 

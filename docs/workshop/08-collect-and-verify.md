@@ -183,7 +183,7 @@ If the check stops, keep the files. Inspect the named stage's receipt, audit and
 <details>
 <summary>Optional: Check the critic's predictions before each update</summary>
 
-After the check above, read the two `critic_preupdate` events. Each generated token counts once. Compare the mean squared error with the fraction of predictions outside the possible return range.
+After the check above, read the two `critic_preupdate` events. Check each update's token count against `matched_advantages.generated_tokens` before comparing the mean squared error and the fraction of predictions outside the possible return range.
 
 ```bash
 .venv/bin/python - "$reader_dir/training-evidence" <<'PY'
@@ -196,18 +196,27 @@ audit = Path(sys.argv[1]) / "ppo-mc-matched-v2" / "training" / "audit"
 try:
     events = [json.loads(line) for path in audit.glob("events-*.jsonl")
               for line in path.read_text().splitlines()]
-    predictions = [e for e in events if e["event"] == "critic_preupdate"]
-    if sorted(e["iteration"] for e in predictions) != [1, 2]:
-        raise ValueError("Expected one critic record per update")
+
+    def by_update(name):
+        records = [e for e in events if e["event"] == name]
+        if sorted(e["iteration"] for e in records) != [1, 2]:
+            raise ValueError(f"Expected one {name} record per update")
+        return {e["iteration"]: e for e in records}
+
+    predictions = by_update("critic_preupdate")
+    advantages = by_update("matched_advantages")
     results = []
-    for event in sorted(predictions, key=lambda e: e["iteration"]):
-        p = event["prediction"]
+    for step in (1, 2):
+        p = predictions[step]["prediction"]
         mse, outside, n = p["mse"], p["out_of_unit_interval"], p["value"]["n"]
-        if not (type(n) is int and type(outside) is int and type(mse) in (int, float)
-                and math.isfinite(mse) and mse >= 0 and n == p["return"]["n"]
-                and n > 0 and 0 <= outside <= n):
+        tokens = advantages[step]["generated_tokens"]
+        counts = (n, p["return"]["n"], tokens)
+        if not all(type(count) is int and count == tokens for count in counts):
+            raise ValueError(f"Update {step} token counts disagree with matched_advantages")
+        if not (type(outside) is int and type(mse) in (int, float)
+                and math.isfinite(mse) and mse >= 0 and n > 0 and 0 <= outside <= n):
             raise ValueError("Invalid prediction diagnostics")
-        results.append(f"Update {event['iteration']}: MSE {mse:.4f}, outside [0, 1] {outside}/{n}")
+        results.append(f"Update {step}: MSE {mse:.4f}, outside [0, 1] {outside}/{n}")
 except (OSError, KeyError, TypeError, ValueError, AttributeError) as error:
     sys.exit(f"Check the PPO-MC training audit ({error}).")
 print(*results, sep="\n")
