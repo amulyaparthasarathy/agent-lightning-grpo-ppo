@@ -2,34 +2,77 @@
 
 # Connect your Modal, Hugging Face and W&B accounts
 
-**[Run on Modal](../READER_TRAINING.md)** · Unit 2 of 8 · Next: [Describe your run and set a budget](04-profile-and-allocation.md)
+**[Run on Modal](../READER_TRAINING.md)** · Unit 2 of 8 · Next · [Describe your run and set a budget](04-profile-and-allocation.md)
 
-Continue here from [Unit 1](01-local-workspace.md) to run the experiment in your own environment. You can skip the optional practice page. Use a provider browser for account actions and the local Bash terminal at the checkout root for the locked Modal client. You will select or create provider identities and a W&B project and configure a Secret. This page submits no worker. Fresh-account access, capacity and charges depend on your providers. The steps below follow their published documentation. Keep the session folder printed in Unit 1 for Unit 3. If you changed terminals, [restore the local session](09-recover-and-retain.md#restore-the-local-session).
+If you can open the model in your browser, can a computer on Modal download it?
 
-A Modal **workspace** is the account space that owns and pays for resources. An **environment** is a named namespace inside it. A **Secret** is a named set of private key/value pairs that Modal can inject into a worker. Keep these three destinations straight.
+You'll identify the workspace that pays for the run, give remote workers access to the model and choose where to watch their progress. You'll leave with six names for Unit 3.
 
-| Where | What belongs there | Who uses it |
-|---|---|---|
-| Local Modal authentication profile | Modal credentials stored by its CLI under a local name such as `reader-lab` | Your terminal selects this profile to contact a workspace. |
-| Reader JSON in `.local/` | Names, paths, model/task settings and budget bounds | The planner fingerprints these values. The remote application receives the configuration. Keep tokens out of this file and its copies in receipts. |
-| Named Modal Secret | Two private values under the exact keys `HF_TOKEN` and `WANDB_API_KEY` | Modal injects them into the remote preparation, preflight and GPU workers. A local W&B login or a local `.env` file does not populate the Secret. [Worker bindings](../../reader_app.py) |
+**Before you begin** · Use a browser and the Bash terminal at the repository root from [Unit 1](01-local-workspace.md). Keep your session folder. Optional practice is separate. You'll need accounts on all three services. You'll work online, but won't start any billable workers here. Model approval can take time.
+
+## How the accounts work together
+
+Your **Modal CLI profile** is a local label for the credentials your terminal uses to contact Modal. The **workspace** owns resources and charges. An **environment** separates resources within that workspace.
+
+Your **reader profile** is a JSON file you'll edit in Unit 3. It tells the lab which names to use. A **Secret** stores private values in the chosen environment for Modal to supply to workers.
+
+```mermaid
+flowchart TD
+    C["Local Modal CLI profile"] -->|Authenticates to| W["Modal workspace"]
+    W --> E["Chosen environment"]
+    E --> S["Named Secret"]
+    S -->|Keys| P["CPU preparation<br/>and preflight"]
+    S -->|Keys| G["GPU stage workers"]
+    P -->|Model access| H["Hugging Face"]
+    P -->|Read project| B["Weights & Biases"]
+    G -->|Log runs| B
+```
+
+Hugging Face hosts the model files. Modal runs the model. Weights & Biases (W&B) records metrics you can inspect during the run. The CPU supervisor schedules GPU stages separately. It does not receive this Secret.
+
+> Store the values of `HF_TOKEN` and `WANDB_API_KEY` only in the named Modal Secret. Paste each directly into its field in the dashboard. Keep values out of JSON, local files, commands, output, screenshots, logs and handoffs. A local login cannot populate a remote Secret.
+
+### Check names before creating anything
+
+Every `modal.*` name, `wandb.entity`, `wandb.project` and `experiment` must match `[a-z0-9][a-z0-9-]{0,47}`. Use 1 to 48 lowercase ASCII letters, digits or hyphens. Start with a letter or digit.
+
+The [validator](../../experiment/reader_contract.py) rejects names starting with `cs329z`, `agl-explore` or `agl-matched` and the exact name `agent-lightning-credentials`. The app, registry, Volume and Secret need four distinct names.
+
+Copy provider identifiers exactly. If a team name contains an underscore or capital letter, choose a compatible team you can use or ask for help. Editing the spelling in JSON changes the destination.
+
+### Your six-name worksheet
+
+Use these fictitious examples as a guide. Record your own six names as you work. The first column gives the exact field in Unit 3.
+
+| JSON field and example | Where to look and what it selects |
+|---|---|
+| `modal.profile`<br>`reader-lab` | `profile current` gives the local login label. |
+| `modal.workspace`<br>`my-modal-workspace` | `token info` gives the resource owner. |
+| `modal.environment`<br>`main` | `environment list` shows where resources can live. |
+| `modal.secret`<br>`reader-lab-credentials` | The name in **Secrets** selects the keys for workers. |
+| `wandb.entity`<br>`my-wandb-team` | First name after `/wandb/` in the project URL identifies the owner. |
+| `wandb.project`<br>`agent-rl-lab` | Next name selects the project for metrics. |
 
 ## 1. Select a Modal workspace and environment
 
-In the Modal browser dashboard, sign in and select the workspace that will own the resources and charges. Use an existing environment such as the default `main`. Check your permission to create resources there, your ability to fund this allocation and GPU access. Modal requires a valid payment method for GPU use. H100 capacity in your workspace is only known at execution. [Workspaces](https://modal.com/docs/guide/workspaces) · [Environments](https://modal.com/docs/guide/environments) · [GPU requirements](https://modal.com/docs/guide/gpu)
+In the [Modal dashboard](https://modal.com/apps), select your [workspace](https://modal.com/docs/guide/workspaces) and an existing [environment](https://modal.com/docs/guide/environments). Confirm you can create resources there. [GPU use](https://modal.com/docs/guide/gpu) requires a valid payment method. H100 availability can change.
 
-**Check name compatibility before creating anything.** Every `modal.*` name, the W&B entity and project, and `experiment` must match `[a-z0-9][a-z0-9-]{0,47}`. Start with a lowercase ASCII letter or digit, use only lowercase letters, digits and hyphens, and stay within 48 characters. The validator also rejects the prefixes `cs329z`, `agl-explore`, `agl-matched` and the exact historical name `agent-lightning-credentials`. App, registry, Volume and Secret need four distinct names.
+Choose **one** path. Replace `reader-lab` with your label.
 
-A real provider identifier can be valid there and still fail here (for example `my_team` or `ResearchLab`). Copy existing identifiers exactly. If one is incompatible, use a compatible namespace you actually own or seek a reviewed validator change. Changing spelling only in the JSON points at a different identity. [Name and path checks](../../experiment/reader_contract.py)
+**New CLI profile** · Use an unused label. Complete the browser flow for the intended workspace. The CLI saves the token locally. `--no-activate` preserves an existing default profile.
 
-Choose a local profile label. For a **new** label, run the following and complete the browser flow for the intended workspace. To reuse an existing profile, export its actual name and skip `token new`.
+```bash
+.venv/bin/modal token new --profile reader-lab --no-activate &&
+    export MODAL_PROFILE=reader-lab
+```
+
+**Existing CLI profile** · Reuse your saved login in this shell.
 
 ```bash
 export MODAL_PROFILE=reader-lab
-.venv/bin/modal token new --profile "$MODAL_PROFILE"
 ```
 
-Check the effective context in that terminal. The last two commands contact Modal and read metadata.
+**Check either choice.** The first command shows the local selection. The other two contact Modal. Keep the output private because it includes identifiers.
 
 ```bash
 .venv/bin/modal profile current
@@ -37,30 +80,64 @@ Check the effective context in that terminal. The last two commands contact Moda
 .venv/bin/modal environment list
 ```
 
-Record these names for the JSON you will create in Unit 3. Copy the local label into `modal.profile`, the **Workspace name** from `token info` into `modal.workspace`, and a listed environment name into `modal.environment`. Token info also displays IDs, so keep its output private.
+Expect your label, the intended `Workspace` name before the ID in parentheses and a row for your chosen environment. Record the first three names.
 
-Environment credentials such as `MODAL_TOKEN_ID` and `MODAL_TOKEN_SECRET` take precedence over stored profile values. Selecting a profile alone cannot switch an overriding credential pair. If the workspace differs, use a shell without unintended credential overrides (including Modal OAuth variables if configured), select the profile again and recheck the workspace before proceeding. You can diagnose this without printing credential values. [Modal configuration precedence](https://modal.com/docs/sdk/py/latest/config)
+Set the environment explicitly for Step 4, replacing `main` if needed.
+
+```bash
+reader_env=main
+```
+
+**Wrong workspace or login error?** Stop here. `MODAL_TOKEN_ID` and `MODAL_TOKEN_SECRET` can override stored settings. Injected `MODAL_OAUTH_*` credentials can conflict with token authentication. Use a shell without unintended overrides, select the saved profile again and recheck the workspace. Never print credential values. [Modal configuration](https://modal.com/docs/sdk/py/latest/config)
+
+**New terminal?** [Restore the session](09-recover-and-retain.md#restore-the-local-session). Before `profile.json` exists, repeat the existing-profile selection. Once it exists, recovery reads its label, which may still be a sample if editing was interrupted. Check the label against your worksheet, repeat the context checks and set `reader_env` again.
 
 ## 2. Obtain Hugging Face access to the pinned model
 
-Sign in as the person whose token the worker will use. Open the model page, review its terms, request access and wait for approval if needed. Gated access belongs to the individual HF account. In **Settings → Access Tokens**, create a read token or a fine-grained token permitted to download this gated repository. Use it as `HF_TOKEN` in step 4. Downloading weights for Modal requires repository access. Inference runs on Modal. [Llama model and access form](https://huggingface.co/meta-llama/Llama-3.2-3B-Instruct) · [Gated access](https://huggingface.co/docs/hub/en/models-gated) · [Token settings](https://huggingface.co/settings/tokens) · [Token scopes](https://huggingface.co/docs/hub/en/security-tokens)
+Sign in to Hugging Face and open [Llama 3.2 3B Instruct](https://huggingface.co/meta-llama/Llama-3.2-3B-Instruct). Review the terms, request access and wait until **your individual account** has approval. [Gated models](https://huggingface.co/docs/hub/en/models-gated) require this even when a teammate has access.
+
+Open [Settings → Access Tokens](https://huggingface.co/settings/tokens). Once the `HF_TOKEN` field is open in Step 4, create a [fine-grained token](https://huggingface.co/docs/hub/en/security-tokens) with read access to this repository and paste it there.
 
 ## 3. Select a W&B project and create a W&B API key
 
-Sign in to multi-tenant W&B through CoreWeave Forge. Open the project your team will use. To create one, open the global navigation, select **Projects → View all → Create new project**, choose the owning team, a compatible name and visibility, then create it. From its URL, `https://forge.coreweave.com/wandb/ENTITY/PROJECT`, copy the two path segments into `wandb.entity` and `wandb.project`. The project must already exist when CPU preflight lists readable projects. [Forge navigation and URLs](https://docs.coreweave.com/forge-whats-moved) · [Projects](https://docs.coreweave.com/products/wandb/track/project-page)
+Open W&B in [CoreWeave Forge](https://docs.coreweave.com/forge-whats-moved). Choose a project you can read and where you can create runs, log metrics and finish runs.
 
-Use an identity that can read the project and create, log to and finish runs there. In the Forge account selector, open the intended organization's settings and its **API Keys** tab to create a key. Personal keys, where permitted, are under **User settings → API keys**. Copy the full key, including its prefix, when it is shown. Use this W&B-compatible key as `WANDB_API_KEY` in step 4. The existing `wandb` SDK and API endpoint still work with Forge. Leave the SDK and endpoint settings as supplied. Preflight tests readability. Each execution stage needs to write and finish its run. [API key management](https://docs.coreweave.com/products/wandb/platform/hosting/iam/api-keys) · [Preflight implementation](../../experiment/reader_preflight.py)
+To [create a project](https://docs.coreweave.com/products/wandb/track/project-page), open global navigation, choose **Projects → View all → Create new project**, select the owning team, name and visibility, then create it.
+
+Open the project. For `https://forge.coreweave.com/wandb/my-wandb-team/agent-rl-lab`, record `my-wandb-team` and `agent-rl-lab`. The project must exist before [CPU preflight](../../experiment/reader_preflight.py).
+
+Use the account selector at upper right to open the correct organization's **API Keys** tab. Where permitted, personal keys are under **User settings → API keys**. When ready in Step 4, [create the key](https://docs.coreweave.com/products/wandb/platform/hosting/iam/api-keys) and copy it in full, including its prefix. Keep the lab's SDK settings.
 
 ## 4. Create the Secret in the exact Modal environment
 
-In the Modal dashboard, switch to the workspace and environment from step 1. Open **Secrets**, create a custom Secret with a permitted name (for example `reader-lab-credentials`), and add **both** `HF_TOKEN` and `WANDB_API_KEY` with their respective private values. You can reuse an existing compatible Secret you own if it already supplies the intended access. Save it and put only its name in `modal.secret`. The earlier operator instructions refer to the protected `agent-lightning-credentials` Secret. Leave that historical resource alone. [Modal Secrets](https://modal.com/docs/guide/secrets)
+Return to your Modal workspace. Select the environment matching `reader_env`.
 
-List Secret metadata in the selected environment (replace `main` if needed). Look for your exact name. This confirms visibility there. The remote workers will exercise the values.
+Open [Secrets](https://modal.com/docs/guide/secrets) and create a custom Secret such as `reader-lab-credentials`. Add `HF_TOKEN` from Step 2 and `WANDB_API_KEY` from Step 3. Save it.
+
+You can instead reuse a Secret you control there with both keys and the intended access.
 
 ```bash
-.venv/bin/modal secret list --env main
+.venv/bin/modal secret list --env "$reader_env"
 ```
 
-**Ready to fill in the profile** when the CLI reports the intended workspace, your Secret is visible in its environment, the token owner has model access and you know the existing W&B entity and project. For example, a project URL ending in `my-wandb-team/agent-rl-lab` supplies those two names. If a name is missing, check the selected account and environment before proceeding. Only later preflight and execution exercise the workers' read and write permissions.
+Find the exact Secret name and record it. If missing, check the workspace, environment and permissions before creating anything else.
 
-[Previous: Set up your workspace and preview the run](01-local-workspace.md) · [Optional practice](02-practice-plan.md) · [All units](../READER_TRAINING.md#itinerary) · [Next: Describe your run and set a budget](04-profile-and-allocation.md)
+## Check your work
+
+- [ ] The CLI label and authenticated workspace match the worksheet.
+- [ ] The selected environment lists your Secret.
+- [ ] The Hugging Face token owner has model approval.
+- [ ] The existing project URL confirms both W&B names.
+
+You've selected the accounts and destinations. Listing a Secret confirms visibility in that environment. How will you know the [workers](../../reader_app.py) can use it?
+
+| When | What you can verify |
+|---|---|
+| Unit 4 setup | The client checks the workspace and asks Modal to verify both required key names. |
+| Unit 4 preparation | The CPU worker downloads and checks the pinned model. |
+| Unit 5 preflight | A CPU worker reads model metadata and finds the project. |
+| Unit 6 execution | GPU stages log metrics and finish W&B runs. Check hosted history separately for delivery. |
+
+Keep your six names and your Unit 1 session folder for Unit 3.
+
+[Previous · Set up your workspace and preview the run](01-local-workspace.md) · [Optional practice](02-practice-plan.md) · [All units](../READER_TRAINING.md#itinerary) · [Next · Describe your run and set a budget](04-profile-and-allocation.md)

@@ -6,15 +6,15 @@ Read [AGENTS.md](../AGENTS.md), then the [project plan](PROJECT_PLAN.md). This f
 
 ## Resume here
 
-### Modal workshop overview awaiting owner review
+### Modal workshop overview integrated
 
-[PR #46](https://github.com/amulyaparthasarathy/agent-lightning-grpo-ppo/pull/46) on `docs/modal-workshop-overview` starts from main `000a2b3`. [Learner revision `4f03d04`](https://github.com/amulyaparthasarathy/agent-lightning-grpo-ppo/commit/4f03d0476e7ce505f755d40a48fe6a251b824dda) puts the eight units near the start of `docs/READER_TRAINING.md` and separates optional practice. Two diagrams show where the work runs and how 32 attempts feed one update. The overview distinguishes planning allowances from historical charges and explains what to collect after failure. Unit 7 supports diagnostics and individual traces. Comparing all paired cases still requires manual analysis.
+[PR #46](https://github.com/amulyaparthasarathy/agent-lightning-grpo-ppo/pull/46) merged into main at [`0d20762`](https://github.com/amulyaparthasarathy/agent-lightning-grpo-ppo/commit/0d20762d3fae7aacccd763432cc65db444e17607) after the owner approved [`9e0a2f2`](https://github.com/amulyaparthasarathy/agent-lightning-grpo-ppo/commit/9e0a2f2a0d099f5e7f88d966e2b25926042393d4). [Learner revision `4f03d04`](https://github.com/amulyaparthasarathy/agent-lightning-grpo-ppo/commit/4f03d0476e7ce505f755d40a48fe6a251b824dda) puts the eight units near the start of `docs/READER_TRAINING.md` and separates optional practice. Two diagrams show where the work runs and how 32 attempts feed one update. The overview distinguishes planning allowances from historical charges and explains what to collect after failure. Unit 7 supports diagnostics and individual traces. Comparing all paired cases still requires manual analysis.
 
 **Checks at `4f03d04`.** Verified the committed links, all 34 previous overview targets, 45 incoming links across 26 files, 39 previous outbound destinations and the eight-unit path. Inspected both Mermaid diagrams on GitHub at 1,440, 620 and 390 pixels. All five tables fit at those widths after shortening the itinerary and stage table. Checked currency, fragment navigation and the diagram controls. Compared the diagrams with the implementation and reconciled the sample budget, posted December 13 costs, scores and update counts against public records.
 
 On clean committed source, Python 3.12 ran the sample plan and validation with network transport blocked. Both returned the same plan fingerprint, six scheduled stages and no training admission. The Phase 2 checker passed 12 artifact hashes, 24 stage summaries, six runs and three contrasts. Whitespace checks passed. The continuation-only follow-up records this review. Tracked documentation affects the plan fingerprint.
 
-**Next action.** Owner review of PR #46. No known blocker. The assignment covers these two documentation files and opening the PR only. Leave it unmerged. No experiment provider calls, training, inference, private evidence review or first-time learner trial occurred. Existing retention and spending decisions are unchanged.
+**Scope of the overview review.** No experiment provider calls, training, inference, private evidence review or first-time learner trial occurred. Existing retention and spending decisions are unchanged.
 
 ### Modal Unit 6 and W&B integrated
 
