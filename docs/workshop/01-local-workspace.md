@@ -246,7 +246,7 @@ Each method runs 64 + 64 + 64 = 192 episodes. These are planned counts. They bec
 
 Both methods compare the observed reward with a reference to calculate an **advantage**, a measure of how much better or worse an attempt did than expected.
 
-**GRPO** uses the average reward of the four attempts at the same question. That gives it a reference without training a critic. If all four rewards are equal, their advantages are zero. See the [recorded example](../READER_QUALIFICATION_2026-12-13.md#measured-stage-outcomes).
+**GRPO** uses the average reward of the four attempts at the same question. That gives it a reference without training a critic. If all four rewards are equal, their advantages are zero. See the [recorded example](07-launch-and-monitor.md#connect-this-to-reinforcement-learning).
 
 **PPO-MC** uses a learned critic to predict the expected return given the history so far. That prediction is the reference. Training the critic takes the extra optimizer call.
 

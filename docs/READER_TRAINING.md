@@ -64,7 +64,7 @@ Follow the Modal route in this order. Run one operation, inspect its outcome and
 
 ## Configuration and evidence references
 
-<a name="read-the-effective-recipe"></a>[Effective training settings](workshop/training-settings.md) · [All 41 profile fields and example JSON](workshop/reader-profile.md) · <a name="what-the-reference-workflow-qualifies"></a>[Qualification, metrics and build limits](workshop/evidence-reference.md)
+<a name="read-the-effective-recipe"></a>[Effective training settings](workshop/training-settings.md) · [All 41 profile fields and example JSON](workshop/reader-profile.md) · <a name="what-the-reference-workflow-qualifies"></a>[Qualification, metrics and build limits](workshop/evidence-reference.md) · [Watch your run in W&B](workshop/watch-your-run-in-wandb.md)
 
 ### Section shortcuts
 
