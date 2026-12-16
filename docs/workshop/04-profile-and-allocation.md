@@ -144,12 +144,11 @@ check_preparation
 
 **Read the terminal summaries.** On first use, compare `plan_sha256` from `plan` and `validate`. They must match. Record the hash with your session folder. On repeat visits, only validation runs. Compare its hash with your record. The commit and tracked files, including Markdown, affect it.
 
-| CLI field | Expected |
-|---|---|
-| `valid`, `offline`, `source_clean` | All `true` |
-| `training_admissible` | `false` |
-| `ownership`, `availability` | Both `UNVERIFIED` |
-| `assets` | `not acquired/verified` |
+Check the rest of the CLI summary.
+
+- `valid`, `offline` and `source_clean` should all be `true`.
+- `training_admissible` should be `false` and `assets` should say `not acquired/verified`.
+- `ownership` and `availability` should both say `UNVERIFIED`. Planning contacted no providers.
 
 ### Inspect the saved plan
 
@@ -218,19 +217,19 @@ Compare the names and root with Step 1. The inspection prints the training allow
 
 **Predict** · Four of the six stages only evaluate the model. How many attempts use GPU time without an optimizer update?
 
-GRPO and PPO-MC train independent copies of the same starting model. Each method evaluates 64 questions before training and again after reloading the saved model. Each trains twice, with four attempts on each of eight questions per update.
+GRPO and PPO-MC train independent copies of the same starting model. Each method evaluates 64 questions before training and again after reloading the saved model. Each trains twice, with four attempts on each of eight questions per update. Each attempt is one episode.
 
-| Planned work | GRPO | PPO-MC | Both |
+| Count | GRPO | PPO-MC | Both |
 |---|---:|---:|---:|
-| Training episodes | 64 | 64 | 128 |
-| Evaluation episodes | 128 | 128 | 256 |
-| All episodes | 192 | 192 | 384 |
+| Train<br>episodes | 64 | 64 | 128 |
+| Eval<br>episodes | 128 | 128 | 256 |
+| All<br>episodes | 192 | 192 | 384 |
 | Actor calls | 2 | 2 | 4 |
 | Critic calls | 0 | 2 | 2 |
 
 Each method makes two optimizer calls for its actor, the model choosing tokens. PPO-MC also makes two for its critic, which predicts reward. The 256 evaluation episodes use GPU inference to generate answers with no optimizer calls.
 
-**Does evaluation cost two-thirds of the GPU budget because it accounts for 256 of 384 episodes?** Episode counts alone can't tell you. Answer lengths vary and training also computes gradients and updates weights. Compare measured stage durations and billed rates to estimate the split.
+**If 256 of 384 episodes are evaluations, do they account for two-thirds of GPU spending?** Episode counts alone can't tell you. Answer lengths vary and training also computes gradients and updates weights. Compare measured stage durations and billed rates to estimate the split.
 
 ## If a check fails
 

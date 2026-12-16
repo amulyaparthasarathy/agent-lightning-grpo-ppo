@@ -24,8 +24,9 @@ flowchart TD
     S -->|Keys| P["CPU preparation<br/>and preflight"]
     S -->|Keys| G["GPU stage workers"]
     P -->|Model access| H["Hugging Face"]
-    P -->|Read project| B["Weights & Biases"]
-    G -->|Log runs| B
+    P --->|Read project| B["W&B"]
+    G --->|Log runs| B
+    H ~~~ B
 ```
 
 Hugging Face hosts the model files. Modal runs the model. Weights & Biases (W&B) records metrics you can inspect during the run. The CPU supervisor schedules GPU stages separately. It does not receive this Secret.
