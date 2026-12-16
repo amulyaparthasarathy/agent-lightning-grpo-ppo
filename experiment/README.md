@@ -75,7 +75,7 @@ For Llama, the vLLM parser is `llama3_json`; the template is vendored from vLLM 
 
 ## 3. Set up the local client and credentials
 
-Follow the [root README local setup](../README.md#2-local-client-setup) and [current validation path](../VALIDATION.md#current-clean-start-path): clone with authorized private-repository access, use Python 3.12 and `uv sync --locked`, run the offline suite, and select your own Modal workspace/environment and W&B entity. The lab supplies no Dev Container configuration. Existing host/container paths and authentication mounts are environment-specific. Keep any container-wide environment separate from the repository `.venv`; never copy `.venv` across architectures.
+Follow the [root README local setup](../docs/PROJECT_HISTORY.md#2-local-client-setup) and [current validation path](../VALIDATION.md#current-clean-start-path): clone with authorized private-repository access, use Python 3.12 and `uv sync --locked`, run the offline suite, and select your own Modal workspace/environment and W&B entity. The lab supplies no Dev Container configuration. Existing host/container paths and authentication mounts are environment-specific. Keep any container-wide environment separate from the repository `.venv`. Never copy `.venv` across architectures.
 
 The remote Secret `agent-lightning-credentials` supplies approved HF read access and W&B write access. Configure it explicitly in the selected environment without overwriting an existing Secret. Local `.env` staging is optional and is not automatically loaded. See [credential handling](../VALIDATION.md#2-credentials-optional-local-env-named-remote-secret). CUDA, Torch, VERL and model weights belong to the separate remote runtime.
 

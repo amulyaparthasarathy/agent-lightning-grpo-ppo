@@ -1,8 +1,10 @@
-# Workshop 5 · Create storage and prepare model and data
+<a name="workshop-5--create-storage-and-prepare-model-and-data"></a>
 
-**Modal route** · [Itinerary](../READER_TRAINING.md#itinerary) · [Choose Modal or Tinker](choose-your-route.md)
+# Prepare the model and questions
 
-Use your funded allocation, clean checkout and local Bash client from Workshop 4. You need the selected `MODAL_PROFILE`, `reader_profile`, `reader_dir` and `prep_plan`. If the terminal changed, [restore the session](09-recover-and-retain.md#restore-the-local-session). By the end, your own Volume will hold the pinned model and fixed task files, and you will have inspected a local manifest that identifies them.
+**[Run on Modal](../READER_TRAINING.md)** · Unit 4 of 8 · Next: [Check that everything is ready](06-bind-and-preflight.md)
+
+Use your funded allocation, clean checkout and local Bash client from Unit 3. You need the selected `MODAL_PROFILE`, `reader_profile`, `reader_dir` and `prep_plan`. If the terminal changed, [restore the session](09-recover-and-retain.md#restore-the-local-session). By the end, your own Volume will hold the pinned model and fixed task files, and you will have inspected a local manifest that identifies them.
 
 The **Volume** is persistent storage shared by the workers. The **registry** is a Modal Dict, a key/value store for reservations, call identities and progress. All commands on this page run in your local terminal. The `prepare` command submits the download and preparation work to Modal.
 
@@ -36,7 +38,7 @@ reader status --plan "$prep_plan"
 
 Run status and collection interactively. A shell using `set -e` can exit on an expected 2 before you read the report.
 
-Repeat that read-only provider query until `operations.prepare.result.status` is `completed`. Exit 2 with JSON is expected because the six GPU stages are still incomplete. An error message in place of JSON needs diagnosis. For an access error check the approved HF identity and Secret in Workshop 3. Once preparation succeeds, collect into a fresh local directory.
+Repeat that read-only provider query until `operations.prepare.result.status` is `completed`. Exit 2 with JSON is expected because the six GPU stages are still incomplete. An error message in place of JSON needs diagnosis. For an access error check the approved HF identity and Secret in Unit 2. Once preparation succeeds, collect into a fresh local directory.
 
 ```bash
 reader collect --plan "$prep_plan" --out "$reader_dir/prepared"
@@ -76,8 +78,8 @@ Expect `meta-llama/Llama-3.2-3B-Instruct`, revision `0cb88a4f764b7a12671c53f0838
 | `eval_main.parquet` | 64 | The fixed baseline and checkpoint-evaluation cases for both algorithms |
 | `eval_smoke.parquet` | 8 | Separate small evaluation panel retained in the assets; this six-stage workflow evaluates the 64-case panel |
 
-In the manifest, each panel also has ordered `case_ids`. Preparation checks the split boundaries and the JSONL/Parquet copies. For the calculator, the agent sees `question`; the expected `result` stays with the verifier. A local manifest is a description of prepared inputs. The next workshop rechecks the actual bytes on the Volume before admitting training.
+In the manifest, each panel also has ordered `case_ids`. Preparation checks the split boundaries and the JSONL/Parquet copies. For the calculator, the agent sees `question`. The expected `result` stays with the verifier. A local manifest is a description of prepared inputs. Unit 5 rechecks the actual bytes on the Volume before admitting training.
 
-**Ready to bind** when preparation completed, collection has no download errors, and the manifest's model identity and four panel counts match these expectations. Keep the manifest, prepared files and source revision together through the remaining workshops.
+**Ready to bind** when preparation completed, collection has no download errors, and the manifest's model identity and four panel counts match these expectations. Keep the manifest, prepared files and source revision together through the remaining units.
 
-[Previous](04-profile-and-allocation.md) · [Workshop index](../READER_TRAINING.md) · [Next](06-bind-and-preflight.md)
+[Previous: Describe your run and set a budget](04-profile-and-allocation.md) · [All units](../READER_TRAINING.md#itinerary) · [Next: Check that everything is ready](06-bind-and-preflight.md)

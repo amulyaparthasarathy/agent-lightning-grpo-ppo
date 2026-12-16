@@ -1,8 +1,10 @@
-# Workshop 3 · Configure Modal, Hugging Face and W&B
+<a name="workshop-3--configure-modal-hugging-face-and-wb"></a>
 
-**Modal route** · [Itinerary](../READER_TRAINING.md#itinerary) · [Choose Modal or Tinker](choose-your-route.md)
+# Connect your Modal, Hugging Face and W&B accounts
 
-Continue here from [Workshop 1](01-local-workspace.md) to run the experiment in your own environment. Workshop 2 is an optional rehearsal. Use a provider browser for account actions and the local Bash terminal at the checkout root for the locked Modal client. You will select or create provider identities and a W&B project and configure a Secret. This page submits no worker. Fresh-account access, capacity and charges depend on your providers. The steps below follow their published documentation. Keep the session directory printed in Workshop 1 for Workshop 4. If you changed terminals, [restore the local session](09-recover-and-retain.md#restore-the-local-session).
+**[Run on Modal](../READER_TRAINING.md)** · Unit 2 of 8 · Next: [Describe your run and set a budget](04-profile-and-allocation.md)
+
+Continue here from [Unit 1](01-local-workspace.md) to run the experiment in your own environment. You can skip the optional practice page. Use a provider browser for account actions and the local Bash terminal at the checkout root for the locked Modal client. You will select or create provider identities and a W&B project and configure a Secret. This page submits no worker. Fresh-account access, capacity and charges depend on your providers. The steps below follow their published documentation. Keep the session folder printed in Unit 1 for Unit 3. If you changed terminals, [restore the local session](09-recover-and-retain.md#restore-the-local-session).
 
 A Modal **workspace** is the account space that owns and pays for resources. An **environment** is a named namespace inside it. A **Secret** is a named set of private key/value pairs that Modal can inject into a worker. Keep these three destinations straight.
 
@@ -35,7 +37,7 @@ Check the effective context in that terminal. The last two commands contact Moda
 .venv/bin/modal environment list
 ```
 
-Record these names for the JSON you will create in Workshop 4. Copy the local label into `modal.profile`, the **Workspace name** from `token info` into `modal.workspace`, and a listed environment name into `modal.environment`. Token info also displays IDs, so keep its output private.
+Record these names for the JSON you will create in Unit 3. Copy the local label into `modal.profile`, the **Workspace name** from `token info` into `modal.workspace`, and a listed environment name into `modal.environment`. Token info also displays IDs, so keep its output private.
 
 Environment credentials such as `MODAL_TOKEN_ID` and `MODAL_TOKEN_SECRET` take precedence over stored profile values. Selecting a profile alone cannot switch an overriding credential pair. If the workspace differs, use a shell without unintended credential overrides (including Modal OAuth variables if configured), select the profile again and recheck the workspace before proceeding. You can diagnose this without printing credential values. [Modal configuration precedence](https://modal.com/docs/sdk/py/latest/config)
 
@@ -61,4 +63,4 @@ List Secret metadata in the selected environment (replace `main` if needed). Loo
 
 **Ready to fill in the profile** when the CLI reports the intended workspace, your Secret is visible in its environment, the token owner has model access and you know the existing W&B entity and project. For example, a project URL ending in `my-wandb-team/agent-rl-lab` supplies those two names. If a name is missing, check the selected account and environment before proceeding. Only later preflight and execution exercise the workers' read and write permissions.
 
-[Previous](01-local-workspace.md) · [Optional practice](02-practice-plan.md) · [Workshop index](../READER_TRAINING.md) · [Next](04-profile-and-allocation.md)
+[Previous: Set up your workspace and preview the run](01-local-workspace.md) · [Optional practice](02-practice-plan.md) · [All units](../READER_TRAINING.md#itinerary) · [Next: Describe your run and set a budget](04-profile-and-allocation.md)

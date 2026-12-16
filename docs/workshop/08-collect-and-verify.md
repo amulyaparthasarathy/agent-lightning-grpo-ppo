@@ -1,8 +1,10 @@
-# Workshop 8 · Collect evidence and verify independent reload
+<a name="workshop-8--collect-evidence-and-verify-independent-reload"></a>
 
-**Modal route** · [Itinerary](../READER_TRAINING.md#itinerary) · [Choose Modal or Tinker](choose-your-route.md)
+# Read your results
 
-At the repository root use the same local Bash client, profile and `train_plan`. You need a fresh output directory and the completed or partial allocation you inspected in Workshop 7. If needed, [restore the session](09-recover-and-retain.md#restore-the-local-session). Collection reads provider storage and writes a bounded local copy. It submits no training stage. By the end you should be able to point to your actual optimizer calls, a real agent/tool interaction and the checkpoint identity used by a separate evaluation worker.
+**[Run on Modal](../READER_TRAINING.md)** · Unit 7 of 8 · Next: [Recover, stop and clean up](09-recover-and-retain.md)
+
+At the repository root use the same local Bash client, profile and `train_plan`. You need a fresh output directory and the completed or partial allocation you inspected in Unit 6. If needed, [restore the session](09-recover-and-retain.md#restore-the-local-session). Collection reads provider storage and writes a bounded local copy. It submits no training stage. By the end you should be able to point to your actual optimizer calls, a real agent/tool interaction and the checkpoint identity used by a separate evaluation worker.
 
 ## 1. Bring the evidence home
 
@@ -133,4 +135,4 @@ Use timestamps and span identities when reading the full JSONL file: records are
 
 Your completion note should distinguish three conclusions: **operational completion**, **observed agent/tool integration**, and **learning or behavior**. For example, a run may complete all six stages and reload both checkpoints while GRPO has no informative reward groups. Preserve all three observations rather than reducing them to a single success label. Proceed to the retention page with the tested source, both plan identities, your collection and the native checkpoint locations recorded.
 
-[Previous](07-launch-and-monitor.md) · [Workshop index](../READER_TRAINING.md) · [Next](09-recover-and-retain.md)
+[Previous: Launch training and watch it](07-launch-and-monitor.md) · [All units](../READER_TRAINING.md#itinerary) · [Next: Recover, stop and clean up](09-recover-and-retain.md)

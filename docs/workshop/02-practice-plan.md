@@ -1,28 +1,87 @@
-# Optional Workshop 2 · Make and inspect an offline practice plan
+<a name="optional-workshop-2--make-and-inspect-an-offline-practice-plan"></a>
 
-**Modal route** · [Itinerary](../READER_TRAINING.md#itinerary) · [Choose Modal or Tinker](choose-your-route.md)
+# Practice without an account
 
-Use the same local Bash terminal, repository root and reader session from [Workshop 1](01-local-workspace.md#3-create-the-local-reader-session). This optional exercise runs without accounts, downloads or a GPU. You can skip it and continue directly to [Workshop 3](03-provider-accounts.md) for cloud execution. A **profile** supplies values to the client. A **plan** is the client's saved description of the proposed work. Predict whether a plan with example identities and no prepared files can start training.
+**[Run on Modal](../READER_TRAINING.md)** · Optional practice · Continue the route: [Connect your Modal, Hugging Face and W&B accounts](03-provider-accounts.md)
 
-## 1. Save a plan for the calculator
+How much work will the trainer do? Predict the workload from your Unit 1 plan, then switch tasks and see which parts of the plan change.
 
-Use the directory printed in Workshop 1, for example `.local/reader-Ab12Cd`. Its saved practice profile is a copy of the committed calculator template. The `reader` function always passes the currently selected profile to the client. Select the fixture copy explicitly so this rehearsal does not change your real allocation if you return later.
+| Time | Cost | Accounts |
+|---|---|---|
+| About 5 minutes for the commands, plus reading time | None | None |
+
+**What you will do**
+
+- Read the facts a plan records about a run
+- Predict the number of episodes and optimizer calls, then check your prediction
+- Plan a second task in a throwaway folder
+- Change one setting and watch the plan's fingerprint change
+
+**Before you begin**
+
+- [Unit 1](01-local-workspace.md) completed, with its terminal still open. If you closed it, follow [Restore the local session](09-recover-and-retain.md#restore-the-local-session) first.
+
+**You can repeat this page as often as you like.** It reuses the Unit 1 plan and creates a fresh folder for the second task. Nothing here changes your session's run configuration, so you can return to it at any point in the route.
+
+<a name="1-save-a-plan-for-the-calculator"></a>
+
+## Step 1: Read the plan from Unit 1
+
+Define a practice shortcut. It runs the client with the sample configuration in whichever folder you name, and it leaves your `reader` shortcut alone.
 
 ```bash
-reader_profile="$reader_dir/practice-profile.json"
-reader plan --out "$reader_dir/practice-plan.json"
-reader validate --plan "$reader_dir/practice-plan.json"
+practice() { local dir="$1"; shift; .venv/bin/python scripts/reader_training.py "$@" --profile "$dir/practice-profile.json"; }
+test -f "$reader_dir/practice-plan.json" || practice "$reader_dir" plan --out "$reader_dir/practice-plan.json"
+practice "$reader_dir" validate --plan "$reader_dir/practice-plan.json"
 ```
 
-Compare the two printed `plan_sha256` values. Each is a fingerprint of the entire plan. They should match, with `valid: true`, `offline: true`, `training_admissible: false` and `UNVERIFIED` ownership and availability. A fixture is example input that the client refuses to submit. If the source or profile changed, check the commit and profile before making a fresh plan. Preserve earlier files. If you lost the terminal, [restore the session](09-recover-and-retain.md#restore-the-local-session).
+The second line creates the plan only if it is missing. The client never overwrites a saved plan.
 
-## 2. Read what the client scheduled
+**Expected output.** The same block you saw in Unit 1, with `valid: true` and the same `plan_sha256`.
 
-Open `practice-plan.json` inside the printed session directory in your editor. Find `source.commit` (the revision from Workshop 1), `task_identity.name` (`calculator-v1`) and `assets` (`null`). In `jobs`, find one entry for each algorithm. Look for `run_seed: 9001`, `steps: 2` and three entries in `stages` on each job. A seed initializes the random streams the recipe uses for question order, sampling and optimization. The pinned model, tokenizer and tool parser are shared. The profile lets you choose a supported task and allocation. It has no fields for selecting an arbitrary learning rate, model family or update count. [Model and workload settings](training-settings.md#model-episodes-and-updates)
+<a name="2-read-what-the-client-scheduled"></a>
 
-## 3. Predict the work without a model
+Now print the facts the plan records.
 
-A rollout is one attempt at a question, including tool calls and the final answer. For each algorithm, baseline and reload each score 64 cases once. Each training step collects eight questions with four attempts per question. Before running the calculation, predict how many episodes and optimizer calls a completed job would record. [One calculator episode](../learning/02-follow-one-calculator-task.md)
+```bash
+.venv/bin/python - "$reader_dir/practice-plan.json" <<'PY'
+import json
+import sys
+from pathlib import Path
+
+plan = json.loads(Path(sys.argv[1]).read_text())
+print("source commit:", plan["source"]["commit"])
+print("task:", plan["task_identity"]["name"])
+print("prepared model and data:", plan["assets"])
+for job in plan["jobs"]:
+    shared = job["seed_streams"]["paired_question_order"]
+    print(job["algorithm"], "| run seed", job["run_seed"], "| question-order seed", shared)
+PY
+```
+
+**Expected output.** Your commit can differ.
+
+```text
+source commit: f5bcf15a43ef6b692374d16014174449a74715a4
+task: calculator-v1
+prepared model and data: None
+grpo-matched-v2 | run seed 9001 | question-order seed 1028282608
+ppo-mc-matched-v2 | run seed 9001 | question-order seed 1028282608
+```
+
+**What this shows.**
+
+- The plan is tied to one commit of the source. That is the commit you checked in Unit 1.
+- No model or data has been prepared, which is one reason this plan cannot train.
+- Both methods share one question-order seed, so they are scheduled the same batches of training questions. Open the file and look under `seed_streams` to see that every other random stream differs between the two methods.
+
+The run configuration lets you choose a supported task, your accounts and your spending limits. It has no field for the learning rate, the model family or the number of training updates. Those are fixed by the recipe. See [Training settings](training-settings.md#model-episodes-and-updates).
+
+<a name="3-predict-the-work-without-a-model"></a>
+
+## Step 2: Predict the workload
+
+Predict the number of episodes, actor optimizer calls and critic optimizer calls for each method. Use what you know from Unit 1. Baseline and the final evaluation each score 64 questions once. Each of the two training updates collects four attempts on each of eight questions.
 
 ```bash
 .venv/bin/python - "$reader_dir/practice-plan.json" <<'PY'
@@ -41,17 +100,135 @@ for job in plan["jobs"]:
 PY
 ```
 
-Expected for either template:
+**Expected output.**
 
 ```text
 grpo-matched-v2 episodes 192 actor 2 critic 0
 ppo-mc-matched-v2 episodes 192 actor 2 critic 2
 ```
 
-Each algorithm accounts for 64 + 2 × 8 × 4 + 64 = 192 episodes. Both train the actor (the policy that chooses actions). Only PPO-MC also trains a critic to predict returns. These counts assume all six stages complete. The plan itself has run zero episodes. [GRPO groups](../learning/04-grpo-step-by-step.md) · [PPO-MC critic](../learning/05-ppo-mc-step-by-step.md)
+Each method accounts for 64 + 2 × 8 × 4 + 64 = 192 episodes. The `actor` and `critic` columns count planned optimizer calls. No episodes have run.
 
-**Try the second task.** Create a separate session using [Workshop 1's session block](01-local-workspace.md#3-create-the-local-reader-session), changing just its template assignment to `reader_template=examples/reader-profile.asset.synthetic.json`. Then repeat steps 1–3 here. Expect `asset-status-v1` and `lookup_asset` in the task identity, the same printed counts and a matching pair of hashes for that task. To continue with the calculator, [restore its printed session directory](09-recover-and-retain.md#restore-the-local-session).
+## Step 3: Plan a second task
 
-**Offline finish.** You can stop with the saved plan, its matching validation hash and your prediction. For a local change to the calculator example, try the [scripted asset exercise](../TASK_ADAPTATION.md#run-the-local-checks). Continue to Workshop 3 only to set up a reader-funded allocation.
+The lab ships a second task. Instead of a calculator, the agent looks up the status of an asset. Plan it in a new throwaway folder.
 
-[Previous](01-local-workspace.md) · [Workshop index](../READER_TRAINING.md) · [Next](03-provider-accounts.md)
+```bash
+practice_dir=$(mktemp -d .local/practice-XXXXXX)
+cp examples/reader-profile.asset.synthetic.json "$practice_dir/practice-profile.json"
+practice "$practice_dir" plan --out "$practice_dir/practice-plan.json"
+practice "$practice_dir" validate --plan "$practice_dir/practice-plan.json"
+printf 'Practice folder: %s\n' "$practice_dir"
+```
+
+**Expected output.** Two matching summary blocks, then the folder name. The last six characters are random.
+
+```text
+Practice folder: .local/practice-xr8Mho
+```
+
+Each time you repeat this step you get a new folder, so it never collides with an earlier plan.
+
+Print the task and the schedule.
+
+```bash
+.venv/bin/python - "$practice_dir/practice-plan.json" <<'PY'
+import json
+import sys
+from pathlib import Path
+
+plan = json.loads(Path(sys.argv[1]).read_text())
+print("task:", plan["task_identity"]["name"])
+for job in plan["jobs"]:
+    print(job["algorithm"], "updates", job["steps"], "stages", len(job["stages"]))
+PY
+```
+
+**Expected output.**
+
+```text
+task: asset-status-v1
+grpo-matched-v2 updates 2 stages 3
+ppo-mc-matched-v2 updates 2 stages 3
+```
+
+## Step 4: See what changes a fingerprint
+
+Change one setting in the throwaway configuration, then plan again to a new file.
+
+```bash
+.venv/bin/python - "$practice_dir/practice-profile.json" <<'PY'
+import json
+import sys
+from pathlib import Path
+
+path = Path(sys.argv[1])
+profile = json.loads(path.read_text())
+profile["attempt"] = 2
+path.write_text(json.dumps(profile, indent=2) + "\n")
+print("attempt is now", profile["attempt"])
+PY
+practice "$practice_dir" plan --out "$practice_dir/changed-plan.json"
+```
+
+Compare this summary with the one from Step 3.
+
+| Fingerprint | Step 3 | After the change |
+|---|---|---|
+| `configuration_sha256` | `74963ccd…` | `a9ec2446…` |
+| `plan_sha256` | `c75a38a7…` | `a72d9010…` |
+| `source_sha256` | `b4634725…` | `b4634725…` |
+
+Your values can differ from these. Changing the configuration changes both the configuration and plan fingerprints. You did not change the source, so its fingerprint stayed the same.
+
+Now ask the client to check the first plan against the changed configuration.
+
+```bash
+practice "$practice_dir" validate --plan "$practice_dir/practice-plan.json"
+```
+
+**Expected output.**
+
+```text
+ERROR: Configuration changed; regenerate plan
+```
+
+An exit code of `2` is expected here. A plan is valid only for the exact source and configuration that produced it. When you later hold a trained model, its plan tells you which code and which settings made it.
+
+## Connect this to reinforcement learning
+
+Both tasks have the same schedule. Each method has 192 planned episodes and two training updates. That means two actor optimizer calls for each method and two critic optimizer calls for PPO-MC alone.
+
+**Interpret.** When you switched tasks, did you change the starting policy, the environment or the learning method?
+
+<details>
+<summary>Answer</summary>
+
+The **environment**. In reinforcement learning the environment is everything the agent acts on and is scored by. Here that is the questions, the tool the agent can call and the scorer that turns a final answer into a reward.
+
+Both tasks use the same starting pretrained model. Its **policy** assigns probabilities to the next token given the history. Different questions and tool instructions can change those probabilities even with the same weights. The **learning methods** did not change either. Each method keeps its training settings when you switch tasks.
+
+That separation is what lets you reuse a training pipeline on a new problem. [Adapt the agent to a different tool](../TASK_ADAPTATION.md) shows exactly which files define the environment. [Chapter 2](../learning/02-follow-one-calculator-task.md) follows one episode through it.
+
+</details>
+
+## Check your work
+
+- [ ] Step 1 printed the same `plan_sha256` you saw in Unit 1
+- [ ] Your workload prediction matched the output of Step 2, or you can explain the difference
+- [ ] Step 3 printed `task: asset-status-v1`
+- [ ] Step 4 ended with `Configuration changed; regenerate plan`
+
+## Clean up
+
+Check that `practice_dir` still names the temporary `.local/practice-` folder printed in Step 3. Remove only that folder. Keep your `.local/reader-` session folder.
+
+```bash
+rm -r "$practice_dir"
+```
+
+## Next steps
+
+**Continue the route** · [Connect your Modal, Hugging Face and W&B accounts](03-provider-accounts.md)
+
+Or stop here. For more local practice, try the [scripted asset exercise](../TASK_ADAPTATION.md#run-the-local-checks).

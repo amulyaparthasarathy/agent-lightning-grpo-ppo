@@ -38,7 +38,7 @@ Where a route enables W&B, it hosts the training and evaluation history alongsid
 
 | Route | Existing tracking behavior | Reader action |
 |---|---|---|
-| Modal short workshop | Stage metrics are sent to the writable W&B project configured for the allocation. W&B credentials are part of this route's setup. | Match stage IDs to the plan and inspect local collected records. Collection verifies local logging evidence; independent hosted-history readback is a separate check. Follow [Workshop 8](workshop/08-collect-and-verify.md#3-decide-what-the-result-establishes). |
+| Modal short workshop | Stage metrics are sent to the writable W&B project configured for the allocation. W&B credentials are part of this route's setup. | Match stage IDs to the plan and inspect local collected records. Collection verifies local logging evidence. Independent hosted-history readback is a separate check. Follow [Unit 7](workshop/08-collect-and-verify.md#3-decide-what-the-result-establishes). |
 | Tinker short workshop | The client retains local JSONL journals and result files. W&B is not required and the short runner does not automatically upload its history. | Use the [episode inspector](workshop/tinker-calculator.md#7-read-the-paired-result-and-trace-one-episode). The learning-study guide explains retrospective import and separately approved synchronization. |
 | Tinker learning study | The durable local journal supplies an optional W&B synchronization package. The completed seed-101 histories passed hosted readback. | Preview locally before upload and follow the [existing synchronization procedure](workshop/tinker-learning-study.md#collect-and-compare-the-terminal-policies). The current hosted study fixes the original lab account and W&B destination; new learner destinations remain an implementation gap. |
 
@@ -50,7 +50,7 @@ W&B synchronization does not resume training. Keep the model's saved state, the 
 
 For a new learner, the committed examples above are sufficient. For your own completed run, restore the environment and paths from its workshop before using its inspector.
 
-**Modal:** [Workshop 8's actual-interaction exercise](workshop/08-collect-and-verify.md#follow-one-of-your-actual-agent-interactions) checks a collected trace hash and prints the linked model action, tool result, model continuation and scored episode. Use the previously collected files. Its earlier `reader collect` step reads provider storage and is a separate operation. Modal trace rows are nested spans written when operations finish; concatenating file rows is not a chronological transcript.
+**Modal:** [Unit 7's actual-interaction exercise](workshop/08-collect-and-verify.md#follow-one-of-your-actual-agent-interactions) checks a collected trace hash and prints the linked model action, tool result, model continuation and scored episode. Use the previously collected files. Its earlier `reader collect` step reads provider storage and is a separate operation. Modal trace rows are nested spans written when operations finish. Concatenating file rows is not a chronological transcript.
 
 **Tinker short workshop:** with `PY` and `ATTEMPT` set as in [Step 7](workshop/tinker-calculator.md#7-read-the-paired-result-and-trace-one-episode), the existing command reads a retained attempt:
 

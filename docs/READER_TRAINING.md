@@ -2,11 +2,11 @@
 
 **Modal route.** Start with [Choose your training route](workshop/choose-your-route.md) if you are deciding between providers. Continue here to operate the Agent Lightning, VERL and vLLM stack on Modal, or follow [Run on Tinker](workshop/tinker-calculator.md) for hosted Qwen LoRA training. Both methods are live-qualified on the calculator panel. Each route has its own client setup, account requirements, plans and recovery commands.
 
-**Start with [Workshop 1 · Prepare the local workspace](workshop/01-local-workspace.md), then follow Workshops 3–9.** You will create your own training allocation, prepare a model and calculator tasks, measure a baseline, train, and inspect an independent evaluation of the saved weights. The instructions assume basic Python and a Unix terminal, with the reinforcement-learning explanations linked when they become useful.
+**Start with [Unit 1 · Set up your workspace and preview the run](workshop/01-local-workspace.md), then follow Units 2 to 8.** You will create your own training allocation, prepare a model and calculator tasks, measure a baseline, train, and inspect an independent evaluation of the saved weights. The instructions assume basic Python and a Unix terminal, with the reinforcement-learning explanations linked when they become useful.
 
 The recipe pairs group relative policy optimization (GRPO) and a Monte Carlo form of proximal policy optimization (PPO-MC) using the same pinned Llama 3.2 3B Instruct model. Each algorithm gets a 64-case baseline, two training updates and a separate 64-case checkpoint evaluation. A supervisor schedules the six stages on one GPU lane. You will use the existing public reader client throughout. The [eight chapters](learning/README.md) explain the mechanics and measured results.
 
-**Workshop 2 is optional.** It lets you inspect a local practice plan and predict the workload before using accounts. The cloud path includes the session setup it needs in Workshop 1 and works without completing that exercise.
+**The practice page is optional.** It reuses the plan from Unit 1 for a workload prediction and a second task. The cloud path does not depend on it.
 
 ## What a completed workshop gives you
 
@@ -30,37 +30,37 @@ The [historical calculator qualification](READER_QUALIFICATION_2026-11-19.md) an
 
 Bring Bash on Linux or WSL2 (an existing Unix Workbench works), Git, uv, an editor, and network access for the initial clone and uncached packages or Python 3.12. A local GPU is not required. The client setup stays separate from the remote CUDA/training stack.
 
-For this Modal route, you also need a workspace with GPU access, individual access to the gated Hugging Face model, a writable W&B project, and a budget covering compute, builds, collection and retention. The example $148 allocation is a planning worksheet. It grants no spending authority and sets no provider cap. Workshops 3–4 connect your account names and resource choices to that allocation before setup creates anything. Tinker uses its own account and local evidence files; the Modal/Hugging Face/W&B credential setup below is not a prerequisite for that route.
+For this Modal route, you also need a workspace with GPU access, individual access to the gated Hugging Face model, a writable W&B project, and a budget covering compute, builds, collection and retention. The example $148 allocation is a planning worksheet. It grants no spending authority and sets no provider cap. Units 2 and 3 connect your account names and resource choices to that allocation before setup creates anything. Tinker uses its own account and local evidence files. The Modal/Hugging Face/W&B credential setup below is not a prerequisite for that route.
 
 ## Limits to understand before starting
 
 - The reference reader supports the pinned Llama model, two updates and one GPU stage at a time. New Volume v2 storage was observed in the workshop qualification. Multiple concurrent GPU writers and parallel multi-seed execution remain unqualified; Volume v2 alone does not change the supervisor's single-lane schedule.
-- Native actor and critic checkpoints contain training state, but this Modal workshop qualifies independent evaluation reload. It does not demonstrate resumed optimizer-state training. Terminal-session recovery in Workshop 9 recovers the existing allocation's status and evidence.
+- Native actor and critic checkpoints contain training state, but this Modal workshop qualifies independent evaluation reload. It does not demonstrate resumed optimizer-state training. Terminal-session recovery in Unit 8 recovers the existing allocation's status and evidence.
 - The image build used normal provider caches. A completely cold build of every parent layer, fresh-account access and future capacity are not established by a previous success. Build failures and retained storage can incur costs.
 - One seed, two updates and a reused evaluation panel establish the workflow. They do not establish reliable improvement, generalization or a ranking of Modal against Tinker. The routes use different base models and trainable parameters.
 
 See the [route comparison](workshop/choose-your-route.md) for the alternatives and the [qualification reference](workshop/evidence-reference.md) for source-bound measurements.
 
-After client installation, the optional practice plan runs without network access. The separate [asset exercise](TASK_ADAPTATION.md#run-the-local-checks) installs a locked CPU environment and uses local sockets. Neither is a requirement for the cloud route.
+After client installation, the Unit 1 preview and optional practice page work offline. The separate [asset exercise](TASK_ADAPTATION.md#run-the-local-checks) installs a locked CPU environment and uses local sockets. You can skip both the practice page and the asset exercise on the cloud route.
 
 ## Itinerary
 
 Follow the Modal route in this order. Run one operation, inspect its outcome and continue at the page's completion checkpoint. `submitted` means the provider accepted work, not that it finished. The Tinker route has a [separate itinerary](workshop/tinker-calculator.md#itinerary); do not combine its plans or commands with this reader client.
 
-| Workshop | What you do | What you inspect before continuing |
+| Unit | What you do | What you inspect before continuing |
 |---|---|---|
-| <a name="client-and-source"></a>[1 · Prepare the local workspace](workshop/01-local-workspace.md) | Open a full checkout, install the client and create a local session | Clean commit identity, working client help and saved session directory |
-| <a name="configure-a-reader-owned-allocation"></a>[3 · Configure Modal, Hugging Face and W&B](workshop/03-provider-accounts.md) | Select your accounts, project and Secret | Effective Modal workspace/environment, model access and exact project names |
-| <a name="5-fill-in-the-reader-json"></a>[4 · Complete the reader profile and review the allocation](workshop/04-profile-and-allocation.md) | Fill in your configuration and validate the preparation plan | Matching plan hashes, selected resources and reviewed bounds |
-| <a name="create-storage-and-prepare-the-model-and-data"></a>[5 · Create storage and prepare model and data](workshop/05-prepare-assets.md) | Create fresh storage and submit CPU preparation | Completed preparation and the returned model/data manifest |
-| <a name="bind-actual-inputs-preflight-then-launch"></a>[6 · Bind the asset manifest and pass preflight](workshop/06-bind-and-preflight.md) | Bind the actual files and verify them remotely | New plan identity, training admission and passing preflight receipt |
-| [7 · Launch and monitor the six-stage workflow](workshop/07-launch-and-monitor.md) | Submit both algorithms and follow baseline, training and reload | Supervisor progress, actual stage outcomes and recorded work |
-| <a name="find-your-outputs-and-interpret-the-result"></a>[8 · Collect evidence and verify independent reload](workshop/08-collect-and-verify.md) | Download evidence and inspect interactions, updates and outcomes | Complete evidence, a real tool chain, checkpoint identity and fresh-worker evaluation |
-| <a name="stop-and-recover-within-ownership"></a>[9 · Recover your terminal, stop owned work and retain evidence](workshop/09-recover-and-retain.md) | Reconcile calls and retain results and model state | Last established state, finished compute and a storage review decision |
+| <a name="client-and-source"></a>[1 · Set up your workspace and preview the run](workshop/01-local-workspace.md) | Get the source, install the client, create a session folder and preview the six stages | Clean commit, working client, saved session folder and a valid practice plan |
+| <a name="configure-a-reader-owned-allocation"></a>[2 · Connect your Modal, Hugging Face and W&B accounts](workshop/03-provider-accounts.md) | Select your accounts, project and Secret | Effective Modal workspace/environment, model access and exact project names |
+| <a name="5-fill-in-the-reader-json"></a>[3 · Describe your run and set a budget](workshop/04-profile-and-allocation.md) | Fill in your configuration and validate the preparation plan | Matching plan hashes, selected resources and reviewed bounds |
+| <a name="create-storage-and-prepare-the-model-and-data"></a>[4 · Prepare the model and questions](workshop/05-prepare-assets.md) | Create fresh storage and submit CPU preparation | Completed preparation and the returned model/data manifest |
+| <a name="bind-actual-inputs-preflight-then-launch"></a>[5 · Check that everything is ready](workshop/06-bind-and-preflight.md) | Bind the actual files and verify them remotely | New plan identity, training admission and passing preflight receipt |
+| [6 · Launch training and watch it](workshop/07-launch-and-monitor.md) | Submit both algorithms and follow baseline, training and reload | Supervisor progress, actual stage outcomes and recorded work |
+| <a name="find-your-outputs-and-interpret-the-result"></a>[7 · Read your results](workshop/08-collect-and-verify.md) | Download evidence and inspect interactions, updates and outcomes | Complete evidence, a real tool chain, checkpoint identity and fresh-worker evaluation |
+| <a name="stop-and-recover-within-ownership"></a>[8 · Recover, stop and clean up](workshop/09-recover-and-retain.md) | Reconcile calls and retain results and model state | Last established state, finished compute and a storage review decision |
 
 ### Optional local rehearsal
 
-<a name="try-a-plan-without-an-account"></a>[Workshop 2 · Make and inspect an offline practice plan](workshop/02-practice-plan.md) uses the local session from Workshop 1. It produces a validated fixture plan and predicted episode/update counts without contacting a provider. You can finish with that exercise or continue to Workshop 3. The [local calculator-to-asset extension](TASK_ADAPTATION.md#run-the-local-checks) is another optional way to explore the harness before model execution.
+<a name="try-a-plan-without-an-account"></a>[Practice without an account](workshop/02-practice-plan.md) reuses the session from Unit 1. It produces a validated sample plan and predicted episode/update counts without contacting a provider. You can finish with that exercise or continue to Unit 2. The [local calculator-to-asset extension](TASK_ADAPTATION.md#run-the-local-checks) is another optional way to explore the harness before model execution.
 
 ## Configuration and evidence references
 

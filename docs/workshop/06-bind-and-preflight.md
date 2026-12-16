@@ -1,8 +1,10 @@
-# Workshop 6 · Bind the asset manifest and pass preflight
+<a name="workshop-6--bind-the-asset-manifest-and-pass-preflight"></a>
 
-**Modal route** · [Itinerary](../READER_TRAINING.md#itinerary) · [Choose Modal or Tinker](choose-your-route.md)
+# Check that everything is ready
 
-Start at the checkout root with the same Bash client, owned profile and the manifest from Workshop 5. You will first make a new plan locally, then ask a remote CPU worker to check the files it describes. By the end, the exact plan you intend to launch will have a successful, durable preflight record. No new values are needed. If Bash lost the session variables, [restore the session](09-recover-and-retain.md#restore-the-local-session).
+**[Run on Modal](../READER_TRAINING.md)** · Unit 5 of 8 · Next: [Launch training and watch it](07-launch-and-monitor.md)
+
+Start at the checkout root with the same Bash client, owned profile and the manifest from Unit 4. You will first make a new plan locally, then ask a remote CPU worker to check the files it describes. By the end, the exact plan you intend to launch will have a successful, durable preflight record. No new values are needed. If Bash lost the session variables, [restore the session](09-recover-and-retain.md#restore-the-local-session).
 
 ## 1. Make a plan for these exact inputs
 
@@ -52,4 +54,4 @@ The two status fields answer different questions: the outer `completed` says the
 
 **Ready to launch** when the two preflight statuses match this excerpt. A submitted call ID alone is insufficient. Launch compares the registry record with the durable preflight receipt on the Volume and the hash of this plan. If a package, tool or input check fails, inspect its receipt. For a project read failure, compare the Secret identity and W&B project URL. Preserve an unknown submission for [reconciliation](09-recover-and-retain.md#stop-an-owned-operation).
 
-[Previous](05-prepare-assets.md) · [Workshop index](../READER_TRAINING.md) · [Next](07-launch-and-monitor.md)
+[Previous: Prepare the model and questions](05-prepare-assets.md) · [All units](../READER_TRAINING.md#itinerary) · [Next: Launch training and watch it](07-launch-and-monitor.md)

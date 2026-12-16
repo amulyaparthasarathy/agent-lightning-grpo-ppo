@@ -1,6 +1,8 @@
-# Workshop 9 · Recover your terminal, stop owned work and retain evidence
+<a name="workshop-9--recover-your-terminal-stop-owned-work-and-retain-evidence"></a>
 
-**Modal route** · [Itinerary](../READER_TRAINING.md#itinerary) · [Choose Modal or Tinker](choose-your-route.md)
+# Recover, stop and clean up
+
+**[Run on Modal](../READER_TRAINING.md)** · Unit 8 of 8 · Next: [Read the experiment results](../learning/07-read-the-experiment-results.md)
 
 These commands recover the reader session and inspect or cancel its existing Modal allocation. They do not resume model optimization from a native checkpoint. Tinker's separately qualified optimizer recovery uses [its own commands and state](tinker-calculator.md#8-recover-and-retain-evidence).
 
@@ -8,7 +10,7 @@ Use this page when a shell closes, a submission is ambiguous, or the allocation 
 
 ## Restore the local session
 
-Open a fresh Bash terminal at the **same clean checkout root and commit**. Paste the directory printed in Workshop 1, for example `.local/reader-Ab12Cd`. This block restores local names for the existing files. It makes no new plan or submission. It also works before your first plan, including when you skipped the optional Workshop 2 exercise.
+Open a fresh Bash terminal at the **same clean checkout root and commit**. Paste the directory printed in Unit 1, for example `.local/reader-Ab12Cd`. This block restores local names for the existing files. It makes no new plan or submission. It also works if you skipped the optional practice page.
 
 ```bash
 read -r -p 'Existing reader session directory: ' reader_dir
@@ -23,7 +25,7 @@ if test -f "$reader_dir/profile.json"; then
 fi
 ```
 
-Before any online action, validate the appropriate saved plan locally. This picks the most advanced plan you have. If only the optional practice plan exists, the subshell validates the saved fixture copy. If there is no saved plan yet, return to account/profile setup before any provider operation.
+Before any online action, validate the appropriate saved plan locally. This picks the most advanced plan you have. If only the Unit 1 practice plan exists, the subshell validates the saved sample configuration. If there is no saved plan yet, return to account/profile setup before any provider operation.
 
 ```bash
 if test -f "$train_plan"; then
@@ -33,7 +35,7 @@ elif test -f "$prep_plan"; then
 elif test -f "$reader_dir/practice-plan.json"; then
     (reader_profile="$reader_dir/practice-profile.json"; reader validate --plan "$reader_dir/practice-plan.json")
 else
-    printf 'No saved plan yet. Continue account/profile setup in Workshops 3–4.\n'
+    printf 'No saved plan yet. Continue account/profile setup in Units 2 and 3.\n'
 fi
 ```
 
@@ -69,4 +71,4 @@ Keep the profile, plans, submission receipts and each partial or final collectio
 
 **Workshop complete** when you can identify the last established state, any unresolved calls, where the evidence and tensors live, and who will review retained storage and when. For a successful run, keep the case-level results alongside the reload proof. For a partial run, keep the failure and unknowns. Return to the [results chapter](../learning/07-read-the-experiment-results.md) to interpret what the measurements support.
 
-[Previous](08-collect-and-verify.md) · [Workshop index](../READER_TRAINING.md) · [Next · interpret results](../learning/07-read-the-experiment-results.md)
+[Previous: Read your results](08-collect-and-verify.md) · [All units](../READER_TRAINING.md#itinerary) · [Next: Read the experiment results](../learning/07-read-the-experiment-results.md)
