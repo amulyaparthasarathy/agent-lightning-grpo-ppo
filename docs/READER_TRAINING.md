@@ -6,7 +6,7 @@ You'll train two copies of **Llama 3.2 3B Instruct** on math word problems. Trac
 
 **[Start Unit 1 · Preview the run](workshop/01-local-workspace.md)**
 
-Allow five minutes for the commands, plus reading time. You need no cloud account for Unit 1. The entire workshop runs without a local GPU.
+Allow about five minutes for Unit 1 commands, plus reading time. Start without a cloud account. No local GPU is required.
 
 > **[Budget before Unit 4](#time-and-cost).** GPU work starts in Unit 6.
 
@@ -14,16 +14,16 @@ Allow five minutes for the commands, plus reading time. You need no cloud accoun
 
 Use one session folder for all eight units.
 
-| Unit and action | What you'll learn | What to look for |
+| Unit | Learn to | Check your work |
 |---|---|---|
-| <a name="client-and-source"></a>[1 · Preview the run](workshop/01-local-workspace.md) | How to estimate work | Matching plan fingerprints and six stages |
-| <a name="configure-a-reader-owned-allocation"></a>[2 · Connect accounts](workshop/03-provider-accounts.md) | What each service provides | Correct workspace, visible Secret, model access and project name |
-| <a name="5-fill-in-the-reader-json"></a>[3 · Set a budget](workshop/04-profile-and-allocation.md) | What the plan covers | Valid plan, inputs still missing |
-| <a name="create-storage-and-prepare-the-model-and-data"></a>[4 · Prepare inputs](workshop/05-prepare-assets.md) | How to identify the model and data | File list shows Llama and four question sets |
-| <a name="bind-actual-inputs-preflight-then-launch"></a>[5 · Check readiness](workshop/06-bind-and-preflight.md) | Why files need remote checks | Remote check shows `completed` and `passed` |
-| [6 · Launch once](workshop/07-launch-and-monitor.md) | How to track progress | Six stages completed or a failure recorded |
-| <a name="find-your-outputs-and-interpret-the-result"></a>[7 · Read results](workshop/08-collect-and-verify.md) | How to verify a fresh evaluation | Matching checkpoint fingerprints and different worker IDs |
-| <a name="stop-and-recover-within-ownership"></a>[8 · Review resources](workshop/09-recover-and-retain.md) | What persists after workers stop | Worker states and a storage review date |
+| <a name="client-and-source"></a>[1 · Preview the run](workshop/01-local-workspace.md) | Estimate the work | Plan hashes match, six stages listed |
+| <a name="configure-a-reader-owned-allocation"></a>[2 · Link accounts](workshop/03-provider-accounts.md) | Check access | Right workspace, visible Secret, model access and project name |
+| <a name="5-fill-in-the-reader-json"></a>[3 · Set a budget](workshop/04-profile-and-allocation.md) | Allow for each cost | Valid plan, inputs still missing |
+| <a name="create-storage-and-prepare-the-model-and-data"></a>[4 · Prepare inputs](workshop/05-prepare-assets.md) | Identify the data | Llama and four data sets listed |
+| <a name="bind-actual-inputs-preflight-then-launch"></a>[5 · Run preflight](workshop/06-bind-and-preflight.md) | Verify files on Modal | Status shows `completed` and `passed` |
+| [6 · Launch once](workshop/07-launch-and-monitor.md) | Track progress | Six stages complete or failure recorded |
+| <a name="find-your-outputs-and-interpret-the-result"></a>[7 · Read results](workshop/08-collect-and-verify.md) | Verify a reload | Same saved state, distinct worker IDs |
+| <a name="stop-and-recover-within-ownership"></a>[8 · Review costs](workshop/09-recover-and-retain.md) | Separate compute and storage | Worker states and a storage review date |
 
 **If the Unit 6 run fails**, continue to Unit 7 for partial evidence. If submission is uncertain, [check existing work](workshop/09-recover-and-retain.md#if-a-check-or-submission-fails). Never relaunch to check progress.
 
@@ -49,13 +49,13 @@ Reinforcement learning uses rewards to adjust the model's choices. The calculato
 
 ### What you'll run
 
-Both methods start from the same pretrained model.
+Both methods start from the same pretrained model. Each stage covers 64 attempts.
 
-| Stage | What happens | Attempts |
-|---|---|---:|
-| Baseline | Score the starting model on 64 evaluation questions. | 64 |
-| Training | Each of two updates schedules eight questions from a pool of 256 training questions, with four attempts each. | 64 |
-| Checkpoint evaluation | A fresh worker loads the saved model state (the **checkpoint**) and scores the same 64 questions. | 64 |
+| Stage | What happens |
+|---|---|
+| Baseline | Score the starting model on 64 evaluation questions. |
+| Training | For each of two updates, the trainer schedules eight questions from a pool of 256. The agent tries each four times. |
+| Checkpoint evaluation | A fresh worker loads the saved model state (the **checkpoint**) and scores the same 64 questions. |
 
 That's 192 attempts per method and **384 attempts across six stages**.
 
@@ -81,7 +81,7 @@ Check current rates. The [sample configuration](workshop/reader-profile.md#alloc
 
 The [Modal workshop qualification](READER_QUALIFICATION_2026-12-13.md) covered two historical allocations under one **$40** ceiling.
 
-- Building and installing FlashAttention, a training library, took **about 51 minutes** on the first allocation with normal caching. That allocation failed CPU preflight.
+- On the first allocation, building and installing FlashAttention took **about 51 minutes** with normal caching. CPU preflight later failed.
 - On the second allocation, the supervisor ran for **about 46 minutes**. Its six-stage app accounted for **$4.96** of the **$5.75** posted across both allocations before credits at 04:14 UTC.
 
 Allow about 50 minutes for Unit 6, plus setup, builds, queues and investigation. Posted charges can change. Your costs and times may differ.
@@ -95,10 +95,10 @@ flowchart TD
     C["Local Python client"] -->|"Prepare and check"| P["Modal CPU workers<br/>Preparation and preflight"]
     C -->|"Launch"| S["Modal CPU supervisor"]
     S -->|"One stage at a time"| G["Modal H100 GPU workers<br/>One per stage"]
-    P <-->|Files and checks| V[("Persistent Modal Volume")]
+    P <-->|Model and data| V[("Persistent Modal Volume")]
     G <-->|Inputs and outputs| V
     G -->|"Stage metrics"| W["W&B"]
-    V -->|"Client downloads selected files"| L["Local evidence"]
+    V -->|"Collect files"| L["Local evidence"]
 ```
 
 The **Volume** stores prepared inputs and keeps checkpoint tensors (model and optimizer data) on Modal. Your client downloads selected metadata, checkpoint inventories, logs and traces of individual attempts.
@@ -110,17 +110,17 @@ The **agent harness** runs the calculator when requested and adds the result to 
 ```mermaid
 flowchart TD
     Q["Training question"] --> H["Agent harness"]
-    H <-->|Expression and result| T["Calculator tool"]
-    H <-->|Requests and replies| A["Agent Lightning gateway<br/>Record model calls"]
+    H <-->|Tool call and result| T["Calculator tool"]
+    H <--> A["Agent Lightning<br/>gateway"]
     A <--> I["vLLM inference"]
     H -->|"Final answer"| F["Independent verifier"]
-    F -->|"Harness posts reward 0 or 1"| A
-    A -->|"Calls linked to rewards"| B["Collect 32 attempts<br/>8 questions × 4 each"]
-    B -->|"One training update"| R["VERL with the lab's<br/>GRPO or PPO-MC code"]
-    R -->|"Updated inference weights"| I
+    F -->|"Final reward 0 or 1"| A
+    A -->|"Recorded calls and rewards"| B["Collect 32 attempts<br/>8 questions × 4 each"]
+    B -->|"One training update"| R["VERL + lab code<br/>GRPO or<br/>PPO-MC"]
+    R -->|"Updated weights"| I
 ```
 
-Agent Lightning links each attempt's recorded calls to its final reward. **Training waits for all 32 attempts.** A single calculator call triggers no update. VERL runs the lab's training code and refreshes vLLM's weights. Neither evaluation stage updates the model.
+The harness posts the verifier's reward to Agent Lightning, which links it to the recorded model calls. **Training waits for all 32 attempts.** A single calculator call triggers no update. VERL runs the lab's training code and refreshes vLLM's weights. Neither evaluation stage updates the model.
 
 <a name="limits-to-understand-before-starting"></a>
 
@@ -132,7 +132,7 @@ Agent Lightning links each attempt's recorded calls to its final reward. **Train
 |---|---|
 | Did the run finish? | Check stage results and [verify the recorded updates](workshop/08-collect-and-verify.md#read-the-optimizer-and-refresh-events). |
 | Did the tool result reach the model? | [Trace a request](workshop/08-collect-and-verify.md#follow-one-of-your-actual-agent-interactions) through the calculator result, next model call and posted reward. A posted zero still demonstrates that connection. |
-| Was there a training signal? | [Watch your run in W&B](workshop/watch-your-run-in-wandb.md). Check reward variation and gradient size, which measures how sensitive the loss is to weight changes. |
+| Was there a training signal? | [Watch your run in W&B](workshop/watch-your-run-in-wandb.md). Compare rewards and gradient sizes. Gradients describe how the training loss changes as weights vary. |
 | Did answers improve? | Compare the same questions before training and after reload. Count both gains and losses. |
 
 Unit 7 covers training diagnostics and individual traces. A full comparison is manual. For each method, match baseline and reload traces by `case_id`. Require one scored answer per question on each side.
