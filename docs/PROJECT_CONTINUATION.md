@@ -6,6 +6,14 @@ Read [AGENTS.md](../AGENTS.md), then the [project plan](PROJECT_PLAN.md). This f
 
 ## Resume here
 
+### Modal Unit 6 and W&B · awaiting owner review
+
+[PR #43](https://github.com/amulyaparthasarathy/agent-lightning-grpo-ppo/pull/43) restored the historical study record and added the Chapter 4 table. [PR #44](https://github.com/amulyaparthasarathy/agent-lightning-grpo-ppo/pull/44) integrated the README, Unit 1 and repeatable practice at `fdb18b7b31422f29d1b8cabc11b5233f66f52dac`. From that base, commit `0ccdc92` on [the Unit 6 review branch](https://github.com/amulyaparthasarathy/agent-lightning-grpo-ppo/compare/main...docs/modal-unit-6-and-wandb) connects [the five readings](workshop/07-launch-and-monitor.md#connect-this-to-reinforcement-learning), [eight W&B metrics](workshop/watch-your-run-in-wandb.md) and [local training diagnostics](workshop/08-collect-and-verify.md#print-your-training-signal).
+
+**Validation.** The offline commands reproduced the sample plan preview, public example, final collection summary, training signals and critic errors. Fourteen incomplete or conflicting inputs stopped without partial output. Rechecked the December 13 source and plan identities, completion and configuration hashes, 384 trajectory hashes, all 64 GRPO advantages, paired evaluation and earlier hosted readback counts. A fresh full clone passed Unit 1 and three practice rounds including terminal recovery. Relative links, anchors, local Markdown, Mermaid and math rendering, redaction checks and the Phase 2 evidence checker passed.
+
+**Limits and next action.** The intermediate status is illustrative. No suitable project screenshot was retained. Hosted delivery relies on the prior qualification readback. This assignment authorized documentation and a review PR only. No experiment provider was contacted. Leave the PR unmerged and wait for the owner's Unit 6 review before further work.
+
 ### Docent pilot completed · December 14, 2026 UTC
 
 [PR #42](https://github.com/amulyaparthasarathy/agent-lightning-grpo-ppo/pull/42) records the hosted validation of the PR #41 bundle from main `18fd9d387d0069d414c318864fa994fb67fdf700`. One collection matched all fourteen source identities and sixty messages. Repeat upload added zero and read-only reconstruction matched the original mappings. The fixed Reading completed once. [Collector revision](https://github.com/amulyaparthasarathy/agent-lightning-grpo-ppo/commit/0c9563745f63025a3d1ce9451248f85925037bf2) resolved typed live run references and passed 45 focused offline tests. Collection by the saved Reading ID recovered the identical fourteen original outputs. The original bundle and receipts remain on the Workbench. [Execution record](workshop/docent-pilot-record.md) · [Results and citation review](../evidence/docent-pilot-results-20261214.json)
