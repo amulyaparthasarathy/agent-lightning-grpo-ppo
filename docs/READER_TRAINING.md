@@ -16,14 +16,14 @@ Use one session folder for all eight units.
 
 | Unit | Learn to | Check your work |
 |---|---|---|
-| <a name="client-and-source"></a>[1 · Preview the run](workshop/01-local-workspace.md) | Estimate the work | Plan hashes match, six stages listed |
+| <a name="client-and-source"></a>[1 · Preview the run](workshop/01-local-workspace.md) | Estimate the work | Matching plan hashes and six stages |
 | <a name="configure-a-reader-owned-allocation"></a>[2 · Link accounts](workshop/03-provider-accounts.md) | Check access | Right workspace, visible Secret, model access and project name |
-| <a name="5-fill-in-the-reader-json"></a>[3 · Set a budget](workshop/04-profile-and-allocation.md) | Allow for each cost | Valid plan, inputs still missing |
+| <a name="5-fill-in-the-reader-json"></a>[3 · Set a budget](workshop/04-profile-and-allocation.md) | Budget for all stages | Plan checks pass, inputs still missing |
 | <a name="create-storage-and-prepare-the-model-and-data"></a>[4 · Prepare inputs](workshop/05-prepare-assets.md) | Identify the data | Llama and four data sets listed |
 | <a name="bind-actual-inputs-preflight-then-launch"></a>[5 · Run preflight](workshop/06-bind-and-preflight.md) | Verify files on Modal | Status shows `completed` and `passed` |
 | [6 · Launch once](workshop/07-launch-and-monitor.md) | Track progress | Six stages complete or failure recorded |
-| <a name="find-your-outputs-and-interpret-the-result"></a>[7 · Read results](workshop/08-collect-and-verify.md) | Verify a reload | Same saved state, distinct worker IDs |
-| <a name="stop-and-recover-within-ownership"></a>[8 · Review costs](workshop/09-recover-and-retain.md) | Separate compute and storage | Worker states and a storage review date |
+| <a name="find-your-outputs-and-interpret-the-result"></a>[7 · Read results](workshop/08-collect-and-verify.md) | Verify a reload | Same checkpoint hash, distinct worker IDs |
+| <a name="stop-and-recover-within-ownership"></a>[8 · Recover and retain results](workshop/09-recover-and-retain.md) | Separate compute and storage | Worker states and a storage review date |
 
 **If the Unit 6 run fails**, continue to Unit 7 for partial evidence. If submission is uncertain, [check existing work](workshop/09-recover-and-retain.md#if-a-check-or-submission-fails). Never relaunch to check progress.
 
@@ -42,7 +42,7 @@ In [this teaching example](learning/02-follow-one-calculator-task.md), the calcu
 | 36 | 36 | 1 |
 | 36 | 35 | 0 |
 
-Reinforcement learning uses rewards to adjust the model's choices. The calculator and verifier stay fixed. The two methods use different comparisons.
+Reinforcement learning uses rewards to adjust the model's choices. The calculator and verifier stay fixed.
 
 - **GRPO** (group relative policy optimization) compares each reward with the average of four attempts at the same question. Four equal rewards give no relative signal.
 - **PPO-MC** (proximal policy optimization with Monte Carlo returns) trains a second model, the **critic**, to predict the final reward from the conversation so far. It compares the actual reward with that prediction.
@@ -132,7 +132,7 @@ The harness posts the verifier's reward to Agent Lightning, which links it to th
 |---|---|
 | Did the run finish? | Check stage results and [verify the recorded updates](workshop/08-collect-and-verify.md#read-the-optimizer-and-refresh-events). |
 | Did the tool result reach the model? | [Trace a request](workshop/08-collect-and-verify.md#follow-one-of-your-actual-agent-interactions) through the calculator result, next model call and posted reward. A posted zero still demonstrates that connection. |
-| Was there a training signal? | [Watch your run in W&B](workshop/watch-your-run-in-wandb.md). Compare rewards and gradient sizes. Gradients describe how the training loss changes as weights vary. |
+| Was there a training signal? | [Watch your run in W&B](workshop/watch-your-run-in-wandb.md). Check reward variation and gradient size. A gradient measures how the loss changes as weights vary. It can be zero even when the optimizer ran. |
 | Did answers improve? | Compare the same questions before training and after reload. Count both gains and losses. |
 
 Unit 7 covers training diagnostics and individual traces. A full comparison is manual. For each method, match baseline and reload traces by `case_id`. Require one scored answer per question on each side.

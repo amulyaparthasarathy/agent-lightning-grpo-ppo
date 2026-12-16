@@ -6,15 +6,17 @@ Read [AGENTS.md](../AGENTS.md), then the [project plan](PROJECT_PLAN.md). This f
 
 ## Resume here
 
-### Modal Unit 6 and W&B · awaiting owner review
+### Modal Unit 6 and W&B integrated
 
-[PR #43](https://github.com/amulyaparthasarathy/agent-lightning-grpo-ppo/pull/43) restored the historical study record and added the Chapter 4 table. [PR #44](https://github.com/amulyaparthasarathy/agent-lightning-grpo-ppo/pull/44) integrated the README, Unit 1 and repeatable practice at `fdb18b7b31422f29d1b8cabc11b5233f66f52dac`. From that base, commit `0ccdc92` on [the Unit 6 review branch](https://github.com/amulyaparthasarathy/agent-lightning-grpo-ppo/compare/main...docs/modal-unit-6-and-wandb) connects [the five readings](workshop/07-launch-and-monitor.md#connect-this-to-reinforcement-learning), [eight W&B metrics](workshop/watch-your-run-in-wandb.md) and [local training diagnostics](workshop/08-collect-and-verify.md#print-your-training-signal).
+The owner approved [PR #45](https://github.com/amulyaparthasarathy/agent-lightning-grpo-ppo/pull/45). The final head `75a17d4` merged into main at [`000a2b3`](https://github.com/amulyaparthasarathy/agent-lightning-grpo-ppo/commit/000a2b36fd63a5909b615b84cdb0f3b1ba6e7158). The README, Unit 1 and Unit 6 are the approved instructional references for the remaining workshop redesign.
+
+[PR #43](https://github.com/amulyaparthasarathy/agent-lightning-grpo-ppo/pull/43) restored the historical study record and added the Chapter 4 table. [PR #44](https://github.com/amulyaparthasarathy/agent-lightning-grpo-ppo/pull/44) integrated the README, Unit 1 and repeatable practice at `fdb18b7b31422f29d1b8cabc11b5233f66f52dac`. From that base, [commit `0ccdc92`](https://github.com/amulyaparthasarathy/agent-lightning-grpo-ppo/commit/0ccdc92f4219dae21230109812a8e32ff6740492) connects [the five readings](workshop/07-launch-and-monitor.md#connect-this-to-reinforcement-learning), [eight W&B metrics](workshop/watch-your-run-in-wandb.md) and [local training diagnostics](workshop/08-collect-and-verify.md#print-your-training-signal).
 
 **Validation.** The offline commands reproduced the sample plan preview, public example, final collection summary, training signals and critic errors. Fourteen incomplete or conflicting inputs stopped without partial output. Rechecked the December 13 source and plan identities, completion and configuration hashes, 384 trajectory hashes, all 64 GRPO advantages, paired evaluation and earlier hosted readback counts. A fresh full clone passed Unit 1 and three practice rounds including terminal recovery. Relative links, anchors, local Markdown, Mermaid and math rendering, redaction checks and the Phase 2 evidence checker passed.
 
 **Review follow-up.** The owner reviewed [PR #45](https://github.com/amulyaparthasarathy/agent-lightning-grpo-ppo/pull/45) at `24877a2`. Unit 6 now distinguishes a missing receipt, an uncertain launch and a confirmed submission awaiting the supervisor. It explains critic initialization, cached advantages and the zero predictor's error over 118 of 2,619 tokens. Unit 7 checks both prediction counts against the generated-token count for each update. Thirteen synthetic status cases passed. All 18 invalid training and critic cases stopped without partial results, including matching prediction counts that disagreed with the audit. The retained summaries still reproduced exactly.
 
-**Limits and next action.** The intermediate status is illustrative. No suitable project screenshot was retained. Hosted delivery relies on the prior qualification readback. No experiment provider was contacted. The owner authorized corrections on PR #45 only. Leave it unmerged and await approval of the revised head.
+**Review limits.** The intermediate status is illustrative. No suitable project screenshot was retained. Hosted delivery relies on the prior qualification readback. No experiment provider was contacted during the documentation review.
 
 ### Docent pilot completed · December 14, 2026 UTC
 
