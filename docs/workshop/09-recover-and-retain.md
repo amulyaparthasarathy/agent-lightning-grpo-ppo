@@ -21,10 +21,11 @@ A lost terminal tells you nothing about remote activity. First recover the local
 ```mermaid
 flowchart TD
     A["Restore local names"] --> B{"Remote state known?"}
-    B -->|No| C["Reconcile receipts and calls"]
     B -->|Yes| D{"Active?"}
+    B -->|No| C["Reconcile receipts and calls"]
+    D -->|No| F["Keep the evidence"]
     D -->|Yes| E["Monitor owned work"]
-    D -->|No| F["Preserve evidence and review costs"]
+    F --> G["Review storage and costs"]
 ```
 
 ## Restore the local session
