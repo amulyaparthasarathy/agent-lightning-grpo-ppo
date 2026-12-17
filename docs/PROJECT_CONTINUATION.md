@@ -16,6 +16,8 @@ Rebuilt six synthetic stages with 384 traces. Checked both CPU submissions and r
 
 All 30 focused tests passed without skips. `scripts/check_phase2_results.py` verified derived data consistency for 12 artifact hashes, 24 stage summaries, six runs and three contrasts. Preserved 14 targets, 56 incoming links across 19 files and the 13 and 10 prior outbound destinations. Checked GitHub at 1,440, 620 and 390 pixels, including tables, disclosures, fragments, copy controls, currency and Mermaid. This continuation changes the source identity. Compare plan and validation fingerprints within each revision.
 
+**Final learner revision [`5efc89d`](https://github.com/amulyaparthasarathy/agent-lightning-grpo-ppo/commit/5efc89dc4c022aeaeca86eb2a1c420b65fd604ec).** GitHub's Mermaid controls obscured the bottom-right label at 390 pixels. Moved the storage review below the left branch and confirmed that the controls clear the labels at that width. All 18 Bash blocks are unchanged. GitHub copies their contents without the final line break before the closing fence.
+
 **Next action.** Independent owner review of PR #49. Leave it unmerged. Defer the overview's manual comparison wording and Unit 2's profile restoration wording to a later consistency review. No provider access, private evidence or credential inspection, hosted readback, training, inference, spending or first-time learner trials. Synthetic checks cannot authenticate historical raw records or prove learning. Preserve all reservations and retention decisions.
 
 ### Modal Units 4 and 5 integrated
