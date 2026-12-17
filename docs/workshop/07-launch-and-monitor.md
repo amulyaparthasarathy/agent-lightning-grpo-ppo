@@ -126,68 +126,72 @@ reader launch --plan "$train_plan" --out "$reader_dir/training-submission.json"
 
 ## Step 3: Check progress
 
-Run this block once, then repeat every few minutes while work is progressing. It saves each response in a fresh file. The first line of output reports the status command's exit code, even when the evidence is incomplete.
+**New terminal?** [Restore your session](09-recover-and-retain.md#restore-the-local-session), verify your Modal context and return here. Skip launch.
+
+Run once. `reader status` asks Modal for a snapshot. The [local inspector](../../scripts/reader_inspect.py) checks it against your original files. Stay on the same clean commit. Even a documentation change can change your plan fingerprint.
 
 ```bash
-status_file=$(mktemp "$reader_dir/status-XXXXXX")
-status_code=0
-reader status --plan "$train_plan" > "$status_file" || status_code=$?
-printf 'status exit code: %s\n' "$status_code"
-.venv/bin/python - "$status_file" <<'PY'
-import json
-import sys
-from pathlib import Path
-
-text = Path(sys.argv[1]).read_text()
-if not text.strip():
-    raise SystemExit("No status was returned. Read the error printed above.")
-report = json.loads(text)
-index = report.get("index")
-print("results complete:", report["evidence_complete"])
-if not index:
-    receipt = report.get("operations", {}).get("launch", {}).get("submission")
-    if not receipt:
-        sys.exit("No launch receipt in status. Check your plan and any local receipt. See Unit 8. Do not relaunch.")
-    if receipt.get("status") != "submitted" or not receipt.get("call_id"):
-        sys.exit("Launch outcome unknown. Work may be running. Check owned calls in Unit 8. Do not relaunch.")
-    print("Submission confirmed. Wait a minute and check status again for the supervisor index.")
-    sys.exit(0)
-print("run:", index["status"])
-for job_id, job in index["jobs"].items():
-    print(job_id, "->", job["status"])
-    for stage in job["stages"]:
-        print("   ", stage["stage"], "->", stage["status"])
-        if stage.get("error"):
-            print("      Inspect this stage's error privately in the saved response.")
-        reason = stage.get("reason")
-        if reason in ("baseline_integration_unqualified", "dependency_or_supervisor_failed"):
-            print("      reason:", reason)
-        elif reason:
-            print("      Inspect this stage's reason privately in the saved response.")
-if index["status"] == "completed" and not report["evidence_complete"]:
-    print("Workflow finished with incomplete evidence. Check the saved response and Unit 8.")
-if report.get("incomplete_reason") and index["status"] != "started":
-    print("Inspect incomplete_reason privately in the saved response.")
-for method, outcome in report.get("algorithms", {}).items():
-    if outcome["informative_grpo_reward_groups"] != "not applicable":
-        print(method, "| GRPO groups with different rewards:", outcome["informative_grpo_reward_groups"])
-if "live_qualification" in report:
-    print("summary:", report["live_qualification"])
-PY
+unset status_file status_code
+if [[ -n ${reader_dir:-} && -d $reader_dir && ! -L $reader_dir &&
+      ${train_plan:-} == "$reader_dir/training-plan.json" &&
+      ${reader_profile:-} == "$reader_dir/profile.json" ]] &&
+   declare -F reader >/dev/null &&
+   status_file=$(mktemp -- "$reader_dir/status-XXXXXX")
+then
+    status_code=0
+    reader status --plan "$train_plan" > "$status_file" || status_code=$?
+    printf 'Report: %s\nCLI exit: %s\n' "$status_file" "$status_code"
+    .venv/bin/python scripts/reader_inspect.py progress \
+        --session "$reader_dir" --report "$status_file" --cli-exit "$status_code"
+else
+    printf '%s\n' 'No query. Restore the session in Unit 8 and check folder permissions.' >&2
+    false
+fi
 ```
 
-**Illustrative output** while training is running. Both examples below show the Python summary only.
+The report's `plan_sha256` identifies your **query**. Plans with different W&B projects can share a folder and study key. The inspector matches your saved launch receipt to the registry and checks that the supervisor belongs to the same plan and call.
+
+**Follow the local decision, even after CLI exit `0`.** Exit `0` means the status evidence checks passed. Exit `2` with a consistent report means evidence is incomplete. Command errors can also return `2`. Read any error above the report path.
+
+**Simulated examples** · With exit `2`, matching receipts and no supervisor index, you might see this.
 
 ```text
-results complete: False
-run: started
-reader-reference-001-a01-grpo-matched-v2 -> started
-    baseline -> completed
-    training -> started
-reader-reference-001-a01-ppo-mc-matched-v2 -> planned
+Submission confirmed. No supervisor index yet. Wait a minute and check again.
 ```
 
-**Output from the author's run on December 13, 2026**. The same Python summary read the final `collection.json`. The two job names use the sample experiment and attempt from Step 1 in place of the original names.
+A later snapshot can show work in progress with the same exit `2`.
+
+```text
+Supervisor started
+grpo-matched-v2 (started)
+  baseline -> started
+ppo-mc-matched-v2 (planned)
+Evidence incomplete.
+Check again manually while work progresses.
+```
+
+If the report is complete but your local `training-submission.json` is missing, the inspector cannot confirm whose run it is.
+
+```text
+CLI exit: 0
+Uncertain. Preserve the files and reconcile in Unit 8. Work may be running. Do not relaunch.
+```
+
+| Snapshot | Next step |
+|---|---|
+| Submission confirmed, no index | Check once more after a minute. Still absent? Inspect the call in Modal. The launch result can stay `null`. |
+| Supervisor started | Check manually every few minutes while progressing. A planned stage has no recorded call ID yet. Work may already be running. A submitted worker may still be starting. |
+| Failed, skipped, cancelled or unknown | The other method may still be running. [Reconcile in Unit 8](09-recover-and-retain.md#if-a-check-or-submission-fails) before collecting partial evidence. |
+| Status evidence checks passed | [Collect and independently verify the files in Unit 7](08-collect-and-verify.md#1-bring-the-evidence-home). Judge learning separately. |
+| Workflow completed with incomplete evidence | Preserve the report. Read `incomplete_reason` and investigate the gaps in [Unit 7](08-collect-and-verify.md#1-bring-the-evidence-home) and [Unit 8](09-recover-and-retain.md#if-a-check-or-submission-fails). Do not relaunch. |
+| Uncertain, missing output or error | Keep the report and receipts. [Reconcile in Unit 8](09-recover-and-retain.md#if-a-check-or-submission-fails). Never relaunch to investigate. |
+
+A started worker sent a heartbeat. That tells you it was active then. It may have stopped since. Missing or conflicting records cannot establish inactivity. A snapshot alone cannot authorize cancellation.
+
+<details>
+<summary>December 13, 2026 · Historical completion excerpt</summary>
+
+The earlier Python summary read the author's final `collection.json`. The two job names use the sample experiment and attempt from Step 1. This excerpt predates the inspector.
 
 ```text
 results complete: True
@@ -204,15 +208,7 @@ grpo-matched-v2 | GRPO groups with different rewards: 1
 summary: operational and harness evidence observed; learning success not established
 ```
 
-**Read the status command's exit code separately.** Expect `0` when the evidence checks pass. With a JSON response, `2` means incomplete evidence. It can indicate work in progress, a failure or a missing record. If there's no JSON, read the command error.
-
-**No supervisor index yet?** Check `operations.launch.submission`. The separate `operations.launch.result` can stay `null` throughout. If you tried to launch, **do not submit again**. For missing or uncertain submissions, start with [Unit 8 troubleshooting](09-recover-and-retain.md#if-a-check-or-submission-fails).
-
-| Submission in the saved response | Next action |
-|---|---|
-| `null` or missing | Check that you used the intended plan, workspace and environment. Compare any local `training-submission.json` with the plan hash. The allocation may already be reserved. |
-| `unknown` or missing a call ID | A connection failure can hide a successful submission. Preserve your receipts and check calls owned by this plan in Modal. |
-| `submitted` with a call ID | Give the supervisor a minute to initialize, then check status again. If the index stays absent, inspect the acknowledged call in Modal. |
+</details>
 
 Once the supervisor reports progress, use these historical stage times as a guide.
 
@@ -225,12 +221,12 @@ Once the supervisor reports progress, use these historical stage times as a guid
 <details>
 <summary>What if a stage stops or the summary reports gaps?</summary>
 
-Run `printf '%s\n' "$status_file"` to find the saved response. Open it locally. Under `index.jobs`, find the job and its `stages` entry by name. Keep provider errors and identifiers private.
+Open the printed report path privately. Find the job and stage under `index.jobs`.
 
-- **Skipped.** Check `stage.reason`. `baseline_integration_unqualified` means the baseline lacked a verified chain from tool action through observation to reward. `dependency_or_supervisor_failed` points to an earlier failure.
-- **Failed, cancelled or unknown.** Check `stage.error` if present and [troubleshoot in Unit 8](09-recover-and-retain.md#if-a-check-or-submission-fails). Preserve partial evidence. For an early GPU failure inspect `gpu-preflight.json` and `gpu-preflight.log` after collection.
-- **Completed with incomplete evidence.** Read the top-level `incomplete_reason` if present and compare the stage receipts. This field can also appear during normal progress. A finished supervisor alone cannot establish that all records passed verification.
-- **Complete evidence with qualification gaps.** Read each method's `qualification_gaps`. All six stages can finish even if GRPO observes no groups with a mix of rewards.
+- **Skipped** · A `reason` of `baseline_integration_unqualified` means the baseline lacked a verified chain from tool action through observation to reward. `dependency_or_supervisor_failed` points to an earlier failure.
+- **Failed, cancelled or unknown** · Check `stage.error`. For early GPU failures, inspect `gpu-preflight.json` and `gpu-preflight.log` after collection.
+- **Completed with incomplete evidence** · Read `incomplete_reason` and compare the stage receipts. This field also appears during normal progress.
+- **Complete evidence with gaps** · Read each method's `qualification_gaps`. All six stages can finish without any mixed GRPO groups.
 
 </details>
 
@@ -424,6 +420,6 @@ Keep the files for Unit 7. Workers stop when their stages finish. Stored assets 
 
 ## Next steps
 
-While stages run, [watch your run in W&B](watch-your-run-in-wandb.md). Once the supervisor reports a terminal outcome, collect the evidence, including partial results after failure.
+While stages run, [watch your run in W&B](watch-your-run-in-wandb.md). After completion, collect the evidence. After failure or cancellation, confirm inactivity before collecting partial results.
 
 [Previous: Check that everything is ready](06-bind-and-preflight.md) · [All units](../READER_TRAINING.md#itinerary) · [Next: Read your results](08-collect-and-verify.md)
