@@ -2,304 +2,624 @@
 
 # Read your results
 
-**[Run on Modal](../READER_TRAINING.md)** · Unit 7 of 8 · Next: [Recover, stop and clean up](09-recover-and-retain.md)
+**[Run on Modal](../READER_TRAINING.md)** · Unit 7 of 8 · Next · [Recover, stop and clean up](09-recover-and-retain.md)
 
-At the repository root use the same local Bash client, profile and `train_plan`. You need a fresh output directory and the completed or partial allocation you inspected in Unit 6. If needed, [restore the session](09-recover-and-retain.md#restore-the-local-session). Collection reads provider storage and writes a bounded local copy. It submits no training stage. By the end you should be able to point to your actual optimizer calls, a real agent/tool interaction and the checkpoint identity used by a separate evaluation worker.
+**Did the trained agent change its behavior?** PPO-MC went from 27 to 30 correct on the same 64 questions. **Predict** how many questions changed from wrong to right or right to wrong. Would you bet on three?
+
+You'll separate what ran, what the agent did, what reached the optimizer and what changed after reload.
+
+**Local, free** · Start at the repository root with the Unit 1 Python environment. No account or run is needed for this first exercise.
+
+A **gain** is a newly correct answer. A **loss** here is a newly wrong answer. A tie keeps the same correctness, even if the wording changed. Subtract losses from the starting score to find how many stayed correct.
+
+```bash
+.venv/bin/python - <<'PY'
+from experiment.reader_assets import read
+
+runs = read("evidence/reader-qualification-20261213.json")["algorithms"]
+for name, run in runs.items():
+    x, y = (run["stages"][k] for k in ("baseline", "checkpoint-eval"))
+    p = run["paired_evaluation"]
+    n, g, l = p["paired_cases"], p["post_wins"], p["post_losses"]
+    a, b = x["correct"], y["correct"]
+    right, wrong = a-l, n-a-g
+    if not (p["available"] and n == x["episodes"] == y["episodes"] == 64
+            and min(right, wrong, g, l) >= 0 and right+wrong == p["ties"]
+            and right+g == b and b-a == g-l):
+        raise SystemExit("Check the paired totals.")
+    print(name, a, "to", b, "gains", g, "losses", l, "changed", g+l)
+    print("Stayed right/wrong", right, wrong, "ties", p["ties"])
+    print("Net", b-a, "percentage points", 100*(b-a)/n)
+    print("With a chain", x["episodes_with_valid_tool_chain"],
+          "to", y["episodes_with_valid_tool_chain"])
+PY
+```
+
+**December 13, 2026 measurements** · [Public summary](../../evidence/reader-qualification-20261213.json)
+
+| Of 64 | GRPO | PPO-MC |
+|---|---:|---:|
+| Correct | 27 → 25 | 27 → 30 |
+| Gains / losses | 0 / 2 | 5 / 2 |
+| Stayed right / wrong | 25 / 37 | 25 / 32 |
+| Ties | 62 | 57 |
+| Net correct | −2 | +3 |
+| Percentage points | −3.125 | +4.6875 |
+
+**Answer** · Seven changed for PPO-MC. Five gains offset two losses. GRPO had more episodes with a verified calculator interaction, 53 → 54, even as its score fell. Seeing the tool result doesn't guarantee a correct answer.
+
+This file can't name the changed cases. The [older six-run study](../learning/07-read-the-experiment-results.md) used different runs. If you're studying offline, use the public numbers in [your findings](#record-your-findings) and mark individual answers unknown.
 
 ## 1. Bring the evidence home
 
+For your own calculator run, use the same clean checkout, funded account and Bash session as Unit 6. **New terminal?** [Restore the session](09-recover-and-retain.md#restore-the-local-session) first. Already downloaded? Go to [Select your collection](#select-your-collection).
+
+| Last verified state | Next action |
+|---|---|
+| Finished | Collect once. |
+| Failed or cancelled and inactive | Collect what's available. Keep partial results. |
+| Confirmed active | Follow [Unit 6 progress](07-launch-and-monitor.md#2-follow-one-job-through-its-three-workers). |
+| Missing or uncertain | [Reconcile first](09-recover-and-retain.md#if-a-check-or-submission-fails). Never relaunch to investigate. |
+
+**Local** · Validate the saved training plan. Expect its original `plan_sha256` and `training_admissible: true`. Stop on any discrepancy. Recheck your Modal workspace and environment before going online.
+
 ```bash
-reader collect --plan "$train_plan" --out "$reader_dir/training-evidence"
+reader validate --plan "$train_plan"
 ```
 
-Inspect `training-evidence/collection.json` under your session directory. For operational completion require exit 0, `evidence_complete: true`, `operational_completion: completed` and empty `collection_errors`. Exit 2 with JSON means the evidence is incomplete. Inspect the index, named stage, errors and any partial files. If the CLI returns only an error (for example a size ceiling or existing directory), retain the directory and diagnose that error. Use a fresh destination for any later collection.
+### Select your collection
 
-A **checkpoint** stores the trained state for a particular update. A **checkpoint inventory** lists role files, their sizes and hashes. Collection copies selected JSON, JSONL, log and text evidence within `bounds.collection_gib` (2 GiB in the example). It leaves checkpoint tensors on the Volume. [Collection implementation](../../scripts/reader_training.py)
+**Local** · Coming from a shortcut? [Restore the session](09-recover-and-retain.md#restore-the-local-session) and [validate the training plan](#1-bring-the-evidence-home) first. Copy this check before a transfer or when reopening a saved folder.
+
+For example, a preflight worker could report success for a different plan. The check matches its call and both fingerprints to your original records. When you select a complete download it also repeats the [stage checks](../../experiment/reader_evidence.py) on disk.
+
+<details>
+<summary>Required · Copy check_collection once per Bash session</summary>
+
+```bash
+check_collection() {
+    .venv/bin/python - "$reader_dir" "$train_plan" "$reader_profile" "${evidence_dir:-}" "$@" <<'PY'
+import re, sys
+from pathlib import Path
+from experiment import reader_contract as c, reader_evidence as ev, matched_supervisor as sup
+from experiment.reader_assets import read
+
+def need(ok):
+    if not ok:
+        raise ValueError
+
+def cpu_result(action, stem, expected):
+    op = ops[action]
+    sent = read(d/(stem+"-submission.json"))
+    done = op["result"]
+    need(sent == op["submission"] and sent["status"] == "submitted"
+         and done["status"] == "completed"
+         and sent["action"] == done["action"] == action
+         and sent["plan_sha256"] == done["plan_sha256"] == expected
+         and sent["call_id"] == done["call_id"])
+    return done["result"]
+
+try:
+    folder, plan, profile, selected, *transfer = sys.argv[1:]
+    d = Path(folder)
+    root = Path(transfer[0] if transfer else selected)
+    need(Path(plan) == d/"training-plan.json" and Path(profile) == d/"profile.json")
+    need(root.parent.resolve() == d.resolve() and root.is_dir() and not root.is_symlink()
+         and re.fullmatch("[A-Za-z0-9][A-Za-z0-9_-]*", root.name))
+    p = read(plan)
+    c.validate_current(p, read(profile), training=True)
+    r = read(root/"collection.json")
+    sha = c.digest(p)
+    ok, errors, i = r["evidence_complete"], r["collection_errors"], r["index"]
+    need(p["profile"]["task"] == "calculator-v1" and r["plan_sha256"] == sha
+         and type(ok) is bool and type(r["collected_bytes"]) is int and r["collected_bytes"] >= 0
+         and isinstance(errors, list) and all(isinstance(e[k], str) and e[k]
+             for e in errors for k in ("path","error_type")))
+    if transfer:
+        _, reply, code = transfer
+        need(code == ("0" if ok else "2") and c.digest(read(reply)) == c.digest(r))
+    ops = r["operations"]
+    need(set(ops) == {"prepare","preflight","launch"})
+    for key, op in ops.items():
+        for kind in ("submission","result"):
+            row = op[kind]
+            if row is not None:
+                states = ("submitted","unknown") if kind == "submission" else ("completed","failed")
+                need(row["action"] == key and row["status"] in states
+                     and re.fullmatch("[0-9a-f]{64}", row["plan_sha256"])
+                     and (row["call_id"] is None if row["status"] == "unknown"
+                          else re.fullmatch("fc-[A-Za-z0-9_-]+", row["call_id"])))
+    sent = ops["launch"]["submission"]
+    need(ops["launch"]["result"] is None)
+    if sent is not None:
+        need(sent["plan_sha256"] == sha and sent == read(d/"training-submission.json"))
+    if i is not None:
+        need(sent["status"] == "submitted" and i["plan"] == p and i["study_key"] == sup.key(p)
+             and i["owner"] == {"plan_sha256":sha, "call_id":sent["call_id"]}
+             and i["status"] in ("started","failed","cancelled","unknown","completed")
+             and set(i["jobs"]) == {j["job_id"] for j in p["jobs"]})
+        for job in p["jobs"]:
+            state = i["jobs"][job["job_id"]]
+            rows = state["stages"]
+            states = ("planned","submitted","started","unknown","failed","cancelled","completed")
+            need(state["status"] in states and isinstance(rows, list) and len(rows) <= 3)
+            for stage, row in zip(job["stages"], rows):
+                need(row["stage"] == stage["name"] and row["output"] == stage["output"]
+                     and row["status"] in (*states, "skipped"))
+                if row["status"] in ("submitted","started","completed"):
+                    need(re.fullmatch("fc-[A-Za-z0-9_-]+", row["call_id"]))
+                if row["status"] == "completed":
+                    result = row["result"]
+                    need(result["call_id"] == row["call_id"] and result["status"] == "completed"
+                         and result["completion"]["plan_sha256"] == sha)
+    if "incomplete_reason" in r:
+        need(i is not None)
+        need(isinstance(r["incomplete_reason"], str) and r["incomplete_reason"] and not ok)
+    if "operational_completion" in r or "algorithms" in r or ok:
+        need(i["status"] == "completed" and r["operational_completion"] == "completed"
+             and all(j["status"] == "completed" and len(j["stages"]) == 3
+                     and all(x["status"] == "completed" for x in j["stages"]) for j in i["jobs"].values())
+             and set(r["algorithms"]) == {j["algorithm"] for j in p["jobs"]}
+             and all(type(a["harness_integration_qualified"]) is bool for a in r["algorithms"].values())
+             and ok == (not errors) and "incomplete_reason" not in r)
+    elif i is not None:
+        need("incomplete_reason" in r)
+    if ok:
+        prep = read(d/"preparation-plan.json")
+        c.validate_current(prep, read(profile))
+        need(prep["assets"] is None and prep["root"] == p["root"])
+        assets = cpu_result("prepare", "preparation", c.digest(prep))
+        need(c.digest(assets) == c.digest(p["assets"]))
+        check = cpu_result("preflight", "preflight", sha)
+        need(check["status"] == "passed" and check["plan_sha256"] == sha)
+    if transfer:
+        print("Complete:", ok, "download errors:", len(errors),
+              "supervisor:", i["status"] if i else "unverified")
+        if not ok:
+            print("Incomplete evidence. Diagnose in Unit 8 before analysis.")
+        sys.exit(0 if ok else 2)
+    need(ok and not errors and i == read(root/"supervisor/index.json")
+         and p == read(root/"supervisor/plan.json"))
+    checked = ev.validate_collection(p, i, ev.local_reader(p, root))
+    need(all(checked[k] == r[k] for k in checked))
+    print("Completed", root, sha, sent["call_id"])
+    for method, result in checked["algorithms"].items():
+        print(method, "integration:", result["harness_integration_qualified"])
+except (OSError, ValueError, TypeError, AttributeError, KeyError, IndexError, RuntimeError):
+    sys.exit("Stop. Reconcile the CLI output, plans, submissions and worker receipts in Unit 8.")
+PY
+}
+```
+
+</details>
+
+**Online, potentially billable transfer** · Skip this block if you already have the download. Use interactive Bash without `set -e`. [Collection](../../scripts/reader_training.py) copies selected JSON, JSONL, log and text files. Check `profile.bounds.collection_gib` first (2 GiB in the sample). No workers start. A limit or error can leave partial files.
+
+Enter an unused child name such as `results-2` inside your original private session. Keep every partial copy.
+
+<details>
+<summary>For a new download · Copy collect_results once</summary>
+
+```bash
+collect_results() {
+    local name dest reply rc=0 LC_ALL=C
+    unset evidence_dir
+    IFS= read -r -p 'New folder name: ' name || return 1
+    dest="$reader_dir/$name"
+    if [[ -z $reader_dir || ! -d $reader_dir || -L $reader_dir || ! $name =~ ^[a-zA-Z0-9][a-zA-Z0-9_-]*$ ||
+          -e $dest || -L $dest || $train_plan != "$reader_dir/training-plan.json" ||
+          $reader_profile != "$reader_dir/profile.json" ]]
+    then
+        echo 'Stop. Check the session and choose an unused child name.'
+        return 1
+    fi
+    reader validate --plan "$train_plan" || return 1
+    reply=$(mktemp "$reader_dir/collect-XXXXXX") || return 1
+    reader collect --plan "$train_plan" --out "$dest" > "$reply" || rc=$?
+    printf 'Collector exit %s, report %s, directory %s\n' "$rc" "$reply" "$dest"
+    check_collection "$dest" "$reply" "$rc"
+}
+```
+
+</details>
+
+Run once for the new download. The printed collector exit describes the CLI. The function also checks the saved report.
+
+```bash
+collect_results
+```
+
+- **Exit 0** · Expect `Complete: True download errors: 0`. Record the exact directory.
+- **Exit 2 with a checked incomplete report** · Inspect `collection_errors` and `incomplete_reason` privately. A null index leaves the supervisor unverified. Never attribute files by location alone. For a matched index check `index.jobs`, stage status, error or skip reason and corresponding receipts. Look in `gpu-preflight.log` for early failure. Keep gaps visible.
+- **No usable pair or any contradiction** · The CLI can also exit 2 on error. The function returns 1 for a failed check, 2 for a verified incomplete report and 0 for a complete report.
+
+**Stop on either nonzero result.** [Diagnose in Unit 8](09-recover-and-retain.md#if-a-check-or-submission-fails). A missing or conflicting CPU receipt leaves the link between preparation, preflight and this run unverified. Compare the original submissions with the worker records. Never resubmit to repair a gap. If only the transfer failed, resolve the cause before downloading to another unused folder.
+
+**Local** · Select only the successful directory. In a fresh shell repeat restoration, validation and the function definition, skip transfer and enter that same path. Never choose by date. Stop on any failed check.
+
+```bash
+unset evidence_dir
+IFS= read -r -p 'Exact successful collection directory: ' evidence_dir && check_collection
+```
+
+Expect `Completed`, the directory, training fingerprint and supervisor call ID. For the calculator the collector checked remote stage receipts, completions and logging identities before downloading. The local check repeats those joins. Neither checks every trace, audit byte or log, authenticates coordinated edits or reads hosted W&B history.
+
+### Where to look
+
+Start at `$evidence_dir/` with `collection.json` and `supervisor/index.json`. Under each `<method>/<stage>/` ask these questions.
+
+| Question | File |
+|---|---|
+| Which plan, job and stage? | `request.json` |
+| Which data and overrides? | `run_plan.json` |
+| What did the trainer use? | `resolved_config.json` |
+| Were the services active? | `logs/gateway.log` and `logs/controller.log` |
+| What reached the model? | `traces/trajectory-*.jsonl` |
+| What ran and in what order? | `audit/events-*.jsonl` |
+| What did each update measure? | `metrics.jsonl` |
 
 ## 2. Match the training and reload records
 
-In `training-evidence/grpo-matched-v2/`, open `training/completion.json` beside `checkpoint-eval/completion.json`. Repeat for `ppo-mc-matched-v2`. IDs and digests vary by allocation.
-
-| Compare | What should agree or differ |
-|---|---|
-| `plan_sha256` and `checkpoint_sha256` | Same plan and checkpoint digest for training and reload **within** one algorithm. In `training/checkpoints/global_step_2/matched_identity.json`, find the actor file inventory and, for PPO-MC, the critic inventory. |
-| `worker.call_id` and `worker.container_id` | Both identities differ between training and evaluation. The reload's `training_worker` identifies the worker that saved the checkpoint. |
-| Actual updates and evaluation | In each stage’s `audit/events-*.jsonl`, count `optimizer_step` by role. Training has two actor calls and either zero or two critic calls. Reload has none, one `weight_refresh` at step 2 and 64 scored cases in its completion’s `evaluation`. |
-
-If any identity or count disagrees, keep the records and report reload as unverified. A matching folder name is insufficient. Passing these checks qualifies a fresh worker for inference with saved weights. Resuming training from optimizer state needs a separate test. [How training and reload are joined](../../experiment/reader_evidence.py)
+A **checkpoint** stores model and optimizer state. The downloaded **inventory** lists files, sizes and hashes. Compare the digest of the parsed inventory within each method. [The launcher](../../experiment/matched_launch.py) recomputed role file sizes and hashes and the resolved configuration hash on the Volume, checked the inventory against the plan and algorithm, and verified the final step and directory. Here you can compare the recorded inventories only.
 
 ### Read the optimizer and refresh events
 
-After collecting all six completed stages, print a small summary from the local files. This reads the audit events and completion records; it starts no worker. A missing file means that stage's evidence has not been collected or did not complete, so return to its receipt rather than substituting an empty result.
-
-```bash
-.venv/bin/python - "$reader_dir/training-evidence" <<'PY'
-import json
-import sys
-from collections import Counter
-from pathlib import Path
-
-root = Path(sys.argv[1])
-for algorithm in ("grpo-matched-v2", "ppo-mc-matched-v2"):
-    for stage in ("baseline", "training", "checkpoint-eval"):
-        run = root / algorithm / stage
-        completion = json.loads((run / "completion.json").read_text())
-        audit_files = sorted((run / "audit").glob("events-*.jsonl"))
-        if not audit_files:
-            raise SystemExit(f"No collected audit files for {algorithm}/{stage}. Inspect its receipt.")
-        events = [json.loads(line) for path in audit_files
-                  for line in path.read_text().splitlines()]
-        steps = Counter(e["role"] for e in events if e["event"] == "optimizer_step")
-        gradients = [{k: e[k] for k in ("role", "preclip_finite", "optimizer_called")}
-                     for e in events if e["event"] == "gradient_step"]
-        print(json.dumps({
-            "algorithm": algorithm, "stage": stage,
-            "optimizer_calls": {role: steps[role] for role in ("actor", "critic")},
-            "weight_refresh_steps": sorted(e["step"] for e in events if e["event"] == "weight_refresh"),
-            "gradient_checks": gradients,
-            "learning_diagnostics": completion.get("learning_diagnostics"),
-            "evaluation": completion.get("evaluation"),
-        }, indent=2))
-PY
-```
-
-For both algorithms, expect no optimizer calls in baseline or reload, refresh `[0]` in baseline, `[0, 1, 2]` in training and `[2]` in reload. Training has two actor calls; PPO-MC also has two critic calls. Each training gradient record should have `preclip_finite: true` and `optimizer_called: true`. `learning_diagnostics.losses_by_update` identifies the finite loss values for each trained role and update. Evaluation records should show 64 selected, completed and reward-confirmed attempts. The absent training diagnostics in evaluation stages are expected. [Completion checks](../../experiment/reader_evidence.py)
-
-Finite zero losses or gradients can be valid. For GRPO, inspect `learning_diagnostics.collections` and `informative_reward_groups`: when all four attempts in a group receive the same reward, the group's task-relative advantage is zero. Report that observation even if optimizer calls and checkpoint reload passed. The inspector above summarizes evidence; the collection validator and the identity comparisons remain the completion checks.
-
-### Print your training signal
-
-[Unit 6](07-launch-and-monitor.md#connect-this-to-reinforcement-learning) compared the first update of each method. Neither had a successful attempt. Did your run have a similar surprise? After a complete collection, run this local check. It reads the losses, preclip norms and groups with a mix of rewards for each update.
+**Local** · Coming from a shortcut? [Select your collection](#select-your-collection) first. A refresh copies weights to the inference engine. An optimizer call asks the trainer to update parameters. Predict which stages can refresh weights without training.
 
 <details>
-<summary>Show the local command and how it matches measurements</summary>
-
-Losses and metrics carry step numbers. The audit identifies the collection by iteration and counts optimizer calls separately for each role. Gradient events lack step numbers, so the check finds the single matching event between that iteration's advantage calculation and weight refresh. It checks the norm against the step's logged metric. Missing or ambiguous records stop the comparison.
+<summary>Required · Copy read_updates for both exercises</summary>
 
 ```bash
-.venv/bin/python - "$reader_dir/training-evidence" <<'PY'
-import json
-import math
-import sys
+read_updates() {
+    check_collection || return 1
+    .venv/bin/python - "$train_plan" "$evidence_dir" <<'PY'
+import json, math, re, sys
 from pathlib import Path
+from experiment import reader_contract as c
+from experiment.reader_assets import read
+from experiment.reader_evidence import loss_evidence
 
-root = Path(sys.argv[1])
-output = []
-
-def require(ok, message):
+p, root = read(sys.argv[1]), Path(sys.argv[2])
+lines = []
+def need(ok, reason):
     if not ok:
-        raise ValueError(message)
+        raise ValueError(reason)
 
 def rows(path):
-    return [json.loads(line) for line in path.read_text().splitlines()]
+    data = [json.loads(s) for s in path.read_text().splitlines()]
+    need(data, "empty " + path.name)
+    return data
 
-def indexed(records, key, expected):
-    result = {key(row): row for row in records}
-    require(len(records) == len(result) and set(result) == set(expected),
-            f"Missing, duplicate or unexpected records for {expected}")
-    return result
+def events(name):
+    return [e for e in audit if e["event"] == name]
+
+def keyed(items, key, expected):
+    out = {key(e): e for e in items}
+    need(len(items) == len(out) and set(out) == set(expected), "missing or duplicate event")
+    return out
+
+def finite(x):
+    return type(x) in (int, float) and math.isfinite(x)
+
+def observed(items):
+    groups, seen, cases = {}, set(), {}
+    tokens = 0
+    for a in items:
+        rid, group, case = a["rollout"], a["group"], a["case_id"]
+        reward, n = a["reward"], a["original_generated_tokens"]
+        need(isinstance(rid, str) and rid.strip() and rid not in seen, "rollout ID")
+        need((isinstance(group, str) and group.strip()) or
+             (type(group) is int and group >= 0), "group ID")
+        need(case in p["assets"]["data"]["files"]["train_main.parquet"]["case_ids"]
+             and cases.setdefault(group, case) == case, "group question")
+        need(finite(reward) and reward in (0, 1) and type(n) is int and n > 0, "reward or tokens")
+        seen.add(rid)
+        groups.setdefault(group, []).append(reward)
+        tokens += n
+    need(len(seen) == 32 and len(groups) == len(set(cases.values())) == 8
+         and all(len(g) == 4 for g in groups.values()), "eight groups of four")
+    return sum(len(set(g)) == 1 for g in groups.values()), tokens
 
 where = "collection"
 try:
-    report = json.loads((root / "collection.json").read_text())
-    require(report["evidence_complete"] is True and report["collection_errors"] == [],
-            "Incomplete collection")
-    for method in ("grpo-matched-v2", "ppo-mc-matched-v2"):
-        where = method
-        run = root / method / "training"
-        completion = json.loads((run / "completion.json").read_text())
-        require(completion["plan_sha256"] == report["plan_sha256"], "Plan mismatch")
-        diag = completion["learning_diagnostics"]
-        events = [e for path in (run / "audit").glob("events-*.jsonl") for e in rows(path)]
-        def audit(name):
-            return [e for e in events if e["event"] == name]
-
-        steps = (1, 2)
+    for job in p["jobs"]:
+        method = job["algorithm"]
         roles = {"actor": "actor/pg_loss"}
         if method == "ppo-mc-matched-v2":
             roles["critic"] = "critic/vf_loss"
-        metrics = indexed(rows(run / "metrics.jsonl"), lambda r: r["step"], steps)
-        batches = indexed(diag["collections"], lambda r: r["iteration"], steps)
-        groups = indexed(audit("matched_advantages"), lambda e: e["iteration"], steps)
-        refresh = indexed(audit("weight_refresh"), lambda e: e["step"], (0, 1, 2))
-        calls = indexed(audit("optimizer_step"), lambda e: (e["count"], e["role"]),
-                        [(i, role) for i in steps for role in roles])
-        losses = indexed(diag["losses_by_update"], lambda r: (r["step"], r["metric"]),
-                         [(i, key) for i in steps for key in roles.values()])
-        gradients = audit("gradient_step")
-        require(len(gradients) == len(calls), "Gradient count mismatch")
-        output.append(method)
-        for i in steps:
-            where = f"{method} update {i}"
-            m = metrics[i]["metrics"]
-            same = groups[i]["constant_groups"]
-            require(type(same) is int and m["training/n_groups"] == 8
-                    and groups[i]["real_rollouts"] == batches[i]["real_rollouts"] == 32
-                    and 0 <= same <= 8 and same == batches[i]["constant_groups"]
-                    == m["training/n_zero_adv_groups"], "Group count mismatch")
-            start, end = groups[i]["time"], refresh[i]["time"]
-            require(refresh[i-1]["time"] < start < end, "Ambiguous update boundaries")
-            line = f"  update {i}: {8-same} of 8 groups with a mix of rewards"
-            for role, key in roles.items():
-                call = calls[i, role]["time"]
-                matches = [e for e in gradients if e["role"] == role and start < e["time"] < end]
-                require(len(matches) == 1 and start < call < matches[0]["time"],
-                        f"Check {role} gradient and optimizer events")
-                event = matches[0]
-                norm, loss = event["preclip_norm"], losses[i, key]["value"]
-                require(event["optimizer_called"] is True and event["preclip_finite"] is True
-                        and type(norm) in (int, float) and type(loss) in (int, float)
-                        and math.isfinite(norm) and norm >= 0 and math.isfinite(loss)
-                        and norm == m[role + "/grad_norm"] and loss == m[key],
-                        f"Check {role} measurements")
-                if role == "actor":
-                    line += f" | actor loss {loss:.3g} | actor gradient norm {norm:.4f}"
-                else:
-                    line += f" | critic loss {loss:.4f} | critic gradient norm {norm:.2f}"
-            output.append(line)
-except (OSError, KeyError, ValueError, TypeError, AttributeError) as error:
-    sys.exit(f"Cannot verify {where} ({error}). Check collection.json and the stage records.")
-print(*output, sep="\n")
+        for stage in job["stages"]:
+            name = stage["name"]
+            where = method + "/" + name
+            run = root / where
+            proof = read(run/"completion.json")
+            audit = [e for f in (run/"audit").glob("events-*.jsonl") for e in rows(f)]
+            training = name == "training"
+            last = 0 if name == "baseline" else 2
+            steps = [1, 2] if training else []
+            refresh = [0, 1, 2] if training else [last]
+            end, = events("trainer_returned")
+            finish, = events("wandb_finished")
+            need(end["global_step"] == last and end["validation_only"] is (not training)
+                 and end["pid"] == proof["worker"]["trainer_pid"]
+                 and finish["id"] == proof["wandb_id"], "terminal records")
+            weights = keyed(events("weight_refresh"), lambda e: e["step"], refresh)
+            calls = keyed(events("optimizer_step"), lambda e: (e["count"], e["role"]),
+                          [(i, role) for i in steps for role in roles])
+            grads = events("gradient_step")
+            need(len(grads) == len(calls), "gradient count")
+            if not training:
+                need(not events("matched_advantages") and not events("critic_preupdate"),
+                     "training evidence in evaluation")
+            need([e["step"] for e in events("native_checkpoint_saved")] ==
+                 ([2] if training else []), "checkpoint saves")
+            counts = {r: sum(role == r for _, role in calls) for r in ("actor", "critic")}
+            lines.append((where, counts, "refresh", refresh))
+            if not training:
+                ev = proof["evaluation"]
+                need(ev["attempts_selected"] == ev["completed"] ==
+                     ev["reward_posts_confirmed"] == 64, "evaluation")
+                if name == "checkpoint-eval":
+                    old, new = saved["worker"], proof["worker"]
+                    need(proof["training_worker"] == old and old["call_id"] != new["call_id"]
+                         and old["container_id"] != new["container_id"]
+                         and proof["checkpoint_sha256"] == digest, "reload identity")
+                    lines.append(("Reload", digest))
+                    for label, worker in (("Training", old), ("Evaluation", new)):
+                        lines.append((label, "call", worker["call_id"], "container", worker["container_id"]))
+                continue
+
+            saved = proof
+            ident = read(run/"checkpoints/global_step_2/matched_identity.json")
+            digest = c.digest(ident)
+            need(digest == saved["checkpoint_sha256"] and ident["step"] == 2
+                 and ident["algorithm"] == method and ident["plan_sha256"] == c.digest(p)
+                 and ident["resolved_config_sha256"] == c.file_hash(run/"resolved_config.json")
+                 and set(ident["roles"]) == set(roles), "inventory identity")
+            for files in ident["roles"].values():
+                for kind in ("model", "optim", "extra_state"):
+                    item = files[kind + "_world_size_1_rank_0.pt"]
+                    need(item["bytes"] > 0 and re.fullmatch("[0-9a-f]{64}", item["sha256"]),
+                         "role inventory")
+            diag = proof["learning_diagnostics"]
+            logs = rows(run/"metrics.jsonl")
+            need(loss_evidence(logs, roles) == diag["losses_by_update"], "loss mismatch")
+            metrics = keyed(logs, lambda r: r["step"], steps)
+            batch = keyed(diag["collections"], lambda e: e["iteration"], steps)
+            groups = keyed(events("matched_advantages"), lambda e: e["iteration"], steps)
+            manifests = keyed(events("collection_manifest"), lambda e: e["iteration"], steps)
+            critics = keyed(events("critic_preupdate"), lambda e: e["iteration"],
+                            steps if "critic" in roles else [])
+            mixed = 0
+            for i in steps:
+                where = f"{method} update {i}"
+                g, m = groups[i], metrics[i]["metrics"]
+                same, tokens = observed(manifests[i]["trajectories"])
+                mixed += 8-same
+                expected = dict(iteration=i, generated_tokens=tokens, real_rollouts=32, constant_groups=same)
+                need(c.digest(batch[i]) == c.digest(expected)
+                     and c.digest({k:g[k] for k in expected}) == c.digest(expected)
+                     and m["training/n_groups"] == 8 and finite(m["training/n_zero_adv_groups"])
+                     and m["training/n_zero_adv_groups"] == same, "batch or token mismatch")
+                start, stop = g["time"], weights[i]["time"]
+                need(weights[i-1]["time"] < start < stop, "update boundaries")
+                lines.append((where, "mixed groups", 8-same, "of 8"))
+                for role, key in roles.items():
+                    grad, = [e for e in grads if e["role"] == role and start < e["time"] < stop]
+                    norm = grad["preclip_norm"]
+                    need(start < calls[i, role]["time"] < grad["time"]
+                         and grad["preclip_finite"] is True and grad["optimizer_called"] is True
+                         and finite(norm) and norm >= 0 and finite(m[role+"/grad_norm"])
+                         and norm == m[role+"/grad_norm"],
+                         "gradient or call order")
+                    lines.append((role, "loss", m[key], "preclip norm", norm))
+                if critics:
+                    pred = critics[i]["prediction"]
+                    mse, outside = pred["mse"], pred["out_of_unit_interval"]
+                    need(all(type(n) is int and n == tokens for n in
+                             (pred["value"]["n"], pred["return"]["n"]))
+                         and finite(mse) and mse >= 0 and type(outside) is int
+                         and 0 <= outside <= tokens, "critic measurements")
+                    lines.append(("Critic MSE", mse, "outside", outside, "of", tokens))
+            label = ("observed" if mixed else "not observed") if not critics else "not applicable"
+            need(type(diag["informative_reward_groups"]) is int and diag["informative_reward_groups"] == mixed
+                 and diag["informative_group_relative_task_advantage"] == label, "mixed groups")
+except (OSError, ValueError, TypeError, KeyError, AttributeError, OverflowError) as err:
+    sys.exit(f"Stop at {where}. Check audit, metrics and inventory ({err}).")
+for line in lines:
+    print(*line)
 PY
+}
 ```
 
 </details>
 
-**Output from the author's run on December 13, 2026**
-
-```text
-grpo-matched-v2
-  update 1: 0 of 8 groups with a mix of rewards | actor loss 0 | actor gradient norm 0.0000
-  update 2: 1 of 8 groups with a mix of rewards | actor loss -3.73e-09 | actor gradient norm 2.4594
-ppo-mc-matched-v2
-  update 1: 0 of 8 groups with a mix of rewards | actor loss -0.0183 | actor gradient norm 12.2329 | critic loss 1.8337 | critic gradient norm 89.58
-  update 2: 0 of 8 groups with a mix of rewards | actor loss -0.245 | actor gradient norm 13.5072 | critic loss 3.1305 | critic gradient norm 280.14
-```
-
-Compare your two GRPO updates. Did a mixed group coincide with a nonzero gradient? For PPO-MC, the count describes rewards within each question. The critic can still give different predictions across tokens. Judge the saved policy separately on the evaluation questions.
-
-If the check stops, keep the files. Inspect the named stage's receipt, audit and local metrics. This example expects one metric row per update as in the author's run. A different layout needs inspection before comparison. A missing measurement is never evidence of zero.
-
-<details>
-<summary>Optional: Check the critic's predictions before each update</summary>
-
-After the check above, read the two `critic_preupdate` events. Check each update's token count against `matched_advantages.generated_tokens` before comparing the mean squared error and the fraction of predictions outside the possible return range.
+Run the check. It waits until both methods pass before printing any call counts.
 
 ```bash
-.venv/bin/python - "$reader_dir/training-evidence" <<'PY'
-import json
-import math
-import sys
-from pathlib import Path
-
-audit = Path(sys.argv[1]) / "ppo-mc-matched-v2" / "training" / "audit"
-try:
-    events = [json.loads(line) for path in audit.glob("events-*.jsonl")
-              for line in path.read_text().splitlines()]
-
-    def by_update(name):
-        records = [e for e in events if e["event"] == name]
-        if sorted(e["iteration"] for e in records) != [1, 2]:
-            raise ValueError(f"Expected one {name} record per update")
-        return {e["iteration"]: e for e in records}
-
-    predictions = by_update("critic_preupdate")
-    advantages = by_update("matched_advantages")
-    results = []
-    for step in (1, 2):
-        p = predictions[step]["prediction"]
-        mse, outside, n = p["mse"], p["out_of_unit_interval"], p["value"]["n"]
-        tokens = advantages[step]["generated_tokens"]
-        counts = (n, p["return"]["n"], tokens)
-        if not all(type(count) is int and count == tokens for count in counts):
-            raise ValueError(f"Update {step} token counts disagree with matched_advantages")
-        if not (type(outside) is int and type(mse) in (int, float)
-                and math.isfinite(mse) and mse >= 0 and n > 0 and 0 <= outside <= n):
-            raise ValueError("Invalid prediction diagnostics")
-        results.append(f"Update {step}: MSE {mse:.4f}, outside [0, 1] {outside}/{n}")
-except (OSError, KeyError, TypeError, ValueError, AttributeError) as error:
-    sys.exit(f"Check the PPO-MC training audit ({error}).")
-print(*results, sep="\n")
-PY
+read_updates
 ```
 
-**Output from the author's run on December 13, 2026**
+| Stage per method | Actor / critic calls | Refresh steps |
+|---|---|---|
+| Baseline | 0 / 0 | 0 |
+| Training, GRPO | 2 / 0 | 0, 1, 2 |
+| Training, PPO-MC | 2 / 2 | 0, 1, 2 |
+| Reload | 0 / 0 | 2 |
 
-```text
-Update 1: MSE 2.7183, outside [0, 1] 5060/6593
-Update 2: MSE 4.4370, outside [0, 1] 2020/2619
-```
+**Answer** · Both evaluations refresh without optimizing. Check the same step 2 inventory digest, the original `training_worker` and different call and container IDs. This supports reload for inference. An inventory can't restore tensors or prove optimizer-state training can resume.
 
-The critic's training loss weights episodes equally and uses clipping. Use these direct measurements to [assess prediction quality](07-launch-and-monitor.md#reading-4-was-the-critic-a-useful-predictor).
+### Print your training signal
 
-</details>
+**Local** · Use the output above. If you landed here directly, [select the folder](#select-your-collection), then [copy and run read_updates](#read-the-optimizer-and-refresh-events).
+
+Each update has eight questions with four attempts each. The check recounts mixed groups from individual rewards and sums positive token counts before comparing summaries. It also matches recorded losses to local metrics. Gradient events have no step number. For each role it requires one optimizer call followed by its gradient record between the advantage calculation and refresh. This example assumes one metric row per step. Split logs need separate inspection. Missing evidence never means zero.
+
+**December 13 measurements**, rounded. Only GRPO update 2 had a mixed group, one of eight. The other three updates each had zero. Compare the actor loss and gradient norm before clipping.
+
+| Update | Loss | Norm |
+|---|---:|---:|
+| GRPO 1 | 0 | 0 |
+| GRPO 2 | −3.73e−9 | 2.4594 |
+| PPO-MC 1 | −0.0183 | 12.2329 |
+| PPO-MC 2 | −0.245 | 13.5072 |
+
+**Why can a real call have zero gradient?** With siblings `[0, 0, 0, 0]`, each reward equals the group mean. GRPO gets zero relative task signal. `[0, 0, 0, 1]` gives a contrast. All eight groups were constant at update 1. PPO-MC compares returns with token-level predictions, which can vary even when every attempt fails. [Unit 6 explanation](07-launch-and-monitor.md#connect-this-to-reinforcement-learning)
+
+**Optional exercise** · Did the critic's mean squared prediction error (MSE) fall? Compare the `Critic MSE` lines after checking that prediction and return counts match the generated tokens. Here are the December 13 measurements.
+
+| Critic | Update 1 | Update 2 |
+|---|---:|---:|
+| Loss | 1.8337 | 3.1305 |
+| Preclip norm | 89.58 | 280.14 |
+| MSE | 2.7183 | 4.4370 |
+| Outside [0, 1] | 5060 / 6593 | 2020 / 2619 |
+
+**Answer** · MSE rose on these batches. The [training loss](07-launch-and-monitor.md#reading-4-was-the-critic-a-useful-predictor) uses clipping and episode weighting. It measures something different from direct token prediction error.
 
 ## 3. Decide what the result establishes
 
-| Where to look | What you can inspect |
-|---|---|
-| Your printed local session directory | `profile.json`, the two plans, and submission receipts with plan hashes and call IDs. The practice plan is separate. |
-| Local `training-evidence/collection.json` and its per-algorithm stage directories | The supervisor index, operation results and downloaded stage evidence. Check `collection_errors` for partial downloads. |
-| W&B project in Forge | Hosted metrics. Find each stage by the ID or run name in the training plan’s `jobs[].stages[].wandb`. Collection checks local evidence of logging and explicitly leaves hosted history independently unverified. |
-| Your Modal Volume | Prepared weights and data at `paths.model` and `paths.data`. Each stage writes to its plan’s `jobs[].stages[].output`. The native tensors are under the training stage’s `checkpoints/global_step_2/`, including the actor and, for PPO-MC, the critic. |
-
-After a funded stage has run and `collect` has copied its files, open `training-evidence/<algorithm>/<stage>/`. A partial stage may only have its earliest records.
-
-| Compare these layers | Files and what they establish |
-|---|---|
-| Bound inputs → stage settings | `request.json` identifies the plan, job and stage. `run_plan.json` records the launcher’s trainer overrides and selected data files. `resolved_config.json` records the composed trainer configuration just before training or evaluation. |
-| Trainer settings → served requests | Gateway and controller options come from the shared launcher. Read `logs/gateway.log` and `logs/controller.log` for service activity. Inspect `traces/trajectory-*.jsonl` for the harness client’s generation defaults, actual model calls, tool observations and rewards. The composed trainer file covers only the trainer portion of the run. |
-| Collections → actual updates and reload | In `audit/events-*.jsonl`, `collection_manifest` reconciles episodes to fragments, `matched_advantages` records row and rollout counts, and `optimizer_step`, `weight_refresh` and `native_checkpoint_saved` record what ran. Compare `metrics.jsonl`, `completion.json` and `receipt.json` with the fresh evaluation worker’s checkpoint digest and update counts. |
-
-Read `algorithms.<algorithm>.harness_integration_qualified` and its per-stage `model_tool_integration` in `collection.json`. Each stage needs a tool call, its observation in a subsequent model request and a delivered terminal reward. Zero is a valid reward. Read `informative_grpo_reward_groups` for variation among siblings. In the [measured short calculator run](../READER_QUALIFICATION_2026-11-19.md#live-gpu-outcomes) GRPO had zero informative groups in sixteen despite completing its updates.
-
 ### Follow one of your actual agent interactions
 
-The integration report names the spans that form a verified chain. A **span** is one recorded operation, such as a model call or a tool call. The command below opens the first chain reported for your GRPO baseline, checks the downloaded trace's hash and prints its four linked records. It selects a chain for inspection, not an answer with a favorable reward. [Trace and chain schema](../../experiment/reader_integration.py)
+A **trace** records one attempt. A **span** records one operation within it. Can a wrong answer still demonstrate that the model received a calculator result?
+
+**Local** · [Select your collection](#select-your-collection) first. The block below rebuilds the [integration report](../../experiment/reader_integration.py) from local files, including their hashes and stage identities. It opens the first available baseline chain, regardless of reward. Keep traces private.
+
+<details>
+<summary>Copy read_cases once for the walkthrough and paired exercise</summary>
 
 ```bash
-.venv/bin/python - "$reader_dir/training-evidence/grpo-matched-v2/baseline" <<'PY'
-import hashlib
-import json
-import sys
+read_cases() {
+    check_collection || return 1
+    .venv/bin/python - "$train_plan" "$evidence_dir" <<'PY'
+import json, sys
 from pathlib import Path
+from experiment import reader_contract as c, reader_integration as ri, summarize
+from experiment.reader_assets import read
 
-run = Path(sys.argv[1])
-completion = json.loads((run / "completion.json").read_text())
-coverage = completion["model_tool_integration"]["coverage"]
-entry = next((item for item in coverage if item["chains"]), None)
-if entry is None:
-    raise SystemExit("No qualified chain in this stage. Inspect its integration gaps and traces.")
-trace = run / "traces" / entry["file"]
-raw = trace.read_bytes()
-if hashlib.sha256(raw).hexdigest() != entry["sha256"]:
-    raise SystemExit("Downloaded trace differs from its recorded hash.")
-records = [json.loads(line) for line in raw.splitlines()]
-spans = {record["span_id"]: record for record in records if record.get("span_id")}
-chain = entry["chains"][0]
-print("trace:", trace, "case:", chain["case_id"], "tool call:", chain["tool_call_id"])
-for label, key in (("Model action", "model_span"), ("Tool result", "tool_span"),
-                   ("Model continuation", "continuation_span"), ("Scored episode", "episode_span")):
-    record = spans[chain[key]]
-    print("\n" + label)
-    print(json.dumps({k: record[k] for k in
-                     ("kind", "execution_status", "inputs", "outputs")}, indent=2))
+p, root = read(sys.argv[1]), Path(sys.argv[2])
+ids = p["assets"]["data"]["files"]["eval_main.parquet"]["case_ids"]
+before, after = "baseline", "checkpoint-eval"
+
+def need(ok, message):
+    if not ok:
+        raise ValueError(message)
+
+def panel(job, stage):
+    name = stage["name"]
+    run = root/job["algorithm"]/name
+    request = c.stage_request(p, job, stage)
+    need(read(run/"request.json") == request, "stage request")
+    proof = read(run/"completion.json")
+    actual = ri.report(run, request)
+    need(actual == proof["model_tool_integration"] and actual["trace_files"] == 64,
+         "trace list, hash or chain")
+    summary, attempts = summarize.summarize(run, name, "val")
+    need(summary["attempt_files_total"] == len(attempts) == 64
+         and not summary["invalid_records"] and not summary["unclassified_attempt_files"]
+         and all(summary[k] == proof["evaluation"][k] for k in summary if k != "run_dir"),
+         "evaluation totals")
+    cases = {}
+    for entry, (meta, episode) in zip(actual["coverage"], attempts, strict=True):
+        key = episode["case_id"]
+        out = episode["outputs"]
+        need("invalid_trace" not in entry and entry["episode_outcome"] == "historical_complete"
+             and entry["file"] == "trajectory-" + episode["trace_id"] + ".jsonl"
+             and key == meta["case_id"] and key in ids and key not in cases
+             and episode["eval_split"] == "heldout" and episode["route_mode"] == "val"
+             and episode["execution_status"] == "ok" and episode["exception"] is None
+             and out["reward_posted"] is True and summarize.number(out["reward"])
+             and out["reward"] in (0, 1) and isinstance(out["raw_answer"], str),
+             "invalid, duplicate or unscored case")
+        question = episode["inputs"]["question"]
+        need(isinstance(question, str) and question.strip() and isinstance(out["answer"], str),
+             "question or answer")
+        cases[key] = (out["reward"], out["raw_answer"], entry, question, out["answer"])
+    need(set(cases) == set(ids) and len(cases) == 64, "case coverage")
+    return cases
+
+def show_chain(job, cases):
+    for _, _, entry, _, _ in cases.values():
+        if not entry["chains"]:
+            continue
+        path = root/job["algorithm"]/before/"traces"/entry["file"]
+        need(c.file_hash(path) == entry["sha256"], "trace changed")
+        records = [json.loads(s) for s in path.read_text().splitlines()]
+        spans = {r["span_id"]: r for r in records if r.get("span_id")}
+        chain = entry["chains"][0]
+        print(path, chain["case_id"], "tool_call_id", chain["tool_call_id"])
+        for key in ("model_span", "tool_span", "continuation_span", "episode_span"):
+            r = spans[chain[key]]
+            print(key, json.dumps({k: r[k] for k in
+                  ("span_id", "parent_span_id", "kind", "execution_status", "inputs", "outputs")}, indent=2))
+        return True
+    return False
+
+shown, panels = False, []
+try:
+    for job in p["jobs"]:
+        name = job["algorithm"]
+        stages = {s["name"]: s for s in job["stages"]}
+        left = panel(job, stages[before])
+        right = panel(job, stages[after])
+        need(all(left[k][3] == right[k][3] for k in ids), "changed question")
+        panels.append((job, left, right))
+    for job, left, right in panels:
+        name = job["algorithm"]
+        if not shown:
+            shown = show_chain(job, left)
+        print(name, "correct", sum(x[0] for x in left.values()),
+              "to", sum(x[0] for x in right.values()))
+        for label, sign in (("gain", 1), ("regression", -1), ("tie", 0)):
+            keys = [k for k in ids if right[k][0]-left[k][0] == sign]
+            print(label, len(keys))
+            if keys:
+                k = keys[0]
+                for phase, cases in ((before, left), (after, right)):
+                    reward, raw, entry, question, answer = cases[k]
+                    print(k, phase, entry["file"], question)
+                    print("raw_answer", repr(raw), "answer", repr(answer), "posted reward", reward)
+    if not shown:
+        print("No verified baseline chain. Inspect integration gaps.")
+except (OSError, KeyError, IndexError, TypeError, ValueError, AttributeError) as err:
+    sys.exit(f"Stop at {name}. Check the stage and its trace inventory ({err}).")
 PY
+}
 ```
 
-Inspect the following connections in the printed records:
+</details>
 
-| Record | Find this | What the connection means |
-|---|---|---|
-| Model action | A `calculate` call in `outputs.content`, with its `id` and JSON `arguments` | The model chose an operation and its inputs. The asset-status task uses `lookup_asset`. |
-| Tool result | The same ID in `inputs.tool_call_id`, matching arguments and `outputs.result` | The harness executed that request and received the observation. |
-| Model continuation | A `FunctionExecutionResultMessage` in `inputs.messages`, with that `call_id` and observation content | The next model request included the actual tool result. |
-| Scored episode | The final `outputs.raw_answer`, `outputs.reward` and `outputs.reward_posted` | The answer was scored and its reward was delivered. A delivered zero still demonstrates this connection. |
+```bash
+read_cases
+```
 
-Use timestamps and span identities when reading the full JSONL file: records are written when operations finish, so the enclosing episode can appear near the end. A tool can return successfully while the final answer is wrong. An answer can also be correct without a tool call. The all-stage integration fields establish coverage separately from correctness, while this one trace helps you understand the mechanism. Repeat the inspection with a `training` or `checkpoint-eval` directory to examine those stages.
+Follow `span_id` and `parent_span_id` from each operation to its enclosing episode. Match `tool_call_id` across requests. Enclosing spans can finish last.
 
-**Finish the inspection** by recording which stages completed, whether independent reload and integration qualified, and which paired baseline/reload answers improved or regressed. A working pipeline alone leaves useful learning and performance on fresh cases open. For incomplete stages, record exactly which evidence is missing. [Interpret a measured result](../learning/07-read-the-experiment-results.md) · [Full evidence and build qualifications](evidence-reference.md)
+| Record | Find |
+|---|---|
+| Model action | `calculate`, its ID and arguments in `outputs.content` |
+| Tool observation | Same ID and arguments, then `outputs.result` |
+| Later model request | The same ID and observation in `inputs.messages` |
+| Scored episode | `raw_answer`, extracted `answer`, binary `reward` and `reward_posted` in `outputs` |
 
-Your completion note should distinguish three conclusions: **operational completion**, **observed agent/tool integration**, and **learning or behavior**. For example, a run may complete all six stages and reload both checkpoints while GRPO has no informative reward groups. Preserve all three observations rather than reducing them to a single success label. Proceed to the retention page with the tested source, both plan identities, your collection and the native checkpoint locations recorded.
+**Answer** · Yes. The later request shows delivery. It cannot prove that the model relied on the result. A posted zero still closes the chain. Reader v2 needs at least one verified chain in **each** of the three stages for a method to qualify. The baseline check also gates training. This walkthrough replays evaluation traces. The training integration flag comes from the recorded report.
 
-[Previous: Launch training and watch it](07-launch-and-monitor.md) · [All units](../READER_TRAINING.md#itinerary) · [Next: Recover, stop and clean up](09-recover-and-retain.md)
+### Compare all 64 questions
+
+**Local** · Use the paired lines from [read_cases](#follow-one-of-your-actual-agent-interactions). All four panels must pass before counts print. Each method needs matching `case_id` and identical nonempty recorded question text before and after reload. This checks posted scores without reconstructing the dataset or rescoring answers. Include answers without a tool call. An episode with two calls still counts once. Require exactly one completed, posted binary reward per expected ID on each side. A missing reward leaves the comparison unresolved.
+
+Why read IDs from the bound manifest? [summarize.py](../../experiment/summarize.py) defaults to `baseline-eval` and `reload-eval` for comparisons and needs a held-out file. Our stages are `baseline` and `checkpoint-eval`. The original `eval_main.jsonl` stays on the Volume. The code uses the matching ordered Parquet IDs from the plan. `historical_complete` is the parser's label for completed calculator episodes, including yours.
+
+**Try it** · Check that gains, regressions and ties sum to 64 and gains minus regressions equal the score change. For each method open the printed filenames under `<method>/<stage>/traces/` inside your selected directory. Compare the first gain and regression if present. If either is absent, inspect a tie if available. Follow the question, tool arguments, result and final answer on both sides. A tie can hide a different strategy. The counts alone can't explain the change.
+
+### Record your findings
+
+- **Execution** · Which workers finished? Did the saved checkpoint reload independently?
+- **Behavior** · Which observation reached a later request? What answer and reward followed?
+- **Training signal** · Which calls, mixed groups, losses and norms did you observe?
+- **Same questions** · How many gains, losses and ties? Describe one pair.
+- **Limits** · What is missing? Local logging receipts leave [hosted W&B history](watch-your-run-in-wandb.md) independently unverified. The [December 13 qualification](../READER_QUALIFICATION_2026-12-13.md) checked it separately.
+- **Next hypothesis** · For example, did a regression follow a changed calculation or a changed interpretation of the same result? Use the saved traces.
+
+**Check your work** · Record verified results or explicit gaps for each question. One short run cannot establish generalization or algorithm superiority. Even a [completed calculator run](../READER_QUALIFICATION_2026-11-19.md#live-gpu-outcomes) can have no mixed GRPO groups. Keep the evidence and [reference](evidence-reference.md) with your notes.
+
+[Previous · Launch training and watch it](07-launch-and-monitor.md) · [All units](../READER_TRAINING.md#itinerary) · [Next · Recover, stop and clean up](09-recover-and-retain.md)
