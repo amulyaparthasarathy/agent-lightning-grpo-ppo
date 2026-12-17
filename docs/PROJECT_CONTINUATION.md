@@ -6,9 +6,17 @@ Read [AGENTS.md](../AGENTS.md), then the [project plan](PROJECT_PLAN.md). This f
 
 ## Resume here
 
-### Modal Units 7 and 8 awaiting independent owner review
+### Modal Unit 6 progress awaiting independent review
 
-[PR #49](https://github.com/amulyaparthasarathy/agent-lightning-grpo-ppo/pull/49) on `docs/modal-units-7-8` starts from `3d1525d`. [Learner revision `a41a82a`](https://github.com/amulyaparthasarathy/agent-lightning-grpo-ppo/commit/a41a82adaefe1b9a4e922d138bd5833282b474e9) covers [evidence and paired behavior](workshop/08-collect-and-verify.md) and [recovery and retention](workshop/09-recover-and-retain.md). The December 13 paired and storage exercises use public historical evidence. The run inspectors require the reader's original plans and selected evidence. Deliberate intervention requires separate confirmation of ownership and current activity.
+[PR #50](https://github.com/amulyaparthasarathy/agent-lightning-grpo-ppo/pull/50) starts from main `2dc51ee`. [Learner commit `c648e3c`](https://github.com/amulyaparthasarathy/agent-lightning-grpo-ppo/commit/c648e3c53986357aaa0434988d7dd7b33cfb2bc6) shortens [Step 3](workshop/07-launch-and-monitor.md#step-3-check-progress) to one status query and a local check of the saved report against the original launch. The table separates completed work with missing evidence from a report ready for independent verification in Unit 7.
+
+**Checks at `c648e3c`.** Under the offline guard, two synthetic calculator plans shared a root and study key but used different W&B projects. Each matched its own validation fingerprint. All 13 inspector and five existing source and evidence tests passed. The published block ran in 99 fresh shells with 97 single queries and two refusals before querying. Three mocked CLI checks covered confirmation, a started baseline and a missing local receipt after exit 0. Verified restoration without practice, preserved inputs, the recorded actor and critic exercises, local links and the unchanged 72-file runtime inventory.
+
+**Next action.** Independent owner review of PR #50. Leave it unmerged. This record changes source identity. See the PR for final-head checks and GitHub rendering. No experiment-provider access, training, spending or first-time learner trial. A snapshot cannot establish current activity or learning.
+
+### Modal Units 7 and 8 integrated
+
+[PR #49](https://github.com/amulyaparthasarathy/agent-lightning-grpo-ppo/pull/49) merged into main at [`2dc51ee`](https://github.com/amulyaparthasarathy/agent-lightning-grpo-ppo/commit/2dc51ee4ea7050cbc0bb754785d2c5b4246f5d63) from approved head [`a4d4dda`](https://github.com/amulyaparthasarathy/agent-lightning-grpo-ppo/commit/a4d4ddae87a6ff03873cb7b3a13e59a5cd08c450) (base `3d1525d`). [Learner revision `a41a82a`](https://github.com/amulyaparthasarathy/agent-lightning-grpo-ppo/commit/a41a82adaefe1b9a4e922d138bd5833282b474e9) covers [evidence and paired behavior](workshop/08-collect-and-verify.md) and [recovery and retention](workshop/09-recover-and-retain.md). The December 13 paired and storage exercises use public historical evidence. The run inspectors require the reader's original plans and selected evidence. Deliberate intervention requires separate confirmation of ownership and current activity.
 
 **Checks at `a41a82a`.** Used the Python 3.12 client, a temporary home and test directories, cleared credentials, the offline transport guard and provider stand-ins. Practice, fictitious preparation and synthetic bound plans each matched validation on the clean revision. Exercised the published blocks and linked fresh-shell routes without optional practice. Confirmed preflight recovery made one mocked status query and zero submissions. Checked partial and alternate folders, preserved file hashes and modification times, rejected 11 unsafe destinations before transfer and distinguished incomplete reports from failed checks.
 
@@ -18,7 +26,7 @@ All 30 focused tests passed without skips. `scripts/check_phase2_results.py` ver
 
 **Final learner revision [`5efc89d`](https://github.com/amulyaparthasarathy/agent-lightning-grpo-ppo/commit/5efc89dc4c022aeaeca86eb2a1c420b65fd604ec).** GitHub's Mermaid controls obscured the bottom-right label at 390 pixels. Moved the storage review below the left branch and confirmed that the controls clear the labels at that width. All 18 Bash blocks are unchanged. GitHub copies their contents without the final line break before the closing fence.
 
-**Next action.** Independent owner review of PR #49. Leave it unmerged. Defer the overview's manual comparison wording and Unit 2's profile restoration wording to a later consistency review. No provider access, private evidence or credential inspection, hosted readback, training, inference, spending or first-time learner trials. Synthetic checks cannot authenticate historical raw records or prove learning. Preserve all reservations and retention decisions.
+**Review limits and deferred wording.** Defer the overview's manual comparison wording and Unit 2's profile restoration wording to a later consistency review. No provider access, private evidence or credential inspection, hosted readback, training, inference, spending or first-time learner trials. Synthetic checks cannot authenticate historical raw records or prove learning. Preserve all reservations and retention decisions.
 
 ### Modal Units 4 and 5 integrated
 
