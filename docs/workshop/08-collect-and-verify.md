@@ -454,25 +454,25 @@ read_updates
 
 Each update has eight questions with four attempts each. The check recounts mixed groups from individual rewards and sums positive token counts before comparing summaries. It also matches recorded losses to local metrics. Gradient events have no step number. For each role it requires one optimizer call followed by its gradient record between the advantage calculation and refresh. This example assumes one metric row per step. Split logs need separate inspection. Missing evidence never means zero.
 
-**December 13 measurements**, rounded. Compare the actor loss and gradient norm before clipping.
+**December 13 measurements**, rounded. Only GRPO update 2 had a mixed group, one of eight. The other three updates each had zero. Compare the actor loss and gradient norm before clipping.
 
-| Update | Mixed groups | Loss | Norm |
-|---|---:|---:|---:|
-| GRPO 1 | 0 | 0 | 0 |
-| GRPO 2 | 1 | −3.73e−9 | 2.4594 |
-| PPO-MC 1 | 0 | −0.0183 | 12.2329 |
-| PPO-MC 2 | 0 | −0.245 | 13.5072 |
+| Update | Loss | Norm |
+|---|---:|---:|
+| GRPO 1 | 0 | 0 |
+| GRPO 2 | −3.73e−9 | 2.4594 |
+| PPO-MC 1 | −0.0183 | 12.2329 |
+| PPO-MC 2 | −0.245 | 13.5072 |
 
 **Why can a real call have zero gradient?** With siblings `[0, 0, 0, 0]`, each reward equals the group mean. GRPO gets zero relative task signal. `[0, 0, 0, 1]` gives a contrast. All eight groups were constant at update 1. PPO-MC compares returns with token-level predictions, which can vary even when every attempt fails. [Unit 6 explanation](07-launch-and-monitor.md#connect-this-to-reinforcement-learning)
 
-**Optional exercise** · Did the critic's mean squared prediction error (MSE) fall? Compare the `Critic MSE` lines after checking that prediction and return counts match the generated tokens.
+**Optional exercise** · Did the critic's mean squared prediction error (MSE) fall? Compare the `Critic MSE` lines after checking that prediction and return counts match the generated tokens. Here are the December 13 measurements.
 
-| December 13 | Update 1 | Update 2 |
+| Critic | Update 1 | Update 2 |
 |---|---:|---:|
-| Critic loss | 1.8337 | 3.1305 |
+| Loss | 1.8337 | 3.1305 |
 | Preclip norm | 89.58 | 280.14 |
 | MSE | 2.7183 | 4.4370 |
-| Outside [0, 1] | 5060/6593 | 2020/2619 |
+| Outside [0, 1] | 5060 / 6593 | 2020 / 2619 |
 
 **Answer** · MSE rose on these batches. The [training loss](07-launch-and-monitor.md#reading-4-was-the-critic-a-useful-predictor) uses clipping and episode weighting. It measures something different from direct token prediction error.
 
