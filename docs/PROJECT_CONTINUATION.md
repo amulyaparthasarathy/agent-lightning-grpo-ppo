@@ -6,6 +6,14 @@ Read [AGENTS.md](../AGENTS.md), then the [project plan](PROJECT_PLAN.md). This f
 
 ## Resume here
 
+### Modal Unit 6 progress awaiting independent review
+
+[PR #50](https://github.com/amulyaparthasarathy/agent-lightning-grpo-ppo/pull/50) starts from main `2dc51ee`. [Learner commit `c648e3c`](https://github.com/amulyaparthasarathy/agent-lightning-grpo-ppo/commit/c648e3c53986357aaa0434988d7dd7b33cfb2bc6) shortens [Step 3](workshop/07-launch-and-monitor.md#step-3-check-progress) to one status query and a local check of the saved report against the original launch. The table separates completed work with missing evidence from a report ready for independent verification in Unit 7.
+
+**Checks at `c648e3c`.** Under the offline guard, two synthetic calculator plans shared a root and study key but used different W&B projects. Each matched its own validation fingerprint. All 13 inspector and five existing source and evidence tests passed. The published block ran in 99 fresh shells with 97 single queries and two refusals before querying. Three mocked CLI checks covered confirmation, a started baseline and a missing local receipt after exit 0. Verified restoration without practice, preserved inputs, the recorded actor and critic exercises, local links and the unchanged 72-file runtime inventory.
+
+**Next action.** Independent owner review of PR #50. Leave it unmerged. This record changes source identity. See the PR for final-head checks and GitHub rendering. No experiment-provider access, training, spending or first-time learner trial. A snapshot cannot establish current activity or learning.
+
 ### Modal Units 7 and 8 integrated
 
 [PR #49](https://github.com/amulyaparthasarathy/agent-lightning-grpo-ppo/pull/49) merged into main at [`2dc51ee`](https://github.com/amulyaparthasarathy/agent-lightning-grpo-ppo/commit/2dc51ee4ea7050cbc0bb754785d2c5b4246f5d63) from approved head [`a4d4dda`](https://github.com/amulyaparthasarathy/agent-lightning-grpo-ppo/commit/a4d4ddae87a6ff03873cb7b3a13e59a5cd08c450) (base `3d1525d`). [Learner revision `a41a82a`](https://github.com/amulyaparthasarathy/agent-lightning-grpo-ppo/commit/a41a82adaefe1b9a4e922d138bd5833282b474e9) covers [evidence and paired behavior](workshop/08-collect-and-verify.md) and [recovery and retention](workshop/09-recover-and-retain.md). The December 13 paired and storage exercises use public historical evidence. The run inspectors require the reader's original plans and selected evidence. Deliberate intervention requires separate confirmation of ownership and current activity.
