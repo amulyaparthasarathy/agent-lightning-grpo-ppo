@@ -52,6 +52,8 @@ flowchart TD
     C -->|Files| V["Modal Volume"]
     D -->|Status| L["Local<br/>files"]
     V -->|Manifest and logs| L
+    style B fill:none,stroke:none
+    style L fill:none,stroke:none
 ```
 
 > **Online, one time.** Storage can cost money and charges can continue after compute stops. Proceed only with funding and two unused names. Let setup create both resources.
