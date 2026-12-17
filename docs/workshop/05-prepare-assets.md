@@ -16,7 +16,7 @@ Use the repository root, clean commit and funded `profile.json` from [Unit 3](04
 
 **New terminal?** [Restore the existing Bash session](09-recover-and-retain.md#restore-the-local-session) first. You'll need `reader`, `reader_dir`, `reader_profile`, `prep_plan` and `MODAL_PROFILE`. Resume at the first unfinished step. If setup or submission might already have happened, [reconcile the existing work](09-recover-and-retain.md#if-a-check-or-submission-fails) before creating anything.
 
-**Local** · Validate the preparation plan and recover the environment name from the selected profile. Unit 8 does not restore `reader_env`.
+**Local** · Validate the preparation plan, check that your profile selects `calculator-v1` and restore the environment name for the Secret listing. Unit 8 does not restore `reader_env`.
 
 ```bash
 reader validate --plan "$prep_plan" &&
@@ -42,7 +42,7 @@ Stop on any error. Expect your Unit 3 `plan_sha256`, the fingerprint of the whol
 
 ## 1. Create the two resources once
 
-A **Volume** keeps files after the worker exits. A **Dict** is a key/value store. The lab calls it the registry and uses it to record reservations, submissions and results.
+A **Volume** keeps files after the worker exits. A **Dict** is a key/value store. The lab calls it the registry and uses it to record reservations, submissions and results. Later, Bash collects evidence from both resources into local files.
 
 ```mermaid
 flowchart TD
@@ -50,7 +50,7 @@ flowchart TD
     B -->|Reserve| D["Modal Dict"]
     C -->|Result| D
     C -->|Files| V["Modal Volume"]
-    D -->|Status| L["Bash collects<br/>local evidence"]
+    D -->|Status| L["Local<br/>files"]
     V -->|Manifest and logs| L
 ```
 
