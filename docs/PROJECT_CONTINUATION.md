@@ -14,7 +14,9 @@ Read [AGENTS.md](../AGENTS.md), then the [project plan](PROJECT_PLAN.md). This f
 
 All 38 focused tests passed without skips. The six asset tests used the existing Workbench PyArrow 25.0.1. The historical checker verified 12 artifact hashes, 24 stage summaries, six runs and three contrasts. Verified the 10 original targets including both aliases, 19 incoming links across 10 files and all previous outbound destinations. Checked GitHub at 1,440, 620 and 390 pixels, including Mermaid controls, tables, fragments, disclosure panels and clipboard contents. This continuation-only follow-up changes source identity. Compare fingerprints within each revision.
 
-**Next action.** Independent owner review of PR #48. Leave it unmerged. Online instructions were tested with mocks only. No experiment-provider calls, private evidence or credential access, model or data acquisition, inference, training, spending or first-time learner trials. Retention decisions remain unchanged.
+**Unit 5 recovery follow-up to `49eff7b`.** Following the confirmed-submission link in a fresh Bash session reproduced exit 127 before any status query. The link now follows the required `preflight_status` definition. Returning learners skip only the billable submission. Tested the linked blocks in order with the offline guard, an alternate collection directory and an existing plan. A matching receipt took one mocked status query. Pending, failed and conflicting results stopped progression. An unknown local launch receipt stopped before the query. No recovery case submitted, launched or cancelled work. All prior test files were preserved.
+
+**Next action.** Independent owner review of the PR #48 recovery correction. Leave it unmerged. Online instructions were tested with mocks only. No experiment-provider calls, private evidence or credential access, model or data acquisition, inference, training, spending or first-time learner trials. Retention decisions remain unchanged.
 
 ### Modal Units 2 and 3 integrated
 

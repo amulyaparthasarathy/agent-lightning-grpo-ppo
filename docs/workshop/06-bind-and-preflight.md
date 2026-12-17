@@ -107,7 +107,7 @@ The worker reads the weight files to check their fingerprints without running th
 
 Successful preparation normally leaves an `asset-allocation` reservation in the Dict. Keep it. It does not block the first preflight.
 
-A `submission:preflight:<root>` entry records an attempt to submit preflight for this experiment directory. For a confirmed submission, skip to [Check the worker's receipt](#check-the-workers-receipt). If the outcome is uncertain, [reconcile in Unit 8](09-recover-and-retain.md#if-a-check-or-submission-fails).
+A `submission:preflight:<root>` entry records an attempt to submit preflight for this experiment directory. If the outcome is uncertain, [reconcile in Unit 8](09-recover-and-retain.md#if-a-check-or-submission-fails).
 
 **Stop if training might already have started.** Even an empty, unreadable or `unknown` local `training-submission.json` needs investigation. Never resubmit or cancel to diagnose uncertainty. [Stop owned work](09-recover-and-retain.md#stop-an-owned-operation) only to request deliberate cancellation with the correct plan.
 
@@ -213,6 +213,8 @@ PY
 
 </details>
 
+**Already have a confirmed preflight submission?** First copy the `preflight_status` function above into your current Bash session. Skip only the billable **Submit once** step. Go to [Check the worker's receipt](#check-the-workers-receipt) and run `preflight_status after`.
+
 ### Submit once
 
 > **Online, billable CPU work** · Recheck the [Modal context](03-provider-accounts.md#1-select-a-modal-workspace-and-environment) and funding. A build can also cost money. A status query cannot rule out every stop flag or reservation. If any history is unresolved, stop and [investigate](09-recover-and-retain.md#if-a-check-or-submission-fails).
@@ -279,6 +281,6 @@ PY
 - [ ] The query, submissions, call IDs and worker results agree with the right plans.
 - [ ] Preflight completed and passed for the training fingerprint. No unresolved or previously launched work remains.
 
-You have checked the inputs and the worker environment for a specific training plan. Keep `train_plan` and both submission receipts. If you changed shells or inputs, restore the session, validate again and repeat the status check. [Unit 6](07-launch-and-monitor.md) starts the supervisor and the first GPU evaluation.
+You have checked the inputs and the worker environment for a specific training plan. Keep `train_plan` and both submission receipts. If you changed shells after a confirmed submission, follow **New terminal?** at the top of this page. Copy and run `bind_inputs`. Choose `resume` at the prompt, then copy `preflight_status` and run `preflight_status after` without resubmitting. If inputs changed, stop and reconcile them before continuing. [Unit 6](07-launch-and-monitor.md) starts the supervisor and the first GPU evaluation.
 
 [Previous · Prepare the model and questions](05-prepare-assets.md) · [All units](../READER_TRAINING.md#itinerary) · [Next · Launch training and watch it](07-launch-and-monitor.md)
