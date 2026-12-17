@@ -6,15 +6,15 @@ Read [AGENTS.md](../AGENTS.md), then the [project plan](PROJECT_PLAN.md). This f
 
 ## Resume here
 
-### Modal Units 2 and 3 awaiting owner review
+### Modal Units 2 and 3 integrated
 
-[PR #47](https://github.com/amulyaparthasarathy/agent-lightning-grpo-ppo/pull/47) on `docs/modal-units-2-3` starts from `0d20762`. [Learner revision `3ef3fda`](https://github.com/amulyaparthasarathy/agent-lightning-grpo-ppo/commit/3ef3fdaadef9472e8680acace60e5edea150fca8) connects the six account names to a destination and budget review before planning. Unit 3 selects the Modal profile only after validation and separates offline typo recovery from reconciliation of possible remote work.
+[PR #47](https://github.com/amulyaparthasarathy/agent-lightning-grpo-ppo/pull/47) merged into main at [`a53f1be`](https://github.com/amulyaparthasarathy/agent-lightning-grpo-ppo/commit/a53f1beedc1bc479cfd4d465174f31f521a36a84) after independent review and owner approval of [`fe028dc`](https://github.com/amulyaparthasarathy/agent-lightning-grpo-ppo/commit/fe028dc3602266e8cb983354de4c0d3d9fcd364e). [Learner revision `3ef3fda`](https://github.com/amulyaparthasarathy/agent-lightning-grpo-ppo/commit/3ef3fdaadef9472e8680acace60e5edea150fca8) connects the six account names to a destination and budget review before planning. Unit 3 selects the Modal profile only after validation and separates offline typo recovery from reconciliation of possible remote work.
 
 **Checks at `3ef3fda`.** With Python 3.12, the locked client, isolated files, cleared credentials and network transport blocked, the direct path from Unit 1 through Unit 3 produced matching plan and validation fingerprints for each configuration. The fictitious inspection output matched. Tested fresh shells, repeat use, changed inputs, invalid names and paths, budget boundaries and a valid but incorrect project corrected in a separate session. Original files survived. Failures preserved exported, shell-only and unset Modal selections. Verified the Unit 4 handoff without running setup. All 17 focused contract and ownership tests passed with cloud behavior mocked. The historical checker passed 12 artifact hashes, 24 stage summaries, six runs and three contrasts.
 
 Verified all 11 prior targets, 25 incoming links across 12 files, existing outbound destinations and new links. On GitHub at 1,440, 620 and 390 pixels, checked the diagram, five tables, currency, fragments and copied code against the committed text. This continuation-only follow-up changes source identity. Compare fingerprints within each revision.
 
-**Next action.** Owner review of PR #47. Leave it unmerged. No known blocker. No real credentials, private evidence, provider account actions, hosted experiments, training, inference or first-time learner trials were involved. Existing retention and spending decisions are unchanged.
+**Merge verification at `a53f1be`.** The merged tree matched the approved head. Fresh practice and preparation plans each matched their validation fingerprints. The published inspection output, 17 focused tests, historical checker and documentation links passed. No real credentials, private evidence, provider account actions, hosted experiments, training, inference or first-time learner trials were involved. Existing retention and spending decisions are unchanged.
 
 ### Modal workshop overview integrated
 
