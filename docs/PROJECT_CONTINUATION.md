@@ -6,6 +6,16 @@ Read [AGENTS.md](../AGENTS.md), then the [project plan](PROJECT_PLAN.md). This f
 
 ## Resume here
 
+### Modal Units 4 and 5 awaiting independent owner review
+
+[PR #48](https://github.com/amulyaparthasarathy/agent-lightning-grpo-ppo/pull/48) on `docs/modal-units-4-5` starts from `a53f1be`. [Learner revision `c32af55`](https://github.com/amulyaparthasarathy/agent-lightning-grpo-ppo/commit/c32af551b15129d8baa7269714589980d509f94b) follows the selected collection through preparation, binding and CPU preflight. The checks distinguish the expected preparation reservation from an earlier submission, reject ambiguous launch records and require the worker's training fingerprint before Unit 6.
+
+**Checks at `c32af55`.** Used Python 3.12, the locked client, temporary storage and home, cleared credentials and the offline transport guard. Practice, preparation and fictitious bound plans each matched validation on the clean revision. Tested the direct path without optional practice, fresh shells, partial and alternate collections, stale inputs, mismatched manifests and IDs, failed creation with an existing plan and preservation of earlier files. Six synthetic files gave 328 distinct IDs. Mocked both calculator responses and exercised 129 status cases across preparation and both preflight checks, including a pass for another plan at the same root.
+
+All 38 focused tests passed without skips. The six asset tests used the existing Workbench PyArrow 25.0.1. The historical checker verified 12 artifact hashes, 24 stage summaries, six runs and three contrasts. Verified the 10 original targets including both aliases, 19 incoming links across 10 files and all previous outbound destinations. Checked GitHub at 1,440, 620 and 390 pixels, including Mermaid controls, tables, fragments, disclosure panels and clipboard contents. This continuation-only follow-up changes source identity. Compare fingerprints within each revision.
+
+**Next action.** Independent owner review of PR #48. Leave it unmerged. Online instructions were tested with mocks only. No experiment-provider calls, private evidence or credential access, model or data acquisition, inference, training, spending or first-time learner trials. Retention decisions remain unchanged.
+
 ### Modal Units 2 and 3 integrated
 
 [PR #47](https://github.com/amulyaparthasarathy/agent-lightning-grpo-ppo/pull/47) merged into main at [`a53f1be`](https://github.com/amulyaparthasarathy/agent-lightning-grpo-ppo/commit/a53f1beedc1bc479cfd4d465174f31f521a36a84) after independent review and owner approval of [`fe028dc`](https://github.com/amulyaparthasarathy/agent-lightning-grpo-ppo/commit/fe028dc3602266e8cb983354de4c0d3d9fcd364e). [Learner revision `3ef3fda`](https://github.com/amulyaparthasarathy/agent-lightning-grpo-ppo/commit/3ef3fdaadef9472e8680acace60e5edea150fca8) connects the six account names to a destination and budget review before planning. Unit 3 selects the Modal profile only after validation and separates offline typo recovery from reconciliation of possible remote work.
