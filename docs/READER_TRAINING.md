@@ -135,7 +135,7 @@ The harness posts the verifier's reward to Agent Lightning, which links it to th
 | Was there a training signal? | [Watch your run in W&B](workshop/watch-your-run-in-wandb.md). Check reward variation and gradient size. A gradient measures how the loss changes as weights vary. It can be zero even when the optimizer ran. |
 | Did answers improve? | Compare the same questions before training and after reload. Count both gains and losses. |
 
-Unit 7 covers training diagnostics and individual traces. A full comparison is manual. For each method, match baseline and reload traces by `case_id`. Require one scored answer per question on each side.
+[Unit 7](workshop/08-collect-and-verify.md#compare-all-64-questions) matches each question by ID and text and counts gains, regressions and ties automatically. You inspect individual trace pairs to see how the agent's actions and answers changed.
 
 One short run on reused questions cannot rank the methods or establish improvement on new questions.
 

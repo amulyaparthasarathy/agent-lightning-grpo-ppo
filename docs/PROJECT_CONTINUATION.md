@@ -6,13 +6,13 @@ Read [AGENTS.md](../AGENTS.md), then the [project plan](PROJECT_PLAN.md). This f
 
 ## Resume here
 
-### Modal Unit 7 collection awaiting independent review
+### Modal Unit 7 collection integrated
 
-[Learner commit `553f906`](https://github.com/amulyaparthasarathy/agent-lightning-grpo-ppo/commit/553f90657c9bbd098b5f1de048ed74e7e57adb39) on `workshop/unit7-collection-recovery` starts from `55caefe`. [Unit 7](workshop/08-collect-and-verify.md#1-bring-the-evidence-home) checks the download against the original session and rechecks associated transfer records on reopening and before both exercises. If the entire records folder disappears, the inspector cannot distinguish that loss from an older download. It reports a disk-only check. Preserve both folders and reconcile unexpected loss in Unit 8.
+[PR #51](https://github.com/amulyaparthasarathy/agent-lightning-grpo-ppo/pull/51) merged into main at [`2c9caa1`](https://github.com/amulyaparthasarathy/agent-lightning-grpo-ppo/commit/2c9caa1394d6663b7b815e6b657cbdeb6ceb7304) from approved head [`beaa10a`](https://github.com/amulyaparthasarathy/agent-lightning-grpo-ppo/commit/beaa10a13eec627ed5cdf4dd2a94263e13cfc7ee). [Learner commit `553f906`](https://github.com/amulyaparthasarathy/agent-lightning-grpo-ppo/commit/553f90657c9bbd098b5f1de048ed74e7e57adb39) on `workshop/unit7-collection-recovery` starts from `55caefe`. [Unit 7](workshop/08-collect-and-verify.md#1-bring-the-evidence-home) checks the download against the original session and rechecks associated transfer records on reopening and before both exercises. If the entire records folder disappears, the inspector cannot distinguish that loss from an older download. It reports a disk-only check. Preserve both folders and reconcile unexpected loss in Unit 8.
 
 **Checks at `553f906`.** Two synthetic calculator profiles each produced matching preparation and training plan/validation fingerprints on clean source. All 38 focused tests passed under the offline guard. The 183 Unit 7 shells included 63 single mock transfers, 30 refusals before transfer, 89 offline checks and the public paired exercise. Verified restoration, both admission checks, input preservation, local links and all 72 unchanged runtime files.
 
-**Next action.** Independent owner review of Assignment 2A. Leave the PR unmerged. This entry changes source identity. See the PR for final-head checks. Synthetic records establish consistency only. No provider access, training, spending or retention changes.
+**Merge verification.** The merged tree matched the approved head. All 38 focused tests, 183 Unit 7 shells and four regenerated plan checks passed on the merge. See the PR for final-head checks. Synthetic records establish consistency only. No provider access, training, spending or retention changes.
 
 ### Modal Unit 6 progress integrated
 
