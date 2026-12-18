@@ -6,13 +6,21 @@ Read [AGENTS.md](../AGENTS.md), then the [project plan](PROJECT_PLAN.md). This f
 
 ## Resume here
 
-### Modal Unit 6 progress awaiting independent review
+### Modal Unit 7 collection awaiting independent review
 
-[PR #50](https://github.com/amulyaparthasarathy/agent-lightning-grpo-ppo/pull/50) starts from main `2dc51ee`. [Learner commit `c648e3c`](https://github.com/amulyaparthasarathy/agent-lightning-grpo-ppo/commit/c648e3c53986357aaa0434988d7dd7b33cfb2bc6) shortens [Step 3](workshop/07-launch-and-monitor.md#step-3-check-progress) to one status query and a local check of the saved report against the original launch. The table separates completed work with missing evidence from a report ready for independent verification in Unit 7.
+[Learner commit `553f906`](https://github.com/amulyaparthasarathy/agent-lightning-grpo-ppo/commit/553f90657c9bbd098b5f1de048ed74e7e57adb39) on `workshop/unit7-collection-recovery` starts from `55caefe`. [Unit 7](workshop/08-collect-and-verify.md#1-bring-the-evidence-home) checks the download against the original session and rechecks associated transfer records on reopening and before both exercises. If the entire records folder disappears, the inspector cannot distinguish that loss from an older download. It reports a disk-only check. Preserve both folders and reconcile unexpected loss in Unit 8.
+
+**Checks at `553f906`.** Two synthetic calculator profiles each produced matching preparation and training plan/validation fingerprints on clean source. All 38 focused tests passed under the offline guard. The 183 Unit 7 shells included 63 single mock transfers, 30 refusals before transfer, 89 offline checks and the public paired exercise. Verified restoration, both admission checks, input preservation, local links and all 72 unchanged runtime files.
+
+**Next action.** Independent owner review of Assignment 2A. Leave the PR unmerged. This entry changes source identity. See the PR for final-head checks. Synthetic records establish consistency only. No provider access, training, spending or retention changes.
+
+### Modal Unit 6 progress integrated
+
+[PR #50](https://github.com/amulyaparthasarathy/agent-lightning-grpo-ppo/pull/50) merged into main at [`55caefe`](https://github.com/amulyaparthasarathy/agent-lightning-grpo-ppo/commit/55caefe00c1fe4726aeb0c8434575d19bdeba3d5) from approved head [`82b1124`](https://github.com/amulyaparthasarathy/agent-lightning-grpo-ppo/commit/82b1124375f0ab209a10352dc773ba2a2aa8824d) (base `2dc51ee`). [Learner commit `c648e3c`](https://github.com/amulyaparthasarathy/agent-lightning-grpo-ppo/commit/c648e3c53986357aaa0434988d7dd7b33cfb2bc6) shortens [Step 3](workshop/07-launch-and-monitor.md#step-3-check-progress) to one status query and a local check of the saved report against the original launch. The table separates completed work with missing evidence from a report ready for independent verification in Unit 7.
 
 **Checks at `c648e3c`.** Under the offline guard, two synthetic calculator plans shared a root and study key but used different W&B projects. Each matched its own validation fingerprint. All 13 inspector and five existing source and evidence tests passed. The published block ran in 99 fresh shells with 97 single queries and two refusals before querying. Three mocked CLI checks covered confirmation, a started baseline and a missing local receipt after exit 0. Verified restoration without practice, preserved inputs, the recorded actor and critic exercises, local links and the unchanged 72-file runtime inventory.
 
-**Next action.** Independent owner review of PR #50. Leave it unmerged. This record changes source identity. See the PR for final-head checks and GitHub rendering. No experiment-provider access, training, spending or first-time learner trial. A snapshot cannot establish current activity or learning.
+**Merge verification.** The merged tree matched the approved head. This record changes source identity. See the PR for final-head checks and GitHub rendering. No experiment-provider access, training, spending or first-time learner trial. A snapshot cannot establish current activity or learning.
 
 ### Modal Units 7 and 8 integrated
 

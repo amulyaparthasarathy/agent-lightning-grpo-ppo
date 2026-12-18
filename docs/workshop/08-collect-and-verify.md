@@ -52,197 +52,108 @@ This file can't name the changed cases. The [older six-run study](../learning/07
 
 ## 1. Bring the evidence home
 
-For your own calculator run, use the same clean checkout, funded account and Bash session as Unit 6. **New terminal?** [Restore the session](09-recover-and-retain.md#restore-the-local-session) first. Already downloaded? Go to [Select your collection](#select-your-collection).
+**Predict** · Your download finishes with exit 0. Does that prove the files belong to your run?
+
+Imagine comparing the starting policy from one run with the reloaded policy from another. Both scores could be correct, yet the difference would tell you little about what training changed. First match each worker's receipt (its record of the work) to the plan and call you submitted.
+
+Use the original calculator session at the same clean commit. **New terminal?** [Restore the session](09-recover-and-retain.md#restore-the-local-session) first. **Already downloaded?** Skip the online step and [select your collection](#select-your-collection).
 
 | Last verified state | Next action |
 |---|---|
 | Finished | Collect once. |
 | Failed or cancelled and inactive | Collect what's available. Keep partial results. |
 | Confirmed active | Follow [Unit 6 progress](07-launch-and-monitor.md#2-follow-one-job-through-its-three-workers). |
-| Missing or uncertain | [Reconcile first](09-recover-and-retain.md#if-a-check-or-submission-fails). Never relaunch to investigate. |
+| Missing or uncertain | [Reconcile first](09-recover-and-retain.md#if-a-check-or-submission-fails). |
 
-**Local** · Validate the saved training plan. Expect its original `plan_sha256` and `training_admissible: true`. Stop on any discrepancy. Recheck your Modal workspace and environment before going online.
+### First download
 
-```bash
-reader validate --plan "$train_plan"
-```
+**Online, potentially billable** · Confirm the original Modal workspace, environment, profile and funding. Check `bounds.collection_gib` in `profile.json` (2 GiB in the example). [Collection](../../scripts/reader_training.py) copies selected JSON, JSONL, log and text files. It starts no workers. A limit or error can leave a partial folder.
 
-### Select your collection
-
-**Local** · Coming from a shortcut? [Restore the session](09-recover-and-retain.md#restore-the-local-session) and [validate the training plan](#1-bring-the-evidence-home) first. Copy this check before a transfer or when reopening a saved folder.
-
-For example, a preflight worker could report success for a different plan. The check matches its call and both fingerprints to your original records. When you select a complete download it also repeats the [stage checks](../../experiment/reader_evidence.py) on disk.
-
-<details>
-<summary>Required · Copy check_collection once per Bash session</summary>
-
-```bash
-check_collection() {
-    .venv/bin/python - "$reader_dir" "$train_plan" "$reader_profile" "${evidence_dir:-}" "$@" <<'PY'
-import re, sys
-from pathlib import Path
-from experiment import reader_contract as c, reader_evidence as ev, matched_supervisor as sup
-from experiment.reader_assets import read
-
-def need(ok):
-    if not ok:
-        raise ValueError
-
-def cpu_result(action, stem, expected):
-    op = ops[action]
-    sent = read(d/(stem+"-submission.json"))
-    done = op["result"]
-    need(sent == op["submission"] and sent["status"] == "submitted"
-         and done["status"] == "completed"
-         and sent["action"] == done["action"] == action
-         and sent["plan_sha256"] == done["plan_sha256"] == expected
-         and sent["call_id"] == done["call_id"])
-    return done["result"]
-
-try:
-    folder, plan, profile, selected, *transfer = sys.argv[1:]
-    d = Path(folder)
-    root = Path(transfer[0] if transfer else selected)
-    need(Path(plan) == d/"training-plan.json" and Path(profile) == d/"profile.json")
-    need(root.parent.resolve() == d.resolve() and root.is_dir() and not root.is_symlink()
-         and re.fullmatch("[A-Za-z0-9][A-Za-z0-9_-]*", root.name))
-    p = read(plan)
-    c.validate_current(p, read(profile), training=True)
-    r = read(root/"collection.json")
-    sha = c.digest(p)
-    ok, errors, i = r["evidence_complete"], r["collection_errors"], r["index"]
-    need(p["profile"]["task"] == "calculator-v1" and r["plan_sha256"] == sha
-         and type(ok) is bool and type(r["collected_bytes"]) is int and r["collected_bytes"] >= 0
-         and isinstance(errors, list) and all(isinstance(e[k], str) and e[k]
-             for e in errors for k in ("path","error_type")))
-    if transfer:
-        _, reply, code = transfer
-        need(code == ("0" if ok else "2") and c.digest(read(reply)) == c.digest(r))
-    ops = r["operations"]
-    need(set(ops) == {"prepare","preflight","launch"})
-    for key, op in ops.items():
-        for kind in ("submission","result"):
-            row = op[kind]
-            if row is not None:
-                states = ("submitted","unknown") if kind == "submission" else ("completed","failed")
-                need(row["action"] == key and row["status"] in states
-                     and re.fullmatch("[0-9a-f]{64}", row["plan_sha256"])
-                     and (row["call_id"] is None if row["status"] == "unknown"
-                          else re.fullmatch("fc-[A-Za-z0-9_-]+", row["call_id"])))
-    sent = ops["launch"]["submission"]
-    need(ops["launch"]["result"] is None)
-    if sent is not None:
-        need(sent["plan_sha256"] == sha and sent == read(d/"training-submission.json"))
-    if i is not None:
-        need(sent["status"] == "submitted" and i["plan"] == p and i["study_key"] == sup.key(p)
-             and i["owner"] == {"plan_sha256":sha, "call_id":sent["call_id"]}
-             and i["status"] in ("started","failed","cancelled","unknown","completed")
-             and set(i["jobs"]) == {j["job_id"] for j in p["jobs"]})
-        for job in p["jobs"]:
-            state = i["jobs"][job["job_id"]]
-            rows = state["stages"]
-            states = ("planned","submitted","started","unknown","failed","cancelled","completed")
-            need(state["status"] in states and isinstance(rows, list) and len(rows) <= 3)
-            for stage, row in zip(job["stages"], rows):
-                need(row["stage"] == stage["name"] and row["output"] == stage["output"]
-                     and row["status"] in (*states, "skipped"))
-                if row["status"] in ("submitted","started","completed"):
-                    need(re.fullmatch("fc-[A-Za-z0-9_-]+", row["call_id"]))
-                if row["status"] == "completed":
-                    result = row["result"]
-                    need(result["call_id"] == row["call_id"] and result["status"] == "completed"
-                         and result["completion"]["plan_sha256"] == sha)
-    if "incomplete_reason" in r:
-        need(i is not None)
-        need(isinstance(r["incomplete_reason"], str) and r["incomplete_reason"] and not ok)
-    if "operational_completion" in r or "algorithms" in r or ok:
-        need(i["status"] == "completed" and r["operational_completion"] == "completed"
-             and all(j["status"] == "completed" and len(j["stages"]) == 3
-                     and all(x["status"] == "completed" for x in j["stages"]) for j in i["jobs"].values())
-             and set(r["algorithms"]) == {j["algorithm"] for j in p["jobs"]}
-             and all(type(a["harness_integration_qualified"]) is bool for a in r["algorithms"].values())
-             and ok == (not errors) and "incomplete_reason" not in r)
-    elif i is not None:
-        need("incomplete_reason" in r)
-    if ok:
-        prep = read(d/"preparation-plan.json")
-        c.validate_current(prep, read(profile))
-        need(prep["assets"] is None and prep["root"] == p["root"])
-        assets = cpu_result("prepare", "preparation", c.digest(prep))
-        need(c.digest(assets) == c.digest(p["assets"]))
-        check = cpu_result("preflight", "preflight", sha)
-        need(check["status"] == "passed" and check["plan_sha256"] == sha)
-    if transfer:
-        print("Complete:", ok, "download errors:", len(errors),
-              "supervisor:", i["status"] if i else "unverified")
-        if not ok:
-            print("Incomplete evidence. Diagnose in Unit 8 before analysis.")
-        sys.exit(0 if ok else 2)
-    need(ok and not errors and i == read(root/"supervisor/index.json")
-         and p == read(root/"supervisor/plan.json"))
-    checked = ev.validate_collection(p, i, ev.local_reader(p, root))
-    need(all(checked[k] == r[k] for k in checked))
-    print("Completed", root, sha, sent["call_id"])
-    for method, result in checked["algorithms"].items():
-        print(method, "integration:", result["harness_integration_qualified"])
-except (OSError, ValueError, TypeError, AttributeError, KeyError, IndexError, RuntimeError):
-    sys.exit("Stop. Reconcile the CLI output, plans, submissions and worker receipts in Unit 8.")
-PY
-}
-```
-
-</details>
-
-**Online, potentially billable transfer** · Skip this block if you already have the download. Use interactive Bash without `set -e`. [Collection](../../scripts/reader_training.py) copies selected JSON, JSONL, log and text files. Check `profile.bounds.collection_gib` first (2 GiB in the sample). No workers start. A limit or error can leave partial files.
-
-Enter an unused child name such as `results-2` inside your original private session. Keep every partial copy.
-
-<details>
-<summary>For a new download · Copy collect_results once</summary>
+In interactive Bash at the repository root, copy this block once. Enter an unused name such as `results-2` inside your session. The [local inspector](../../scripts/reader_inspect.py) checks your plans before the transfer and the files afterwards. For `results-2`, the block first creates a private folder named `.collect-results-2` beside the download. Both names must be unused. Keep the two folders together and their paths private.
 
 ```bash
 collect_results() {
-    local name dest reply rc=0 LC_ALL=C
     unset evidence_dir
-    IFS= read -r -p 'New folder name: ' name || return 1
-    dest="$reader_dir/$name"
-    if [[ -z $reader_dir || ! -d $reader_dir || -L $reader_dir || ! $name =~ ^[a-zA-Z0-9][a-zA-Z0-9_-]*$ ||
-          -e $dest || -L $dest || $train_plan != "$reader_dir/training-plan.json" ||
-          $reader_profile != "$reader_dir/profile.json" ]]
+    local name dest log rc=0 LC_ALL=C
+    local inspect=(.venv/bin/python scripts/reader_inspect.py collection
+        --session "${reader_dir:-}" --plan "${train_plan:-}" --profile "${reader_profile:-}")
+    if declare -F reader >/dev/null && [[ -n ${reader_dir:-} ]] &&
+       IFS= read -r -p 'New folder name: ' name && [[ $name =~ ^[a-zA-Z0-9][a-zA-Z0-9_-]*$ ]] &&
+       dest="$reader_dir/$name" && "${inspect[@]}" --folder "$dest" --before &&
+       log="$reader_dir/.collect-$name" && mkdir -m 700 -- "$log" &&
+       printf '%s\n' "$name" > "$log/destination" && : > "$log/stdout.json"
     then
-        echo 'Stop. Check the session and choose an unused child name.'
+        printf 'Directory: %s\nRecords: %s\n' "$dest" "$log"
+        reader collect --plan "$train_plan" --out "$dest" >> "$log/stdout.json" 2>/dev/null || rc=$?
+        printf 'Collector exit: %s\n' "$rc"
+        printf '%s\n' "$rc" > "$log/exit" || return 1
+        "${inspect[@]}" --folder "$dest" --fresh || return $?
+        evidence_dir=$dest
+    else
+        echo 'No transfer. Check the session and destination in Unit 8.' >&2
         return 1
     fi
-    reader validate --plan "$train_plan" || return 1
-    reply=$(mktemp "$reader_dir/collect-XXXXXX") || return 1
-    reader collect --plan "$train_plan" --out "$dest" > "$reply" || rc=$?
-    printf 'Collector exit %s, report %s, directory %s\n' "$rc" "$reply" "$dest"
-    check_collection "$dest" "$reply" "$rc"
 }
-```
-
-</details>
-
-Run once for the new download. The printed collector exit describes the CLI. The function also checks the saved report.
-
-```bash
 collect_results
 ```
 
-- **Exit 0** · Expect `Complete: True download errors: 0`. Record the exact directory.
-- **Exit 2 with a checked incomplete report** · Inspect `collection_errors` and `incomplete_reason` privately. A null index leaves the supervisor unverified. Never attribute files by location alone. For a matched index check `index.jobs`, stage status, error or skip reason and corresponding receipts. Look in `gpu-preflight.log` for early failure. Keep gaps visible.
-- **No usable pair or any contradiction** · The CLI can also exit 2 on error. The function returns 1 for a failed check, 2 for a verified incomplete report and 0 for a complete report.
+**Simulated output** · Last two lines for a matching download.
 
-**Stop on either nonzero result.** [Diagnose in Unit 8](09-recover-and-retain.md#if-a-check-or-submission-fails). A missing or conflicting CPU receipt leaves the link between preparation, preflight and this run unverified. Compare the original submissions with the worker records. Never resubmit to repair a gap. If only the transfer failed, resolve the cause before downloading to another unused folder.
+```text
+Collector exit: 0
+Local check passed. Both plans and all six stages match.
+```
 
-**Local** · Select only the successful directory. In a fresh shell repeat restoration, validation and the function definition, skip transfer and enter that same path. Never choose by date. Stop on any failed check.
+**Answer** · No. Here the two reports agreed, but a downloaded worker receipt named another call.
+
+```text
+Collector exit: 0
+Local check failed. Keep the files and investigate in Unit 8.
+```
+
+The check matches the collector's printed report (saved as `stdout.json`) to `collection.json`. It also checks the saved folder name and exit code. A consistent incomplete report and a command error can both produce collector exit 2. Follow the **local** decision below. On success, Bash sets `evidence_dir` for you. Skip to [Where to look](#where-to-look).
+
+### Select your collection
+
+**Local, free** · Use this only for an existing download. For your first download, [start here](#1-bring-the-evidence-home). [Restore your original session](09-recover-and-retain.md#restore-the-local-session) first in a new terminal. Enter the exact collection path you kept, including the session directory. This works offline without the first block. It never picks the newest folder.
 
 ```bash
 unset evidence_dir
-IFS= read -r -p 'Exact successful collection directory: ' evidence_dir && check_collection
+if IFS= read -r -p 'Exact collection directory: ' selected && [[ -n $selected ]] &&
+   [[ -f scripts/reader_inspect.py && -x .venv/bin/python ]]
+then
+    .venv/bin/python scripts/reader_inspect.py collection --session "${reader_dir:-}" \
+        --plan "${train_plan:-}" --profile "${reader_profile:-}" --folder="$selected" &&
+        evidence_dir=$selected
+else
+    echo 'No selection. Check the session in Unit 8.' >&2
+    false
+fi
 ```
 
-Expect `Completed`, the directory, training fingerprint and supervisor call ID. For the calculator the collector checked remote stage receipts, completions and logging identities before downloading. The local check repeats those joins. Neither checks every trace, audit byte or log, authenticates coordinated edits or reads hosted W&B history.
+Reopening and both later exercises check the same private transfer records every time. A missing file inside that directory or a disagreement stops the check. For example, after a terminal restart you can still see this message.
+
+```text
+Local check failed. Saved exit disagrees with the collection. Keep both folders and reconcile in Unit 8.
+```
+
+**Older download?** If the whole records directory is absent, expect `Disk records only. No transfer records to check the original CLI outcome.` You can still check the files offline. The inspector cannot tell an older download from one whose entire records directory disappeared. If you expected those records, stop and [reconcile in Unit 8](09-recover-and-retain.md#if-a-check-or-submission-fails).
+
+| Local result | Next step |
+|---|---|
+| Passed (0) | Use `$evidence_dir` below. |
+| Incomplete (2) | Keep the partial files and [investigate in Unit 8](09-recover-and-retain.md#if-a-check-or-submission-fails). |
+| Failed (1) or no decision | Keep all files and [reconcile in Unit 8](09-recover-and-retain.md#if-a-check-or-submission-fails). |
+
+**Partial download** · The inspector classifies the report and compares available records. A failed transfer can leave a missing or truncated file (2). An intact receipt naming a different call is a conflict (1). Neither result selects the folder. A missing index leaves the supervisor unverified.
+
+Even a completed supervisor summary can have download errors. Keep `collection_errors` and any `incomplete_reason` private. Never resubmit to fill a gap.
+
+**What passed?** For a complete collection, both paths compare your profile, plans, prepared inputs and three submission receipts with the saved registry records. The downloaded preparation and preflight plans, receipts and results must agree. The supervisor's plan and index must identify your launch. The [stage checks](../../experiment/reader_evidence.py) then join each worker's call ID to its receipt, completion and local logging identity.
+
+The reported byte count must cover the required records. The inspector checks their combined size without opening tensors or totaling every file.
+
+This establishes record consistency. It cannot detect coordinated edits, verify checkpoint tensors, confirm hosted W&B delivery or show improvement. The next exercises recheck your selection before reading audits and traces.
 
 ### Where to look
 
@@ -271,7 +182,9 @@ A **checkpoint** stores model and optimizer state. The downloaded **inventory** 
 
 ```bash
 read_updates() {
-    check_collection || return 1
+    .venv/bin/python scripts/reader_inspect.py collection --session "${reader_dir:-}" \
+        --plan "${train_plan:-}" --profile "${reader_profile:-}" --folder "${evidence_dir:-}" ||
+        { unset evidence_dir; return 1; }
     .venv/bin/python - "$train_plan" "$evidence_dir" <<'PY'
 import json, math, re, sys
 from pathlib import Path
@@ -489,7 +402,9 @@ A **trace** records one attempt. A **span** records one operation within it. Can
 
 ```bash
 read_cases() {
-    check_collection || return 1
+    .venv/bin/python scripts/reader_inspect.py collection --session "${reader_dir:-}" \
+        --plan "${train_plan:-}" --profile "${reader_profile:-}" --folder "${evidence_dir:-}" ||
+        { unset evidence_dir; return 1; }
     .venv/bin/python - "$train_plan" "$evidence_dir" <<'PY'
 import json, sys
 from pathlib import Path
