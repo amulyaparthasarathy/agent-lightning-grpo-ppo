@@ -6,6 +6,14 @@ Read [AGENTS.md](../AGENTS.md), then the [project plan](PROJECT_PLAN.md). This f
 
 ## Resume here
 
+### Modal Unit 7 training and paired analysis awaiting owner approval
+
+[PR #52](https://github.com/amulyaparthasarathy/agent-lightning-grpo-ppo/pull/52) starts from `2c9caa1`. [Learner commit `8251bcd`](https://github.com/amulyaparthasarathy/agent-lightning-grpo-ppo/commit/8251bcdc6ffc8ffc68049da0ab0cb662ed9875c4) on `workshop/unit7-training-and-traces` replaces the two pasted functions with [updates](workshop/08-collect-and-verify.md#read-the-optimizer-and-refresh-events) and [cases](workshop/08-collect-and-verify.md#follow-one-of-your-actual-agent-interactions). Each command rechecks the selected collection. The overview distinguishes automatic pairing from a reader's inspection of individual traces.
+
+**Checks at `8251bcd`.** Python 3.12.16, isolated temporary homes, cleared credentials and the offline guard. All 71 focused tests passed, including 183 collection shells and seven analysis shells. Six synthetic stages supplied 384 traces. Independent review prompted stricter audit timestamps, duplicate-key checks and clearer account-free guidance. Verified all 11 GitHub copy payloads, ran the copied commands through a mock transfer and fresh-shell recovery, and checked local links, four regenerated plans, 72 unchanged runtime entries and the historical derived-data checker.
+
+**Next action.** Leave PR #52 unmerged for owner approval. See the PR for final-head verification after this source identity change. Synthetic records test interpretation and rejection paths. They cannot establish tensor integrity, hosted delivery, learning or generalization. No provider operations, spending or retention changes.
+
 ### Modal Unit 7 collection integrated
 
 [PR #51](https://github.com/amulyaparthasarathy/agent-lightning-grpo-ppo/pull/51) merged into main at [`2c9caa1`](https://github.com/amulyaparthasarathy/agent-lightning-grpo-ppo/commit/2c9caa1394d6663b7b815e6b657cbdeb6ceb7304) from approved head [`beaa10a`](https://github.com/amulyaparthasarathy/agent-lightning-grpo-ppo/commit/beaa10a13eec627ed5cdf4dd2a94263e13cfc7ee). [Learner commit `553f906`](https://github.com/amulyaparthasarathy/agent-lightning-grpo-ppo/commit/553f90657c9bbd098b5f1de048ed74e7e57adb39) on `workshop/unit7-collection-recovery` starts from `55caefe`. [Unit 7](workshop/08-collect-and-verify.md#1-bring-the-evidence-home) checks the download against the original session and rechecks associated transfer records on reopening and before both exercises. If the entire records folder disappears, the inspector cannot distinguish that loss from an older download. It reports a disk-only check. Preserve both folders and reconcile unexpected loss in Unit 8.
