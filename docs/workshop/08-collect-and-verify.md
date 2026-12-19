@@ -64,9 +64,9 @@ This file can't name the changed cases. The [older six-run study](../learning/07
 
 Imagine comparing the starting policy from one run with the reloaded policy from another. Both scores could be correct, yet the difference would tell you little about what training changed. First match each worker's receipt (its record of the work) to the plan and call you submitted.
 
-Use the original calculator session at the same clean commit. **New terminal?** [Restore the session](09-recover-and-retain.md#restore-the-local-session) first. **Already downloaded?** Skip the online step and [select your collection](#select-your-collection).
+**Already downloaded?** Skip the online step. At the original clean commit, [restore the session](09-recover-and-retain.md#restore-the-local-session) in a new terminal and [select your collection](#select-your-collection). At a later commit, you can [read an older download](#read-an-older-download) offline.
 
-**Pulled an update?** Even a change to the guide can trigger `Checkout changed`. The inspector prints the saved and current commits. [Find the original checkout](09-recover-and-retain.md#find-the-original-checkout) before continuing. Keep your files and plans.
+**Need to collect?** Use your original calculator session and [restore it](09-recover-and-retain.md#restore-the-local-session) first in a new terminal. Even a change to the guide can trigger `Checkout changed`. The inspector prints the saved and current commits. [Find the original checkout](09-recover-and-retain.md#find-the-original-checkout) before continuing. Keep your files and plans.
 
 | Last verified state | Next action |
 |---|---|
@@ -153,7 +153,7 @@ Local check failed. Saved exit disagrees with the collection. Keep both folders 
 |---|---|
 | Passed (0) | Use `$evidence_dir` below. |
 | Incomplete (2) | Keep the partial files and [investigate in Unit 8](09-recover-and-retain.md#if-a-check-or-submission-fails). |
-| Checkout changed or uncommitted changes (1) | [Return to the original checkout](09-recover-and-retain.md#find-the-original-checkout). |
+| Checkout changed or uncommitted changes (1) | [Return to the original checkout](09-recover-and-retain.md#find-the-original-checkout) or [read an older download](#read-an-older-download) from a clean copy. |
 | Other failure (1) or no decision | Keep all files and [reconcile in Unit 8](09-recover-and-retain.md#if-a-check-or-submission-fails). |
 
 **Partial download** · The inspector classifies the report and compares available records. A failed transfer can leave a missing or truncated file (2). An intact receipt naming a different call is a conflict (1). Neither result selects the folder. A missing index leaves the supervisor unverified.
@@ -180,6 +180,37 @@ Start at `$evidence_dir/` with `collection.json` and `supervisor/index.json`. Un
 | What ran and in what order? | `audit/events-*.jsonl` |
 | What did each update measure? | `metrics.jsonl` |
 
+### Read an older download
+
+**Local, free** · You already have a complete calculator download and want to study it from a newer checkout. Skip session restoration. Keep the output private.
+
+**Predict** · You pulled an update to this guide. Which commit should you cite for the weights, and which for the analysis?
+
+Use a clean [Unit 1 checkout](01-local-workspace.md) with the same Git origin and the run commit in its history. Keep the download inside the original session with its profile, both plans, three submission receipts and any transfer records. Have the **training** fingerprint you recorded in [Unit 5](06-bind-and-preflight.md#1-make-a-plan-for-these-exact-inputs) ready. The public summary alone cannot run this exercise.
+
+```bash
+.venv/bin/python scripts/reader_archive.py
+```
+
+Enter the exact collection directory (for example, the full path to `results-2`), then paste the 64 characters after `Verified training plan` from your notes. Keep the preparation fingerprint separate. Computing a new value from the download would defeat this cross-check.
+
+**Expected result** · Look for `Archive analysis only. No session restored.` The **run commit** identifies the code that trained the model. The **analysis commit** identifies the code reading the saved records today. Record both. A different analysis commit doesn't mean the model received another update.
+
+**Failed or incomplete?** Keep the files and check the session and fingerprint against your notes. For missing history or an unsupported runtime, [find the original checkout](09-recover-and-retain.md#find-the-original-checkout). Never rebuild a plan or repeat a submission to fill a gap.
+
+**Both reports printed?** Skip the next two commands. Read the [optimizer and refresh lines](#read-the-optimizer-and-refresh-events), then [follow one tool result](#follow-one-of-your-actual-agent-interactions). Can you find a nonzero gradient and a wrong answer in the same run? What would you still need to establish improvement?
+
+<details>
+<summary>What did the archive check verify?</summary>
+
+The [archive reader](../../scripts/reader_archive.py) reconstructs the run's source and packaged file fingerprints from local Git history without running old code. It accepts matching runtimes and one reviewed pair whose only difference affects a separate 256-question holdout audit. It checks the same session, transfer records, worker receipts and six stages as the regular reader. Both analyses must pass before either report appears.
+
+If you see `Disk records only`, the original transfer outcome remains unverified. [Investigate unexpected loss](09-recover-and-retain.md#if-a-check-or-submission-fails).
+
+This check cannot verify model bytes or live provider state. It leaves your shell and Modal profile alone and grants no permission to collect, launch or stop work.
+
+</details>
+
 ## 2. Match the training and reload records
 
 **Predict** · Which worker can load new weights and answer questions without making a single optimizer call?
@@ -188,7 +219,7 @@ A **checkpoint** saves training state. A **refresh** copies weights to the engin
 
 ### Read the optimizer and refresh events
 
-**Local, free** · Both commands below use your own [selected collection](#select-your-collection). Each rechecks the original session and download. Keep the output private. With no download, use the [recorded measurements](#print-your-training-signal) and simulated examples instead.
+**Local, free** · Already ran the archive reader? Use its first report and skip this command. Both regular commands use your own [selected collection](#select-your-collection). Each rechecks the original session and download. Keep the output private. With no download, use the [recorded measurements](#print-your-training-signal) and simulated examples instead.
 
 ```bash
 .venv/bin/python scripts/reader_inspect.py updates \
@@ -222,7 +253,7 @@ The inspector reads all six stages before displaying results. For each update it
 
 </details>
 
-**If either command fails**, the selection clears. For `Local check failed`, follow the [local result table](#select-your-collection). The checkout or session can fail before any trace is read. `Analysis stopped` identifies the stage and records to inspect. Missing evidence never means zero. Preserve the files, [investigate in Unit 8](09-recover-and-retain.md#if-a-check-or-submission-fails), then [select the collection again](#select-your-collection) once resolved. Neither command transfers files or starts work.
+**If either regular command fails**, the selection clears. For `Local check failed`, follow the [local result table](#select-your-collection). The checkout or session can fail before any trace is read. `Analysis stopped` identifies the stage and records to inspect. Missing evidence never means zero. Preserve the files, [investigate in Unit 8](09-recover-and-retain.md#if-a-check-or-submission-fails), then [select the collection again](#select-your-collection) once resolved. Neither command transfers files or starts work.
 
 ### Print your training signal
 
@@ -271,7 +302,9 @@ A **trace** records one attempt. Each operation in it is a **span**. The command
 
 **No download?** Skip the command and use the simulated output below.
 
-**Local, free** · [Select your collection](#select-your-collection) first. You can run this independently of `updates`. Keep questions, answers, identifiers and trace paths private.
+**Already read an archive?** Skip this command and use the second report.
+
+**Local, free** · For the regular command, [select your collection](#select-your-collection) first. You can run this independently of `updates`. Keep questions, answers, identifiers and trace paths private.
 
 ```bash
 .venv/bin/python scripts/reader_inspect.py cases \

@@ -110,8 +110,11 @@ def training_audit(run, request, attempts, events):
 
 
 def analysis_fixture(session, plan):
+    return enrich_download(session, plan, fixture(session, plan))
+
+
+def enrich_download(session, plan, report):
     """Enrich the collection fixture with all six stages before the mocked transfer."""
-    report = fixture(session, plan)
     root = session.parent/'copy'
     index = report['index']
     for job in plan['jobs']:

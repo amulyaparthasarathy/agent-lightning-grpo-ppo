@@ -6,13 +6,13 @@ Read [AGENTS.md](../AGENTS.md), then the [project plan](PROJECT_PLAN.md). This f
 
 ## Resume here
 
-### Modal Unit 7 checkout recovery awaiting owner approval
+### Modal Unit 7 checkout recovery integrated
 
-[PR #53](https://github.com/amulyaparthasarathy/agent-lightning-grpo-ppo/pull/53) starts from `6d14295`. [Learner commit `85e0ce1`](https://github.com/amulyaparthasarathy/agent-lightning-grpo-ppo/commit/85e0ce1299f3d9e631f17a2bfcfcd789715da58a) on `workshop/unit7-checkout-recovery` distinguishes a changed commit from local edits during collection, reopening, both analyses and [Unit 8 restoration](workshop/09-recover-and-retain.md#find-the-original-checkout). The existing source requirement still applies. [Unit 7](workshop/08-collect-and-verify.md#connect-this-to-reinforcement-learning) separates download costs from local review and derives a lower bound on unsuccessful episodes with verified calculator interactions.
+[PR #53](https://github.com/amulyaparthasarathy/agent-lightning-grpo-ppo/pull/53) merged at [`709872a`](https://github.com/amulyaparthasarathy/agent-lightning-grpo-ppo/commit/709872acb53c3cc5fdd79f0568e1355537657437) from approved head [`bc4ded2`](https://github.com/amulyaparthasarathy/agent-lightning-grpo-ppo/commit/bc4ded2f4249490eb9b726bc9b6ebcc23fa99fb6) (base `6d14295`). [Learner commit `85e0ce1`](https://github.com/amulyaparthasarathy/agent-lightning-grpo-ppo/commit/85e0ce1299f3d9e631f17a2bfcfcd789715da58a) on `workshop/unit7-checkout-recovery` distinguishes a changed commit from local edits during collection, reopening, both analyses and [Unit 8 restoration](workshop/09-recover-and-retain.md#find-the-original-checkout). The existing source requirement still applies. [Unit 7](workshop/08-collect-and-verify.md#connect-this-to-reinforcement-learning) separates download costs from local review and derives a lower bound on unsuccessful episodes with verified calculator interactions.
 
 **Checks at `85e0ce1`.** Under the offline guard, all 74 focused tests passed (7 analysis, 22 collection, 13 progress, 9 evidence, 6 completion, 10 contract and 7 ownership). Four synthetic plans matched validation. Reproduced the generic refusal across the identical trees of `629adb3` and `6d14295`. Checked both new diagnostics in separate worktrees. Each recovery preserved all 869 synthetic files and made zero additional calls after one mock transfer. Verified the 72 unchanged runtime entries, 20 prior navigation targets, 19 GitHub copy payloads and historical derived-data consistency. Independent review corrected a recovery loop for an unverifiable commit.
 
-**Next action.** Owner review of PR #53. Leave it unmerged pending approval. See the PR for checks after this source identity change. The commands still require their original clean checkout. No archived-run support, private collections, provider activity, spending or retention changes.
+**Merge verification.** Both parents and the approved tree matched. Repeated all 74 focused tests, four plan checks and the historical derived-data check on the merge. See the PR for final-head verification. The regular commands still require their original clean checkout. PR #53 introduced no archived-run support, private collection access, provider activity, spending or retention changes.
 
 ### Modal Unit 7 training and paired analysis integrated
 

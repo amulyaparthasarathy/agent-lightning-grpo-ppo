@@ -344,12 +344,15 @@ def progress(session, report, code):
     return [f'Supervisor {run}', *lines]
 
 
-def collection_inputs(session, plan_path, profile_path):
+def session_files(session, folder):
     require(session.is_dir() and session.resolve() == session.absolute())
-    require(plan_path == session/'training-plan.json' and profile_path == session/'profile.json')
-    plan, profile = read(plan_path), read(profile_path)
-    prep = read(session/'preparation-plan.json')
-    validate_plans(profile, prep, plan)
+    require(folder.parent.absolute() == session.absolute() and not folder.is_symlink()
+            and re.fullmatch(r'[a-zA-Z0-9][a-zA-Z0-9_-]*', folder.name))
+    return read(session/'profile.json'), read(session/'preparation-plan.json'), read(session/'training-plan.json')
+
+
+def submissions(session, prep, plan):
+    profile = plan['profile']
     local = {}
     for action, stem in [('prepare', 'preparation'), ('preflight', 'preflight'), ('launch', 'training')]:
         sent = read(session/(stem+'-submission.json'))
@@ -359,7 +362,7 @@ def collection_inputs(session, plan_path, profile_path):
     for key in ('volume_id', 'registry_id', 'volume_backend_version'):
         require(len({row['ownership'][key] for row in local.values()}) == 1)
     require(len({row['call_id'] for row in local.values()}) == 3)
-    return plan, prep, local
+    return local
 
 
 def check_cpu(plan, prep, operations, local, downloaded):
@@ -506,18 +509,12 @@ def check_tree(folder):
             require(not path.is_symlink() and (path.is_dir() or path.is_file()))
 
 
-def collection(args):
-    folder, session = Path(args.folder), args.session
-    require(folder.parent.absolute() == session.absolute() and not folder.is_symlink()
-            and re.fullmatch(r'[a-zA-Z0-9][a-zA-Z0-9_-]*', folder.name))
-    plan, prep, local = collection_inputs(session, args.plan, args.profile)
-    if args.command == 'collection' and args.before:
-        require(not folder.exists() and os.environ.get('MODAL_PROFILE') == plan['profile']['modal']['profile'])
-        return 0
+def check_download(folder, plan, prep, local, *, fresh):
+    """Check the same transfer, CPU and stage records after either source check."""
     require(folder.is_dir())
     check_tree(folder)
     data = read(folder/'collection.json')
-    check_transfer(folder, data, args.command == 'collection' and args.fresh)
+    check_transfer(folder, data, fresh)
     check_report(data, plan, local)
     ok = data['evidence_complete']
     errors = {Path(e['path']).relative_to(plan['root']) for e in data['collection_errors']}
@@ -554,6 +551,21 @@ def collection(args):
     compare_summary(data, checked)
     # Count each required download once. Local reports and logs are excluded.
     require(data['collected_bytes'] >= sum(path.stat().st_size for path in required))
+    return 0
+
+
+def collection(args):
+    folder, session = Path(args.folder), args.session
+    require(args.plan == session/'training-plan.json' and args.profile == session/'profile.json')
+    profile, prep, plan = session_files(session, folder)
+    validate_plans(profile, prep, plan)
+    local = submissions(session, prep, plan)
+    if args.command == 'collection' and args.before:
+        require(not folder.exists() and os.environ.get('MODAL_PROFILE') == profile['modal']['profile'])
+        return 0
+    result = check_download(folder, plan, prep, local, fresh=args.command == 'collection' and args.fresh)
+    if result:
+        return result
     if args.command == 'collection':
         print('Local check passed. Both plans and all six stages match.')
         return 0
