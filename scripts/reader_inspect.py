@@ -1,4 +1,4 @@
-"""Read a saved calculator status or collection locally. Never contact the provider."""
+"""Check a calculator run and analyze its training and evaluation records locally. Never contact the provider."""
 import argparse
 import json
 import math
@@ -468,13 +468,13 @@ def collection(args):
     require(folder.parent.absolute() == session.absolute() and not folder.is_symlink()
             and re.fullmatch(r'[a-zA-Z0-9][a-zA-Z0-9_-]*', folder.name))
     plan, prep, local = collection_inputs(session, args.plan, args.profile)
-    if args.before:
+    if args.command == 'collection' and args.before:
         require(not folder.exists() and os.environ.get('MODAL_PROFILE') == plan['profile']['modal']['profile'])
         return 0
     require(folder.is_dir())
     check_tree(folder)
     data = read(folder/'collection.json')
-    check_transfer(folder, data, args.fresh)
+    check_transfer(folder, data, args.command == 'collection' and args.fresh)
     check_report(data, plan, local)
     ok = data['evidence_complete']
     errors = {Path(e['path']).relative_to(plan['root']) for e in data['collection_errors']}
@@ -511,7 +511,17 @@ def collection(args):
     compare_summary(data, checked)
     # Count each required download once. Local reports and logs are excluded.
     require(data['collected_bytes'] >= sum(path.stat().st_size for path in required))
-    print('Local check passed. Both plans and all six stages match.')
+    if args.command == 'collection':
+        print('Local check passed. Both plans and all six stages match.')
+        return 0
+
+    from scripts import reader_analysis
+    analyze = reader_analysis.updates if args.command == 'updates' else reader_analysis.cases
+    try:
+        lines = analyze(plan, folder)
+    except reader_analysis.AnalysisError as exc:
+        sys.exit(f'Analysis stopped at {exc} Keep the files and investigate in Unit 8.')
+    print(*lines, sep='\n')
     return 0
 
 
@@ -523,19 +533,22 @@ def main():
     status.add_argument('--report', type=Path, required=True)
     status.add_argument('--cli-exit', type=int, required=True)
     collect = commands.add_parser('collection')
-    collect.add_argument('--folder', required=True)
-    for name in ('session', 'plan', 'profile'):
-        collect.add_argument('--'+name, type=Path, required=True)
+    updates = commands.add_parser('updates', help='check training signals and independent reload')
+    cases = commands.add_parser('cases', help='trace one tool result and pair evaluation cases')
+    for command in (collect, updates, cases):
+        command.add_argument('--folder', required=True)
+        for name in ('session', 'plan', 'profile'):
+            command.add_argument('--'+name, type=Path, required=True)
     mode = collect.add_mutually_exclusive_group()
     mode.add_argument('--before', action='store_true', help='check an unused destination before transfer')
     mode.add_argument('--fresh', action='store_true', help='require transfer records on the initial check')
     args = parser.parse_args()
     try:
-        if args.command == 'collection':
+        if args.command != 'progress':
             return collection(args)
         lines = progress(args.session, args.report, args.cli_exit)
     except (OSError, ValueError, TypeError, KeyError, IndexError, AttributeError, RuntimeError, OverflowError):
-        if args.command == 'collection':
+        if args.command != 'progress':
             sys.exit('Local check failed. Keep the files and investigate in Unit 8.')
         sys.exit('Uncertain. Preserve the files and reconcile in Unit 8. Work may be running. Do not relaunch.')
     print(*lines, sep='\n')

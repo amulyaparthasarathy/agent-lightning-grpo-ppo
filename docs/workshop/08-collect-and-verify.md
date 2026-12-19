@@ -48,7 +48,7 @@ PY
 
 **Answer** · Seven changed for PPO-MC. Five gains offset two losses. GRPO had more episodes with a verified calculator interaction, 53 → 54, even as its score fell. Seeing the tool result doesn't guarantee a correct answer.
 
-This file can't name the changed cases. The [older six-run study](../learning/07-read-the-experiment-results.md) used different runs. If you're studying offline, use the public numbers in [your findings](#record-your-findings) and mark individual answers unknown.
+This file can't name the changed cases. The [older six-run study](../learning/07-read-the-experiment-results.md) used different runs. **No account?** Skip the download. Try the [recorded training exercise](#print-your-training-signal) and [simulated interaction](#follow-one-of-your-actual-agent-interactions). Use the public numbers in [your findings](#record-your-findings) and mark individual answers unknown.
 
 ## 1. Bring the evidence home
 
@@ -171,214 +171,75 @@ Start at `$evidence_dir/` with `collection.json` and `supervisor/index.json`. Un
 
 ## 2. Match the training and reload records
 
-A **checkpoint** stores model and optimizer state. The downloaded **inventory** lists files, sizes and hashes. Compare the digest of the parsed inventory within each method. [The launcher](../../experiment/matched_launch.py) recomputed role file sizes and hashes and the resolved configuration hash on the Volume, checked the inventory against the plan and algorithm, and verified the final step and directory. Here you can compare the recorded inventories only.
+**Predict** · Which worker can load new weights and answer questions without making a single optimizer call?
+
+A **checkpoint** saves training state. A **refresh** copies weights to the engine that generates answers. An **optimizer call** asks the trainer to update parameters. A worker can refresh weights just to evaluate them.
 
 ### Read the optimizer and refresh events
 
-**Local** · Coming from a shortcut? [Select your collection](#select-your-collection) first. A refresh copies weights to the inference engine. An optimizer call asks the trainer to update parameters. Predict which stages can refresh weights without training.
-
-<details>
-<summary>Required · Copy read_updates for both exercises</summary>
+**Local, free** · Both commands below use your own [selected collection](#select-your-collection). Each rechecks the original session and download. Keep the output private. With no download, use the [recorded measurements](#print-your-training-signal) and simulated examples instead.
 
 ```bash
-read_updates() {
-    .venv/bin/python scripts/reader_inspect.py collection --session "${reader_dir:-}" \
-        --plan "${train_plan:-}" --profile "${reader_profile:-}" --folder "${evidence_dir:-}" ||
-        { unset evidence_dir; return 1; }
-    .venv/bin/python - "$train_plan" "$evidence_dir" <<'PY'
-import json, math, re, sys
-from pathlib import Path
-from experiment import reader_contract as c
-from experiment.reader_assets import read
-from experiment.reader_evidence import loss_evidence
-
-p, root = read(sys.argv[1]), Path(sys.argv[2])
-lines = []
-def need(ok, reason):
-    if not ok:
-        raise ValueError(reason)
-
-def rows(path):
-    data = [json.loads(s) for s in path.read_text().splitlines()]
-    need(data, "empty " + path.name)
-    return data
-
-def events(name):
-    return [e for e in audit if e["event"] == name]
-
-def keyed(items, key, expected):
-    out = {key(e): e for e in items}
-    need(len(items) == len(out) and set(out) == set(expected), "missing or duplicate event")
-    return out
-
-def finite(x):
-    return type(x) in (int, float) and math.isfinite(x)
-
-def observed(items):
-    groups, seen, cases = {}, set(), {}
-    tokens = 0
-    for a in items:
-        rid, group, case = a["rollout"], a["group"], a["case_id"]
-        reward, n = a["reward"], a["original_generated_tokens"]
-        need(isinstance(rid, str) and rid.strip() and rid not in seen, "rollout ID")
-        need((isinstance(group, str) and group.strip()) or
-             (type(group) is int and group >= 0), "group ID")
-        need(case in p["assets"]["data"]["files"]["train_main.parquet"]["case_ids"]
-             and cases.setdefault(group, case) == case, "group question")
-        need(finite(reward) and reward in (0, 1) and type(n) is int and n > 0, "reward or tokens")
-        seen.add(rid)
-        groups.setdefault(group, []).append(reward)
-        tokens += n
-    need(len(seen) == 32 and len(groups) == len(set(cases.values())) == 8
-         and all(len(g) == 4 for g in groups.values()), "eight groups of four")
-    return sum(len(set(g)) == 1 for g in groups.values()), tokens
-
-where = "collection"
-try:
-    for job in p["jobs"]:
-        method = job["algorithm"]
-        roles = {"actor": "actor/pg_loss"}
-        if method == "ppo-mc-matched-v2":
-            roles["critic"] = "critic/vf_loss"
-        for stage in job["stages"]:
-            name = stage["name"]
-            where = method + "/" + name
-            run = root / where
-            proof = read(run/"completion.json")
-            audit = [e for f in (run/"audit").glob("events-*.jsonl") for e in rows(f)]
-            training = name == "training"
-            last = 0 if name == "baseline" else 2
-            steps = [1, 2] if training else []
-            refresh = [0, 1, 2] if training else [last]
-            end, = events("trainer_returned")
-            finish, = events("wandb_finished")
-            need(end["global_step"] == last and end["validation_only"] is (not training)
-                 and end["pid"] == proof["worker"]["trainer_pid"]
-                 and finish["id"] == proof["wandb_id"], "terminal records")
-            weights = keyed(events("weight_refresh"), lambda e: e["step"], refresh)
-            calls = keyed(events("optimizer_step"), lambda e: (e["count"], e["role"]),
-                          [(i, role) for i in steps for role in roles])
-            grads = events("gradient_step")
-            need(len(grads) == len(calls), "gradient count")
-            if not training:
-                need(not events("matched_advantages") and not events("critic_preupdate"),
-                     "training evidence in evaluation")
-            need([e["step"] for e in events("native_checkpoint_saved")] ==
-                 ([2] if training else []), "checkpoint saves")
-            counts = {r: sum(role == r for _, role in calls) for r in ("actor", "critic")}
-            lines.append((where, counts, "refresh", refresh))
-            if not training:
-                ev = proof["evaluation"]
-                need(ev["attempts_selected"] == ev["completed"] ==
-                     ev["reward_posts_confirmed"] == 64, "evaluation")
-                if name == "checkpoint-eval":
-                    old, new = saved["worker"], proof["worker"]
-                    need(proof["training_worker"] == old and old["call_id"] != new["call_id"]
-                         and old["container_id"] != new["container_id"]
-                         and proof["checkpoint_sha256"] == digest, "reload identity")
-                    lines.append(("Reload", digest))
-                    for label, worker in (("Training", old), ("Evaluation", new)):
-                        lines.append((label, "call", worker["call_id"], "container", worker["container_id"]))
-                continue
-
-            saved = proof
-            ident = read(run/"checkpoints/global_step_2/matched_identity.json")
-            digest = c.digest(ident)
-            need(digest == saved["checkpoint_sha256"] and ident["step"] == 2
-                 and ident["algorithm"] == method and ident["plan_sha256"] == c.digest(p)
-                 and ident["resolved_config_sha256"] == c.file_hash(run/"resolved_config.json")
-                 and set(ident["roles"]) == set(roles), "inventory identity")
-            for files in ident["roles"].values():
-                for kind in ("model", "optim", "extra_state"):
-                    item = files[kind + "_world_size_1_rank_0.pt"]
-                    need(item["bytes"] > 0 and re.fullmatch("[0-9a-f]{64}", item["sha256"]),
-                         "role inventory")
-            diag = proof["learning_diagnostics"]
-            logs = rows(run/"metrics.jsonl")
-            need(loss_evidence(logs, roles) == diag["losses_by_update"], "loss mismatch")
-            metrics = keyed(logs, lambda r: r["step"], steps)
-            batch = keyed(diag["collections"], lambda e: e["iteration"], steps)
-            groups = keyed(events("matched_advantages"), lambda e: e["iteration"], steps)
-            manifests = keyed(events("collection_manifest"), lambda e: e["iteration"], steps)
-            critics = keyed(events("critic_preupdate"), lambda e: e["iteration"],
-                            steps if "critic" in roles else [])
-            mixed = 0
-            for i in steps:
-                where = f"{method} update {i}"
-                g, m = groups[i], metrics[i]["metrics"]
-                same, tokens = observed(manifests[i]["trajectories"])
-                mixed += 8-same
-                expected = dict(iteration=i, generated_tokens=tokens, real_rollouts=32, constant_groups=same)
-                need(c.digest(batch[i]) == c.digest(expected)
-                     and c.digest({k:g[k] for k in expected}) == c.digest(expected)
-                     and m["training/n_groups"] == 8 and finite(m["training/n_zero_adv_groups"])
-                     and m["training/n_zero_adv_groups"] == same, "batch or token mismatch")
-                start, stop = g["time"], weights[i]["time"]
-                need(weights[i-1]["time"] < start < stop, "update boundaries")
-                lines.append((where, "mixed groups", 8-same, "of 8"))
-                for role, key in roles.items():
-                    grad, = [e for e in grads if e["role"] == role and start < e["time"] < stop]
-                    norm = grad["preclip_norm"]
-                    need(start < calls[i, role]["time"] < grad["time"]
-                         and grad["preclip_finite"] is True and grad["optimizer_called"] is True
-                         and finite(norm) and norm >= 0 and finite(m[role+"/grad_norm"])
-                         and norm == m[role+"/grad_norm"],
-                         "gradient or call order")
-                    lines.append((role, "loss", m[key], "preclip norm", norm))
-                if critics:
-                    pred = critics[i]["prediction"]
-                    mse, outside = pred["mse"], pred["out_of_unit_interval"]
-                    need(all(type(n) is int and n == tokens for n in
-                             (pred["value"]["n"], pred["return"]["n"]))
-                         and finite(mse) and mse >= 0 and type(outside) is int
-                         and 0 <= outside <= tokens, "critic measurements")
-                    lines.append(("Critic MSE", mse, "outside", outside, "of", tokens))
-            label = ("observed" if mixed else "not observed") if not critics else "not applicable"
-            need(type(diag["informative_reward_groups"]) is int and diag["informative_reward_groups"] == mixed
-                 and diag["informative_group_relative_task_advantage"] == label, "mixed groups")
-except (OSError, ValueError, TypeError, KeyError, AttributeError, OverflowError) as err:
-    sys.exit(f"Stop at {where}. Check audit, metrics and inventory ({err}).")
-for line in lines:
-    print(*line)
-PY
-}
+.venv/bin/python scripts/reader_inspect.py updates \
+    --session="${reader_dir:-}" --plan="${train_plan:-}" --profile="${reader_profile:-}" \
+    --folder="${evidence_dir:-}" || { unset evidence_dir; false; }
 ```
+
+**Simulated output** · Excerpt from a synthetic GRPO run. Count the actor calls, then check the first gradient.
+
+```text
+grpo-matched-v2
+  baseline | actor 0 | critic 0 | refresh 0
+  training | actor 2 | critic 0 | refresh 0, 1, 2
+  Update 1 | mixed groups 0/8
+    actor loss 0 | preclip norm 0
+  Update 2 | mixed groups 1/8
+    actor loss 0 | preclip norm 1.5
+  checkpoint-eval | actor 0 | critic 0 | refresh 2
+```
+
+**Answer** · Both evaluation workers refresh without optimizing. The baseline uses step 0. The new evaluation worker loads step 2. Only training calls the optimizer, twice for the actor in each method and twice for the critic in PPO-MC.
+
+Find `Step 2 inventory matches` for each method. An **inventory** lists checkpoint filenames, sizes and hashes. Look for different call and container IDs on the two lines below it. The inventory should agree **within** a method, while the workers should differ. This supports an independent reload for inference.
+
+<details>
+<summary>What did the local check establish?</summary>
+
+The [launcher](../../experiment/matched_launch.py) checked the actual checkpoint files on the Volume. Here the [analysis code](../../scripts/reader_analysis.py) compares the saved inventory with the training plan, method, configuration hash, training receipt and reload record. Your download cannot verify the tensor bytes or show that training can resume from the saved optimizer state.
+
+The inspector reads all six stages before displaying results. For each update it counts groups from the rewards, adds up generated tokens and matches losses and gradient norms to the metrics. A gradient record has no step number. Its role and time must place it after the corresponding optimizer call, between the advantage calculation and the next refresh. This exercise expects one metrics row per step. Split logs require separate inspection.
 
 </details>
 
-Run the check. It waits until both methods pass before printing any call counts.
-
-```bash
-read_updates
-```
-
-| Stage per method | Actor / critic calls | Refresh steps |
-|---|---|---|
-| Baseline | 0 / 0 | 0 |
-| Training, GRPO | 2 / 0 | 0, 1, 2 |
-| Training, PPO-MC | 2 / 2 | 0, 1, 2 |
-| Reload | 0 / 0 | 2 |
-
-**Answer** · Both evaluations refresh without optimizing. Check the same step 2 inventory digest, the original `training_worker` and different call and container IDs. This supports reload for inference. An inventory can't restore tensors or prove optimizer-state training can resume.
+**If either command fails**, the selection clears. A local check failure concerns the collection. `Analysis stopped` identifies the stage and records to inspect. Missing evidence never means zero. Preserve the files, [investigate in Unit 8](09-recover-and-retain.md#if-a-check-or-submission-fails), then [select the collection again](#select-your-collection) once resolved. Neither command transfers files or starts work.
 
 ### Print your training signal
 
-**Local** · Use the output above. If you landed here directly, [select the folder](#select-your-collection), then [copy and run read_updates](#read-the-optimizer-and-refresh-events).
+**Predict** · If the actor loss rounds to zero, must the gradient also be zero? Compare the two GRPO updates in [your output](#read-the-optimizer-and-refresh-events) or use the table below.
 
-Each update has eight questions with four attempts each. The check recounts mixed groups from individual rewards and sums positive token counts before comparing summaries. It also matches recorded losses to local metrics. Gradient events have no step number. For each role it requires one optimizer call followed by its gradient record between the advantage calculation and refresh. This example assumes one metric row per step. Split logs need separate inspection. Missing evidence never means zero.
+**December 13 measurements**, rounded. The norm is the size of the actor gradient before clipping. Each update covers eight questions, with four attempts per question. A group is **mixed** if its attempts earned different rewards.
 
-**December 13 measurements**, rounded. Only GRPO update 2 had a mixed group, one of eight. The other three updates each had zero. Compare the actor loss and gradient norm before clipping.
+| Update | Mixed groups | Actor loss | Norm |
+|---|---:|---:|---:|
+| GRPO 1 | 0 | 0 | 0 |
+| GRPO 2 | 1 | −3.73e−9 | 2.4594 |
+| PPO-MC 1 | 0 | −0.0183 | 12.2329 |
+| PPO-MC 2 | 0 | −0.245 | 13.5072 |
 
-| Update | Loss | Norm |
-|---|---:|---:|
-| GRPO 1 | 0 | 0 |
-| GRPO 2 | −3.73e−9 | 2.4594 |
-| PPO-MC 1 | −0.0183 | 12.2329 |
-| PPO-MC 2 | −0.245 | 13.5072 |
+**Try it** · Take four rewards `[0, 0, 0, 0]`. Subtract their mean from each. Now change the second reward to 1 and repeat. Which attempt gets a positive relative signal?
 
-**Why can a real call have zero gradient?** With siblings `[0, 0, 0, 0]`, each reward equals the group mean. GRPO gets zero relative task signal. `[0, 0, 0, 1]` gives a contrast. All eight groups were constant at update 1. PPO-MC compares returns with token-level predictions, which can vary even when every attempt fails. [Unit 6 explanation](07-launch-and-monitor.md#connect-this-to-reinforcement-learning)
+<details>
+<summary>Check your calculation and explain the two gradients</summary>
 
-**Optional exercise** · Did the critic's mean squared prediction error (MSE) fall? Compare the `Critic MSE` lines after checking that prediction and return counts match the generated tokens. Here are the December 13 measurements.
+The first four differences are zero. For `[0, 1, 0, 0]` the mean is 0.25. The differences are `[−0.25, 0.75, −0.25, −0.25]` before scaling. Only the second attempt is above average.
+
+GRPO had no within-question contrast in update 1. The optimizer ran with zero actor gradient. In update 2, one mixed group provided a contrast. Contributions to the loss nearly cancelled, yet changing a weight affected the different generated tokens differently. The gradient was nonzero. [Work through the scaling in Unit 6](07-launch-and-monitor.md#connect-this-to-reinforcement-learning).
+
+PPO-MC subtracts the critic's prediction from the return at each generated token. Even when every attempt fails, predictions can vary with the history. Zero mixed groups alone tells you little about PPO-MC's gradient.
+
+</details>
+
+**Optional exercise** · Did the critic predict the returns more accurately on the second batch? Compare your `Critic MSE` lines or use the December 13 measurements. MSE is the mean squared prediction error over generated tokens.
 
 | Critic | Update 1 | Update 2 |
 |---|---:|---:|
@@ -387,127 +248,40 @@ Each update has eight questions with four attempts each. The check recounts mixe
 | MSE | 2.7183 | 4.4370 |
 | Outside [0, 1] | 5060 / 6593 | 2020 / 2619 |
 
-**Answer** · MSE rose on these batches. The [training loss](07-launch-and-monitor.md#reading-4-was-the-critic-a-useful-predictor) uses clipping and episode weighting. It measures something different from direct token prediction error.
+**Answer** · MSE rose on these two different batches. The [critic training loss](07-launch-and-monitor.md#reading-4-was-the-critic-a-useful-predictor) uses clipping and episode weighting. To find out whether answers changed, turn to the same evaluation questions before and after training.
 
 ## 3. Decide what the result establishes
 
 ### Follow one of your actual agent interactions
 
-A **trace** records one attempt. A **span** records one operation within it. Can a wrong answer still demonstrate that the model received a calculator result?
+**Predict** · A calculator returns the right number. The next model request contains that number. Can the episode still earn zero?
 
-**Local** · [Select your collection](#select-your-collection) first. The block below rebuilds the [integration report](../../experiment/reader_integration.py) from local files, including their hashes and stage identities. It opens the first available baseline chain, regardless of reward. Keep traces private.
+A **trace** records one attempt. Each operation in it is a **span**. The command follows the first verified baseline interaction it finds, regardless of reward, then pairs the evaluation answers for both methods.
 
-<details>
-<summary>Copy read_cases once for the walkthrough and paired exercise</summary>
+**No download?** Skip the command and use the simulated output below.
 
-```bash
-read_cases() {
-    .venv/bin/python scripts/reader_inspect.py collection --session "${reader_dir:-}" \
-        --plan "${train_plan:-}" --profile "${reader_profile:-}" --folder "${evidence_dir:-}" ||
-        { unset evidence_dir; return 1; }
-    .venv/bin/python - "$train_plan" "$evidence_dir" <<'PY'
-import json, sys
-from pathlib import Path
-from experiment import reader_contract as c, reader_integration as ri, summarize
-from experiment.reader_assets import read
-
-p, root = read(sys.argv[1]), Path(sys.argv[2])
-ids = p["assets"]["data"]["files"]["eval_main.parquet"]["case_ids"]
-before, after = "baseline", "checkpoint-eval"
-
-def need(ok, message):
-    if not ok:
-        raise ValueError(message)
-
-def panel(job, stage):
-    name = stage["name"]
-    run = root/job["algorithm"]/name
-    request = c.stage_request(p, job, stage)
-    need(read(run/"request.json") == request, "stage request")
-    proof = read(run/"completion.json")
-    actual = ri.report(run, request)
-    need(actual == proof["model_tool_integration"] and actual["trace_files"] == 64,
-         "trace list, hash or chain")
-    summary, attempts = summarize.summarize(run, name, "val")
-    need(summary["attempt_files_total"] == len(attempts) == 64
-         and not summary["invalid_records"] and not summary["unclassified_attempt_files"]
-         and all(summary[k] == proof["evaluation"][k] for k in summary if k != "run_dir"),
-         "evaluation totals")
-    cases = {}
-    for entry, (meta, episode) in zip(actual["coverage"], attempts, strict=True):
-        key = episode["case_id"]
-        out = episode["outputs"]
-        need("invalid_trace" not in entry and entry["episode_outcome"] == "historical_complete"
-             and entry["file"] == "trajectory-" + episode["trace_id"] + ".jsonl"
-             and key == meta["case_id"] and key in ids and key not in cases
-             and episode["eval_split"] == "heldout" and episode["route_mode"] == "val"
-             and episode["execution_status"] == "ok" and episode["exception"] is None
-             and out["reward_posted"] is True and summarize.number(out["reward"])
-             and out["reward"] in (0, 1) and isinstance(out["raw_answer"], str),
-             "invalid, duplicate or unscored case")
-        question = episode["inputs"]["question"]
-        need(isinstance(question, str) and question.strip() and isinstance(out["answer"], str),
-             "question or answer")
-        cases[key] = (out["reward"], out["raw_answer"], entry, question, out["answer"])
-    need(set(cases) == set(ids) and len(cases) == 64, "case coverage")
-    return cases
-
-def show_chain(job, cases):
-    for _, _, entry, _, _ in cases.values():
-        if not entry["chains"]:
-            continue
-        path = root/job["algorithm"]/before/"traces"/entry["file"]
-        need(c.file_hash(path) == entry["sha256"], "trace changed")
-        records = [json.loads(s) for s in path.read_text().splitlines()]
-        spans = {r["span_id"]: r for r in records if r.get("span_id")}
-        chain = entry["chains"][0]
-        print(path, chain["case_id"], "tool_call_id", chain["tool_call_id"])
-        for key in ("model_span", "tool_span", "continuation_span", "episode_span"):
-            r = spans[chain[key]]
-            print(key, json.dumps({k: r[k] for k in
-                  ("span_id", "parent_span_id", "kind", "execution_status", "inputs", "outputs")}, indent=2))
-        return True
-    return False
-
-shown, panels = False, []
-try:
-    for job in p["jobs"]:
-        name = job["algorithm"]
-        stages = {s["name"]: s for s in job["stages"]}
-        left = panel(job, stages[before])
-        right = panel(job, stages[after])
-        need(all(left[k][3] == right[k][3] for k in ids), "changed question")
-        panels.append((job, left, right))
-    for job, left, right in panels:
-        name = job["algorithm"]
-        if not shown:
-            shown = show_chain(job, left)
-        print(name, "correct", sum(x[0] for x in left.values()),
-              "to", sum(x[0] for x in right.values()))
-        for label, sign in (("gain", 1), ("regression", -1), ("tie", 0)):
-            keys = [k for k in ids if right[k][0]-left[k][0] == sign]
-            print(label, len(keys))
-            if keys:
-                k = keys[0]
-                for phase, cases in ((before, left), (after, right)):
-                    reward, raw, entry, question, answer = cases[k]
-                    print(k, phase, entry["file"], question)
-                    print("raw_answer", repr(raw), "answer", repr(answer), "posted reward", reward)
-    if not shown:
-        print("No verified baseline chain. Inspect integration gaps.")
-except (OSError, KeyError, IndexError, TypeError, ValueError, AttributeError) as err:
-    sys.exit(f"Stop at {name}. Check the stage and its trace inventory ({err}).")
-PY
-}
-```
-
-</details>
+**Local, free** · [Select your collection](#select-your-collection) first. You can run this independently of `updates`. Keep questions, answers, identifiers and trace paths private.
 
 ```bash
-read_cases
+.venv/bin/python scripts/reader_inspect.py cases \
+    --session="${reader_dir:-}" --plan="${train_plan:-}" --profile="${reader_profile:-}" \
+    --folder="${evidence_dir:-}" || { unset evidence_dir; false; }
 ```
 
-Follow `span_id` and `parent_span_id` from each operation to its enclosing episode. Match `tool_call_id` across requests. Enclosing spans can finish last.
+**Simulated output** · One synthetic question. Follow the number from the tool to the scored answer.
+
+```text
+  Question 'Calculate 0+5' | case 'eval_main0'
+  Episode 'episode' | tool_call_id 'call-1'
+  Model 'request' requested calculate '{"expression": "0+5"}'
+  Tool 'tool' returned '5'
+  Later request 'final' received '5'
+  Raw answer '### ANSWER: -1 ###' | answer '-1' | posted reward 0
+```
+
+**Answer** · Yes. The tool returned 5 and the model received 5. The final answer was −1. Delivery tells us what the model could see. It cannot tell us why the model answered that way.
+
+**With your own download** · Open the printed baseline trace. Match each `span_id` to the enclosing episode through `parent_span_id`. Match the calculator call ID across the three operations. The episode may finish last.
 
 | Record | Find |
 |---|---|
@@ -516,15 +290,38 @@ Follow `span_id` and `parent_span_id` from each operation to its enclosing episo
 | Later model request | The same ID and observation in `inputs.messages` |
 | Scored episode | `raw_answer`, extracted `answer`, binary `reward` and `reward_posted` in `outputs` |
 
-**Answer** · Yes. The later request shows delivery. It cannot prove that the model relied on the result. A posted zero still closes the chain. Reader v2 needs at least one verified chain in **each** of the three stages for a method to qualify. The baseline check also gates training. This walkthrough replays evaluation traces. The training integration flag comes from the recorded report.
+A posted zero still completes the chain. The workshop requires at least one verified chain in each stage for a method to meet its integration criterion. The baseline check also gates training. This command rebuilds the [integration report](../../experiment/reader_integration.py) for evaluation traces. Training coverage comes from the saved report. If no baseline chain is available, the command reports the gap.
 
 ### Compare all 64 questions
 
-**Local** · Use the paired lines from [read_cases](#follow-one-of-your-actual-agent-interactions). All four panels must pass before counts print. Each method needs matching `case_id` and identical nonempty recorded question text before and after reload. This checks posted scores without reconstructing the dataset or rescoring answers. Include answers without a tool call. An episode with two calls still counts once. Require exactly one completed, posted binary reward per expected ID on each side. A missing reward leaves the comparison unresolved.
+Find the paired counts in [the same output](#follow-one-of-your-actual-agent-interactions). Each method gets a summary plus the first available example of each outcome.
 
-Why read IDs from the bound manifest? [summarize.py](../../experiment/summarize.py) defaults to `baseline-eval` and `reload-eval` for comparisons and needs a held-out file. Our stages are `baseline` and `checkpoint-eval`. The original `eval_main.jsonl` stays on the Volume. The code uses the matching ordered Parquet IDs from the plan. `historical_complete` is the parser's label for completed calculator episodes, including yours.
+**Simulated output** · From the same synthetic run. What did the unchanged total hide?
 
-**Try it** · Check that gains, regressions and ties sum to 64 and gains minus regressions equal the score change. For each method open the printed filenames under `<method>/<stage>/traces/` inside your selected directory. Compare the first gain and regression if present. If either is absent, inspect a tie if available. Follow the question, tool arguments, result and final answer on both sides. A tie can hide a different strategy. The counts alone can't explain the change.
+```text
+grpo-matched-v2 | correct 2 -> 2 | episodes with a chain 1 -> 1
+  Gains 1
+  Regressions 1
+  Ties 62
+```
+
+This example has one gain, one regression and 62 ties. One wrong answer became correct while another went the other way. Check your own counts with two identities.
+
+- Gains + regressions + ties = 64.
+- Gains − regressions = final correct − baseline correct.
+
+**With your own download**, open the two printed filenames under `<method>/<stage>/traces/` in the selected directory. Start with a regression or gain. If neither exists, choose a tie. Did the calculation change, did the agent interpret the same result differently, or did it answer without a tool? A tie can hide a change in strategy.
+
+<details>
+<summary>Which answers count, and when does the comparison stop?</summary>
+
+The inspector checks all four sets of 64 answers before printing any trace or comparison. It verifies stage requests, trace hashes and evaluation totals. Each expected `case_id` must have the same nonempty question text across the four sets and one completed, posted binary reward per set. A missing reward leaves the comparison unresolved. An answer without a tool counts. Two calls in one attempt still count once.
+
+The original `eval_main.jsonl` stays on the Volume. The inspector uses the ordered IDs in the plan's Parquet manifest and [summarize.py](../../experiment/summarize.py) with the workshop's `baseline` and `checkpoint-eval` stages. It checks posted scores without reconstructing the dataset or rescoring answers.
+
+</details>
+
+**Return to December 13.** GRPO had one more episode with a verified chain and two fewer correct answers. Did either newly wrong answer gain a verified chain? You need the paired traces to find out. The public counts alone cannot identify the changed cases or tell you how many individual calls were made.
 
 ### Record your findings
 

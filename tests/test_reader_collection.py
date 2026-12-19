@@ -132,7 +132,7 @@ def bash(folder, body, stdin='', code=0):
                           text=True, input=stdin, capture_output=True, cwd=ROOT, env=env, timeout=20)
 
 
-PUBLIC, FRESH, REOPEN, UPDATES, RUN_UPDATES, CASES, RUN_CASES = blocks((ROOT/UNIT).read_text())
+PUBLIC, FRESH, REOPEN, UPDATES, CASES = blocks((ROOT/UNIT).read_text())
 RESTORE = blocks((ROOT/'docs/workshop/09-recover-and-retain.md').read_text())[:2]
 FAILED = 'Local check failed.'
 PASSED = 'Local check passed.'
@@ -374,11 +374,11 @@ exit "$rc"
             self.exercise(REOPEN+REOPEN, f'{self.dest}\n'+value, 1, message=PASSED)
 
     def test_recheck_before_analysis(self):
-        for definition, run in [(UPDATES, RUN_UPDATES), (CASES, RUN_CASES)]:
+        for block in (UPDATES, CASES):
             self.session()
             self.copy.rename(self.dest)
             target = self.dest/'prepare/assets.json'
-            body = REOPEN+'echo "{}" > "$evidence_dir/prepare/assets.json"\n'+definition+run
+            body = REOPEN+'echo "{}" > "$evidence_dir/prepare/assets.json"\n'+block
             text = self.exercise(body, f'{self.dest}\n', 1, message=FAILED, changed=[target])
             self.assertIn(PASSED, text)
 
@@ -387,19 +387,12 @@ exit "$rc"
         return self.exercise(REOPEN, f'{self.d}\n{self.dest}\n', expected, message=message, setup=restore)
 
     def refuse_analysis(self):
-        # Run the published definitions. Trap admission at the stdin program,
-        # independently of whether the synthetic audits or traces could pass.
-        setup = SHELL + r'''
-unset -f reader
-function .venv/bin/python {
-    if [[ $1 == - ]]; then echo REACHED_BODY; return 73; fi
-    command .venv/bin/python "$@"
-}
-'''
-        for block in (UPDATES+RUN_UPDATES, CASES+RUN_CASES):
+        # A manual assignment must fail before either analysis reads the traces.
+        setup = SHELL + 'unset -f reader\n'
+        for block in (UPDATES, CASES):
             text = self.exercise('evidence_dir="$1/results-2"\n'+block, '', 1, message=FAILED, setup=setup)
             self.assertNotIn(PASSED, text)
-            self.assertNotIn('REACHED_BODY', text)
+            self.assertNotIn('Analysis stopped', text)
 
     def test_failed_transfer_stays_failed(self):
         for problem in ('stdout', 'exit'):
