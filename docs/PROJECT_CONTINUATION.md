@@ -6,6 +6,14 @@ Read [AGENTS.md](../AGENTS.md), then the [project plan](PROJECT_PLAN.md). This f
 
 ## Resume here
 
+### Modal Unit 7 practice awaiting owner approval
+
+[PR #55](https://github.com/amulyaparthasarathy/agent-lightning-grpo-ppo/pull/55) starts from `47f444a`. [Learner commit `ec9a00e`](https://github.com/amulyaparthasarathy/agent-lightning-grpo-ppo/commit/ec9a00e436cb8550e403a22156fdc3adf0daedb3) on `workshop/unit7-offline-lab` lets a reader [change one answer without an account](workshop/08-collect-and-verify.md#change-one-answer-without-an-account) after Unit 1. They follow a simulated calculator result into a later request and compare paired scores with the training rewards held fixed.
+
+**Checks at `ec9a00e`.** All 98 focused tests passed under the offline guard (93 existing and 5 practice tests). Both GitHub copy commands reproduced all three examples. Only the later trace for A changed between passes. Four plans validated and all 72 runtime entries matched. Checked local navigation, historical derived-data consistency and both archive reports across revisions. Five regular paths refused the changed checkout. Independent review separated the practice folder names from the earlier planning exercise and checked concurrent runs and rejection by the operational readers.
+
+**Next action.** Leave PR #55 unmerged for owner approval. See the PR for final-head verification. Practice uses authored records and runs no model or optimizer. The December 13 private download remains untested. No provider activity, spending, reservation or retention changes.
+
 ### Modal Unit 7 archive analysis integrated
 
 [PR #54](https://github.com/amulyaparthasarathy/agent-lightning-grpo-ppo/pull/54) merged at [`47f444a`](https://github.com/amulyaparthasarathy/agent-lightning-grpo-ppo/commit/47f444ae3b9e43f60d6ee9937d185744430f78e8) from approved head [`0c52287`](https://github.com/amulyaparthasarathy/agent-lightning-grpo-ppo/commit/0c52287bf24053ed899e1f6fbd4d24720ff35b98) (base `709872a`). [Learner commit `d3366df`](https://github.com/amulyaparthasarathy/agent-lightning-grpo-ppo/commit/d3366df7590f52a07b45f179a824fe902e1dbb27) on `workshop/unit7-archive-analysis` adds [read-only analysis of older downloads](workshop/08-collect-and-verify.md#read-an-older-download). The original session, independently recorded training fingerprint, local Git history and compatible runtime are required. Both analyses finish before either report appears. Regular commands still require their original clean checkout.
