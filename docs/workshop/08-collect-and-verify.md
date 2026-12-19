@@ -11,6 +11,7 @@ You'll separate what ran, what the agent did, what reached the optimizer and wha
 | Time | Cost | Accounts |
 |---|---|---|
 | Public exercise, about 5 minutes | Free | None |
+| Optional practice, about 5 minutes | Free | None |
 | First download, varies with size | Transfer may cost money | Original Modal workspace |
 | Review a saved run, allow 15 minutes | Free locally | No login needed |
 
@@ -56,7 +57,71 @@ PY
 
 **Answer** · Seven changed for PPO-MC. Five gains offset two losses. GRPO had more episodes with a verified calculator interaction, 53 → 54, even as its score fell. Seeing the tool result doesn't guarantee a correct answer.
 
-This file can't name the changed cases. The [older six-run study](../learning/07-read-the-experiment-results.md) used different runs. **No account?** Skip the download. Try the [recorded training exercise](#print-your-training-signal) and [simulated interaction](#follow-one-of-your-actual-agent-interactions). Then [connect the two to reinforcement learning](#connect-this-to-reinforcement-learning). Use the public numbers in [your findings](#record-your-findings) and mark individual answers unknown.
+This file can't name the changed cases. The [older six-run study](../learning/07-read-the-experiment-results.md) used different runs.
+
+**No account?** Try the [practice lab](#change-one-answer-without-an-account) below. **Have a run?** Go to [your download](#1-bring-the-evidence-home) or [read an older download](#read-an-older-download).
+
+## Change one answer without an account
+
+**Optional · local · free** · Use the Unit 1 environment. You'll compare two simulated sets of answers on the same three questions. The practice files are separate from the December 13 measurements and any run of your own.
+
+**Predict** · The calculator returns 5 for `2+3` both times. The agent first answers −1 and later answers 5. Must the total score go up?
+
+At the repository root, use `--answer` to set the later answer to question A. A correct final answer earns 1. A wrong one earns 0.
+
+```bash
+.venv/bin/python scripts/reader_practice.py --answer 5
+```
+
+**Simulated output** · Find these lines near the top. Each batch contains eight training questions with four attempts each. A group is **mixed** when its attempts earn different rewards.
+
+```text
+Batch 1 | mixed groups 0/8
+  First group [0, 0, 0, 0] | advantages [0.0, 0.0, 0.0, 0.0]
+Batch 2 | mixed groups 1/8
+  First group [0, 1, 0, 0] | advantages [-0.5, 1.5, -0.5, -0.5]
+```
+
+An **advantage** tells GRPO how well an attempt did compared with others on the **same** question. Positive values favor the choices the agent made. Negative values discourage them. An all-zero group gives no relative reward signal.
+
+In the first group of batch 2, the average reward is 0.25. The successful attempt is 0.75 above average. Divide by the sample standard deviation of 0.5, plus a tiny constant, to get an advantage near **+1.5**. [Work through the calculation in Unit 6](07-launch-and-monitor.md#reading-2-one-mixed-group-changes-the-gradient).
+
+Now find the **evaluation** on three separate questions. A chain means the calculator result reached a later model request.
+
+```text
+Simulation | correct 2 -> 2 | episodes with a chain 1 -> 1
+  Gains 1
+  Regressions 1
+  Ties 1
+```
+
+Open `baseline-A.jsonl` and `checkpoint-eval-A.jsonl` in the printed practice folder. Each line records one operation. Find `call-1` in the calculator request, the tool's response and the next model request. On the last line, compare `answer` and `reward`. The final answer earns the point. **Which question cost the agent that point elsewhere?**
+
+**Change one thing** · Keep the training rewards and tool results fixed. Give the later answer to A as −1 again. Predict the new counts, then check them.
+
+```bash
+.venv/bin/python scripts/reader_practice.py --answer -1
+```
+
+<details>
+<summary>Check the two scores and explain what stayed fixed</summary>
+
+On the first pass A improved, B regressed and C stayed correct. On the second pass A stayed wrong. B still regressed, so the score fell by one.
+
+```text
+Simulation | correct 2 -> 1 | episodes with a chain 1 -> 1
+  Gains 0
+  Regressions 1
+  Ties 2
+```
+
+Both passes show the same advantages and the same number of tool interactions. You changed an evaluation answer by hand. The simulation ran no optimizer or model, so it cannot tell you whether training caused a change in behavior.
+
+</details>
+
+Each command creates a fresh folder under `.local` starting with `unit7-`. When done, you can remove just the exact folders printed by these two commands. The [practice script](../../scripts/reader_practice.py) uses the same group counting, tool matching and paired comparison as the run analysis. It creates no plans, checkpoints or receipts.
+
+**Continue without an account** · If you came straight here from Unit 1, [try the public comparison](#read-your-results) first. Skip the download and private commands. Compare the [recorded training measurements](#print-your-training-signal) and [simulated interaction](#follow-one-of-your-actual-agent-interactions), then [connect the two to reinforcement learning](#connect-this-to-reinforcement-learning). Use public numbers in [your findings](#record-your-findings) and mark individual December 13 answers unknown.
 
 ## 1. Bring the evidence home
 

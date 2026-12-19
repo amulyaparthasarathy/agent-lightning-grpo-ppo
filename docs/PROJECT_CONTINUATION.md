@@ -6,13 +6,13 @@ Read [AGENTS.md](../AGENTS.md), then the [project plan](PROJECT_PLAN.md). This f
 
 ## Resume here
 
-### Modal Unit 7 archive analysis awaiting owner approval
+### Modal Unit 7 archive analysis integrated
 
-[PR #54](https://github.com/amulyaparthasarathy/agent-lightning-grpo-ppo/pull/54) starts from `709872a`. [Learner commit `d3366df`](https://github.com/amulyaparthasarathy/agent-lightning-grpo-ppo/commit/d3366df7590f52a07b45f179a824fe902e1dbb27) on `workshop/unit7-archive-analysis` adds [read-only analysis of older downloads](workshop/08-collect-and-verify.md#read-an-older-download). The original session, independently recorded training fingerprint, local Git history and compatible runtime are required. Both analyses finish before either report appears. Regular commands still require their original clean checkout.
+[PR #54](https://github.com/amulyaparthasarathy/agent-lightning-grpo-ppo/pull/54) merged at [`47f444a`](https://github.com/amulyaparthasarathy/agent-lightning-grpo-ppo/commit/47f444ae3b9e43f60d6ee9937d185744430f78e8) from approved head [`0c52287`](https://github.com/amulyaparthasarathy/agent-lightning-grpo-ppo/commit/0c52287bf24053ed899e1f6fbd4d24720ff35b98) (base `709872a`). [Learner commit `d3366df`](https://github.com/amulyaparthasarathy/agent-lightning-grpo-ppo/commit/d3366df7590f52a07b45f179a824fe902e1dbb27) on `workshop/unit7-archive-analysis` adds [read-only analysis of older downloads](workshop/08-collect-and-verify.md#read-an-older-download). The original session, independently recorded training fingerprint, local Git history and compatible runtime are required. Both analyses finish before either report appears. Regular commands still require their original clean checkout.
 
 **Checks at `d3366df`.** All 93 focused tests passed under the offline guard (74 existing, 10 archive and 9 Git source tests). Across the merge and learner commits, the archive reports matched the original analyses exactly. Five regular paths refused the changed checkout. All 869 synthetic files were preserved. Reconstructed all 534 admitted source hashes and 72 packaged files at `26b91c3`. Both public December 13 fingerprints matched. The real plan fingerprint correctly rejected a synthetic session on that source. Verified four regenerated plans, unchanged runtime, navigation, GitHub copy payloads and the separate historical derived-data check. Independent review prompted an analysis-script identity check and clearer archive directions.
 
-**Next action.** Owner review of PR #54. Leave it unmerged until approved. See the PR for final-head verification. The December 13 private collection remains untested. No historical code execution, provider activity, spending or retention changes.
+**Merge verification.** Both parents and the approved tree matched. All 93 focused tests and the historical derived-data check passed on the merge. A synthetic session bound to the public December 13 source passed with its own fingerprint and failed with the published training fingerprint. See the PR for final-head verification. The December 13 private collection remains untested. No historical code execution, provider activity, spending or retention changes.
 
 ### Modal Unit 7 checkout recovery integrated
 

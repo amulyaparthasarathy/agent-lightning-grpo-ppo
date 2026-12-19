@@ -31,6 +31,8 @@ Use one session folder for all eight units.
 
 <a name="try-a-plan-without-an-account"></a>[Practice without an account](workshop/02-practice-plan.md) reuses your Unit 1 plan to predict the workload and try another task. Or go straight to Unit 2.
 
+**Want to see how an answer earns a reward?** After Unit 1, [change one answer in Unit 7](workshop/08-collect-and-verify.md#change-one-answer-without-an-account). Follow a simulated calculator result through two attempts and explain why the score can stay flat.
+
 <a name="what-a-completed-workshop-gives-you"></a>
 
 ## How the agent learns
