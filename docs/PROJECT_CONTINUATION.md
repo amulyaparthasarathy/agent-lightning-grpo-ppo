@@ -6,6 +6,14 @@ Read [AGENTS.md](../AGENTS.md), then the [project plan](PROJECT_PLAN.md). This f
 
 ## Resume here
 
+### Modal Unit 7 checkout recovery awaiting owner approval
+
+[PR #53](https://github.com/amulyaparthasarathy/agent-lightning-grpo-ppo/pull/53) starts from `6d14295`. [Learner commit `85e0ce1`](https://github.com/amulyaparthasarathy/agent-lightning-grpo-ppo/commit/85e0ce1299f3d9e631f17a2bfcfcd789715da58a) on `workshop/unit7-checkout-recovery` distinguishes a changed commit from local edits during collection, reopening, both analyses and [Unit 8 restoration](workshop/09-recover-and-retain.md#find-the-original-checkout). The existing source requirement still applies. [Unit 7](workshop/08-collect-and-verify.md#connect-this-to-reinforcement-learning) separates download costs from local review and derives a lower bound on unsuccessful episodes with verified calculator interactions.
+
+**Checks at `85e0ce1`.** Under the offline guard, all 74 focused tests passed (7 analysis, 22 collection, 13 progress, 9 evidence, 6 completion, 10 contract and 7 ownership). Four synthetic plans matched validation. Reproduced the generic refusal across the identical trees of `629adb3` and `6d14295`. Checked both new diagnostics in separate worktrees. Each recovery preserved all 869 synthetic files and made zero additional calls after one mock transfer. Verified the 72 unchanged runtime entries, 20 prior navigation targets, 19 GitHub copy payloads and historical derived-data consistency. Independent review corrected a recovery loop for an unverifiable commit.
+
+**Next action.** Owner review of PR #53. Leave it unmerged pending approval. See the PR for checks after this source identity change. The commands still require their original clean checkout. No archived-run support, private collections, provider activity, spending or retention changes.
+
 ### Modal Unit 7 training and paired analysis integrated
 
 [PR #52](https://github.com/amulyaparthasarathy/agent-lightning-grpo-ppo/pull/52) merged at [`6d14295`](https://github.com/amulyaparthasarathy/agent-lightning-grpo-ppo/commit/6d1429504fbfd6a5acc97a9d36ba885f97942163) from approved head [`629adb3`](https://github.com/amulyaparthasarathy/agent-lightning-grpo-ppo/commit/629adb37214b4db0ce672194c29366f084cef7ca) (base `2c9caa1`). [Learner commit `8251bcd`](https://github.com/amulyaparthasarathy/agent-lightning-grpo-ppo/commit/8251bcdc6ffc8ffc68049da0ab0cb662ed9875c4) on `workshop/unit7-training-and-traces` replaces the two pasted functions with [updates](workshop/08-collect-and-verify.md#read-the-optimizer-and-refresh-events) and [cases](workshop/08-collect-and-verify.md#follow-one-of-your-actual-agent-interactions). Each command rechecks the selected collection. The overview distinguishes automatic pairing from a reader's inspection of individual traces.
