@@ -6,9 +6,10 @@ import subprocess
 import tempfile
 from types import SimpleNamespace
 import unittest
+from unittest.mock import patch
 
 from experiment import matched_supervisor as supervisor, reader_assets as assets, reader_contract as c
-from scripts import reader_training
+from scripts import reader_inspect, reader_training
 from test_reader_inspect import calculator, receipt, snapshots
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -355,7 +356,80 @@ exit "$rc"
                     f.unlink()
                 self.exercise(FRESH, 'results-2\n', 1, message='No transfer')
                 self.copy.rename(self.dest)
-                self.exercise(REOPEN, f'{self.dest}\n', 1, message=FAILED)
+                text = self.exercise(REOPEN, f'{self.dest}\n', 1, message=FAILED)
+                self.assertNotIn('Saved commit', text)
+
+    def test_checkout_changed(self):
+        self.session()
+        self.copy.rename(self.dest)
+        profile = self.plan['profile']
+        source = dict(self.plan['source'], commit='a'*40)
+        put(self.d/'preparation-plan.json', c.make_plan(profile, source))
+        put(self.d/'training-plan.json', c.make_plan(profile, source, self.plan['assets']))
+        message = (f"Checkout changed. Saved commit: {source['commit']}\n"
+                   f"Current commit: {self.plan['source']['commit']}")
+        for block, stdin in [(FRESH, 'another\n'), (REOPEN, f'{self.dest}\n'), (UPDATES, ''), (CASES, '')]:
+            with self.subTest(command=block.splitlines()[0]):
+                text = self.exercise('evidence_dir="$1/results-2"\n'+block, stdin, 1, message=message)
+                self.assertNotIn('Collector exit', text)
+                self.assertNotIn('grpo-matched', text)
+                self.assertIn('Do not regenerate plans or relaunch', text)
+        for prep_only in (False, True):
+            if prep_only:
+                for name in ('training-plan', 'preflight-submission', 'training-submission'):
+                    (self.d/(name+'.json')).unlink()
+            restore = ''.join(RESTORE).strip()+r''' || {
+    [[ $MODAL_PROFILE == previous && ! -v restored_dir ]] || exit 97
+    false
+}
+'''
+            result = self.exercise(restore, f'{self.d}\n', 1, setup='export MODAL_PROFILE=previous\n', message=message)
+            self.assertNotIn('Selected file', result)
+
+    def test_checkout_diagnosis_requires_consistent_inputs(self):
+        current, profile = self.plan['source'], self.plan['profile']
+
+        def check(saved, actual=current, p=profile, training=None):
+            prep = c.make_plan(p, saved)
+            with patch.object(c, 'source_identity', return_value=actual):
+                with self.assertRaises(ValueError) as refusal:
+                    reader_inspect.validate_plans(p, prep, training)
+            return refusal.exception
+
+        stale = dict(current, commit='b'*40)
+        invalid = dict(c.make_plan(profile, stale, self.plan['assets']), study_id='other')
+        for refusal in (
+                check(stale, training=self.plan), check(stale, training=invalid),
+                check(stale, p=dict(profile, fixture=True)), check(dict(stale, dirty=True)),
+                check(dict(stale, commit='private malformed ID')),
+                check(dict(stale, repository='other/repo')),
+                check(dict(current, files={**current['files'], 'README.md': '0'*64}))):
+            self.assertNotIsInstance(refusal, reader_inspect.CheckoutMismatch)
+        dirty = check(stale, actual=dict(current, dirty=True))
+        self.assertIsInstance(dirty, reader_inspect.CheckoutMismatch)
+        self.assertIn('Uncommitted changes', str(dirty))
+        self.assertNotIn('Saved commit', str(dirty))
+
+    def test_restore_profile_selection(self):
+        sample = assets.read(ROOT/'examples/reader-profile.synthetic.json')
+        profile, source = self.plan['profile'], self.plan['source']
+        template = dict(profile, modal=dict(profile['modal'], profile=sample['modal']['profile']))
+        for name, config, expected in [('draft', profile, 'previous'), ('template', template, 'previous'),
+                                       ('prepared', profile, profile['modal']['profile'])]:
+            with self.subTest(name=name), tempfile.TemporaryDirectory() as tmp:
+                session = Path(tmp)/'session with spaces'
+                session.mkdir()
+                put(session/'profile.json', config)
+                if name == 'draft':
+                    put(session/'practice-profile.json', sample)
+                else:
+                    put(session/'preparation-plan.json', c.make_plan(config, source))
+                before = stamp(session)
+                shell = 'export MODAL_PROFILE=previous\n'+''.join(RESTORE).strip()+' || exit 90\n'
+                result = bash(session, shell+'echo "$MODAL_PROFILE"', f'{session}\n')
+                self.assertEqual(result.returncode, 0, result.stderr)
+                self.assertEqual(result.stdout.splitlines()[-1], expected)
+                self.assertEqual(stamp(session), before)
 
     def test_symlinks(self):
         for part in ('prepare', 'preflight/receipt.json', 'supervisor', self.plan['jobs'][1]['algorithm']):
@@ -507,3 +581,8 @@ exit "$rc"
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertIn('27 to 25 gains 0 losses 2 changed 2', result.stdout)
         self.assertIn('27 to 30 gains 5 losses 2 changed 7', result.stdout)
+        self.assertIn('With a chain 53 to 54', result.stdout)
+        run = assets.read(ROOT/'evidence/reader-qualification-20261213.json')['algorithms']['grpo-matched-v2']
+        final = run['stages']['checkpoint-eval']
+        lower = final['episodes_with_valid_tool_chain'] - final['correct']
+        self.assertIn(f"54 − 25 = {lower}", (ROOT/UNIT).read_text())

@@ -32,6 +32,8 @@ flowchart TD
 
 **Local, free** · Open a fresh Bash terminal at the same clean repository root and commit. Use the Unit 1 Python environment and your original folder, for example `.local/reader-Ab12Cd`. Optional practice isn't required. Never select a folder by date.
 
+**Saw `Checkout changed` or `Uncommitted changes`?** [Find the original checkout](#find-the-original-checkout) before restoring. A failed restore leaves your previous Modal profile in place.
+
 The function checks the session before changing your shell. It validates saved plans against the checkout and configuration. Only a validated, nonfixture calculator plan can select a Modal CLI profile here. A profile name alone cannot establish account access.
 
 **Unreadable unfinished `profile.json`?** Only if there is no preparation or training plan, no receipt and no attempted operation, preserve the draft and finish the [offline Unit 3 correction](04-profile-and-allocation.md) before restoring again. Otherwise recover the original files and [reconcile with the allocation owner](#if-a-check-or-submission-fails).
@@ -49,7 +51,7 @@ restore_reader() {
 from pathlib import Path
 import sys
 from experiment import reader_contract as c
-from experiment.reader_assets import read
+from scripts.reader_inspect import CheckoutMismatch, read, validate_plans
 
 d = Path(sys.argv[1])
 def stop(message):
@@ -63,7 +65,7 @@ def exists(path):
 try:
     if not sys.argv[1] or not d.is_dir() or d.is_symlink():
         stop("Find the original session directory.")
-    sample = read("examples/reader-profile.synthetic.json")
+    sample = read(Path("examples/reader-profile.synthetic.json"))
     profile = d/"profile.json"
     prep, train = d/"preparation-plan.json", d/"training-plan.json"
     active = exists(profile)
@@ -79,12 +81,11 @@ try:
         if p["task"] != "calculator-v1":
             stop("Check the calculator profile.")
     if has_p:
-        for file in ([prep, train] if has_t else [prep]):
-            plan = read(file)
-            c.validate_current(plan, p, training=file == train)
-            if file == prep and plan["assets"] is not None:
-                stop("Expected the unbound preparation plan.")
-            print(file.name, c.digest(plan), file=sys.stderr)
+        base, bound = read(prep), read(train) if has_t else None
+        validate_plans(p, base, bound)
+        print(prep.name, c.digest(base), file=sys.stderr)
+        if has_t:
+            print(train.name, c.digest(bound), file=sys.stderr)
         m = p["modal"]
         print("Expected:", m["workspace"], m["environment"], file=sys.stderr)
         if m["profile"] == sample["modal"]["profile"]:
@@ -104,6 +105,8 @@ try:
                 stop("Check the practice plan and original source.")
             print(file.name, c.digest(plan), file=sys.stderr)
         print("Local only. No preparation plan. Modal selection unchanged.", file=sys.stderr)
+except CheckoutMismatch as exc:
+    stop(str(exc))
 except (RuntimeError, OSError, KeyError, TypeError, ValueError, AttributeError, IndexError):
     stop("Check the directory, profile, plans and clean source. Preserve all files.")
 PY
@@ -139,6 +142,16 @@ restore_reader
 Restore selects an absolute folder and clears prior stop and folder choices. A funded session with validated plans needs no practice copy. A retained template label or a draft without a plan leaves `MODAL_PROFILE` unchanged. For the Secret listing, restore `reader_env` with the first [Unit 4 block](05-prepare-assets.md#before-you-begin).
 
 **Before every online check** · Explicitly select your verified existing Unit 2 profile if restore made no selection. Match the printed names to your worksheet and [verify the Modal context](03-provider-accounts.md#1-select-a-modal-workspace-and-environment), including credential overrides. Use the original account and environment. If work might exist, recover the original revision, profile, manifest and plans. Never regenerate a plan to claim existing work.
+
+### Find the original checkout
+
+Your plans record the exact Git commit used to create them. Even a documentation change or a merge with identical files gives you a different commit. This check can stop before the inspector reads your download.
+
+1. Keep the original session and any download folders in place. `Checkout changed` prints both commits. Compare `Saved commit` with your run notes. For `Uncommitted changes`, preserve your edits and use the revision in your notes. If you can't verify the revision, ask the allocation owner to confirm it before continuing.
+2. Use the original checkout or a separate clean copy with the same Git origin. Run `git rev-parse HEAD` and `git status --short`. Expect the full saved commit and no file changes. Never discard work or edit a plan to make it match.
+3. Follow the guide for that revision in a fresh terminal with its Python environment. [Restore the session](#restore-the-local-session) and, if already downloaded, [select the collection](08-collect-and-verify.md#select-your-collection) again. Enter the original **absolute paths** for both. No new plan, submission or repeat download is needed.
+
+An older revision may predate the analysis commands. Use the guide at that revision and preserve the records. Copying newer scripts into it would change the source again.
 
 ### Choose your return point
 

@@ -1,5 +1,6 @@
 """Check a calculator run and analyze its training and evaluation records locally. Never contact the provider."""
 import argparse
+from contextlib import contextmanager
 import json
 import math
 import os
@@ -38,8 +39,8 @@ def timestamp(value):
     return value
 
 
-def validate_session(plan, profile, training=True):
-    require(profile['task'] == 'calculator-v1' and c.digest(profile) == plan['configuration_sha256'])
+@contextmanager
+def read_only_git():
     # reader_source strips GIT_* overrides. Pass the flag directly so even
     # git status cannot refresh the index. Scope this to the local CLI check.
     git = reader_source.git
@@ -49,9 +50,53 @@ def validate_session(plan, profile, training=True):
 
     try:
         reader_source.git = read_only
-        c.validate_current(plan, profile, training=training)
+        yield
     finally:
         reader_source.git = git
+
+
+def validate_session(plan, profile, training=True):
+    require(profile['task'] == 'calculator-v1' and c.digest(profile) == plan['configuration_sha256'])
+    with read_only_git():
+        c.validate_current(plan, profile, training=training)
+
+
+class CheckoutMismatch(ValueError):
+    """A failed check with a safe, specific explanation for the reader."""
+
+
+def validate_plans(profile, prep, train=None):
+    """Share the local checks between Unit 7 and fresh-shell restoration."""
+    require(prep['assets'] is None)
+    if train is not None:
+        require(train['root'] == prep['root'] and train['source'] == prep['source'])
+    try:
+        validate_session(prep, profile, training=False)
+        if train is not None:
+            validate_session(train, profile)
+    except ValueError:
+        # A refusal stays a refusal. Only name a revision if every saved plan
+        # is structurally valid and agrees with this profile and source.
+        source = prep['source']
+        require(profile['task'] == 'calculator-v1' and not profile['fixture'] and not source['dirty'])
+        for plan in ([prep] if train is None else [prep, train]):
+            c.validate(plan)
+            require(c.digest(profile) == plan['configuration_sha256'])
+        require(train is None or train['training_admissible'])
+        with read_only_git():
+            current = c.source_identity()
+        if current['repository'] != source['repository']:
+            raise
+        if current['dirty']:
+            raise CheckoutMismatch(
+                'Uncommitted changes. Preserve your work. See "Find the original checkout" in Unit 8.'
+            ) from None
+        if current['commit'] != source['commit']:
+            raise CheckoutMismatch(
+                f"Checkout changed. Saved commit: {source['commit']}\nCurrent commit: {current['commit']}\n"
+                'Keep the session. See "Find the original checkout" in Unit 8. Do not regenerate plans or relaunch.'
+            ) from None
+        raise
 
 
 def check_submission(local, action, sha, modal):
@@ -303,10 +348,8 @@ def collection_inputs(session, plan_path, profile_path):
     require(session.is_dir() and session.resolve() == session.absolute())
     require(plan_path == session/'training-plan.json' and profile_path == session/'profile.json')
     plan, profile = read(plan_path), read(profile_path)
-    validate_session(plan, profile)
     prep = read(session/'preparation-plan.json')
-    validate_session(prep, profile, training=False)
-    require(prep['assets'] is None and prep['root'] == plan['root'])
+    validate_plans(profile, prep, plan)
     local = {}
     for action, stem in [('prepare', 'preparation'), ('preflight', 'preflight'), ('launch', 'training')]:
         sent = read(session/(stem+'-submission.json'))
@@ -547,6 +590,8 @@ def main():
         if args.command != 'progress':
             return collection(args)
         lines = progress(args.session, args.report, args.cli_exit)
+    except CheckoutMismatch as exc:
+        sys.exit(f'Local check failed. {exc}')
     except (OSError, ValueError, TypeError, KeyError, IndexError, AttributeError, RuntimeError, OverflowError):
         if args.command != 'progress':
             sys.exit('Local check failed. Keep the files and investigate in Unit 8.')

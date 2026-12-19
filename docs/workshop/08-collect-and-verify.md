@@ -8,6 +8,14 @@
 
 You'll separate what ran, what the agent did, what reached the optimizer and what changed after reload.
 
+| Time | Cost | Accounts |
+|---|---|---|
+| Public exercise, about 5 minutes | Free | None |
+| First download, varies with size | Transfer may cost money | Original Modal workspace |
+| Review a saved run, allow 15 minutes | Free locally | No login needed |
+
+These are planning estimates. [Remote storage](09-recover-and-retain.md#retain-the-evidence) can keep accruing charges while you work offline.
+
 **Local, free** · Start at the repository root with the Unit 1 Python environment. No account or run is needed for this first exercise.
 
 A **gain** is a newly correct answer. A **loss** here is a newly wrong answer. A tie keeps the same correctness, even if the wording changed. Subtract losses from the starting score to find how many stayed correct.
@@ -48,7 +56,7 @@ PY
 
 **Answer** · Seven changed for PPO-MC. Five gains offset two losses. GRPO had more episodes with a verified calculator interaction, 53 → 54, even as its score fell. Seeing the tool result doesn't guarantee a correct answer.
 
-This file can't name the changed cases. The [older six-run study](../learning/07-read-the-experiment-results.md) used different runs. **No account?** Skip the download. Try the [recorded training exercise](#print-your-training-signal) and [simulated interaction](#follow-one-of-your-actual-agent-interactions). Use the public numbers in [your findings](#record-your-findings) and mark individual answers unknown.
+This file can't name the changed cases. The [older six-run study](../learning/07-read-the-experiment-results.md) used different runs. **No account?** Skip the download. Try the [recorded training exercise](#print-your-training-signal) and [simulated interaction](#follow-one-of-your-actual-agent-interactions). Then [connect the two to reinforcement learning](#connect-this-to-reinforcement-learning). Use the public numbers in [your findings](#record-your-findings) and mark individual answers unknown.
 
 ## 1. Bring the evidence home
 
@@ -57,6 +65,8 @@ This file can't name the changed cases. The [older six-run study](../learning/07
 Imagine comparing the starting policy from one run with the reloaded policy from another. Both scores could be correct, yet the difference would tell you little about what training changed. First match each worker's receipt (its record of the work) to the plan and call you submitted.
 
 Use the original calculator session at the same clean commit. **New terminal?** [Restore the session](09-recover-and-retain.md#restore-the-local-session) first. **Already downloaded?** Skip the online step and [select your collection](#select-your-collection).
+
+**Pulled an update?** Even a change to the guide can trigger `Checkout changed`. The inspector prints the saved and current commits. [Find the original checkout](09-recover-and-retain.md#find-the-original-checkout) before continuing. Keep your files and plans.
 
 | Last verified state | Next action |
 |---|---|
@@ -143,7 +153,8 @@ Local check failed. Saved exit disagrees with the collection. Keep both folders 
 |---|---|
 | Passed (0) | Use `$evidence_dir` below. |
 | Incomplete (2) | Keep the partial files and [investigate in Unit 8](09-recover-and-retain.md#if-a-check-or-submission-fails). |
-| Failed (1) or no decision | Keep all files and [reconcile in Unit 8](09-recover-and-retain.md#if-a-check-or-submission-fails). |
+| Checkout changed or uncommitted changes (1) | [Return to the original checkout](09-recover-and-retain.md#find-the-original-checkout). |
+| Other failure (1) or no decision | Keep all files and [reconcile in Unit 8](09-recover-and-retain.md#if-a-check-or-submission-fails). |
 
 **Partial download** · The inspector classifies the report and compares available records. A failed transfer can leave a missing or truncated file (2). An intact receipt naming a different call is a conflict (1). Neither result selects the folder. A missing index leaves the supervisor unverified.
 
@@ -211,7 +222,7 @@ The inspector reads all six stages before displaying results. For each update it
 
 </details>
 
-**If either command fails**, the selection clears. A local check failure concerns the collection. `Analysis stopped` identifies the stage and records to inspect. Missing evidence never means zero. Preserve the files, [investigate in Unit 8](09-recover-and-retain.md#if-a-check-or-submission-fails), then [select the collection again](#select-your-collection) once resolved. Neither command transfers files or starts work.
+**If either command fails**, the selection clears. For `Local check failed`, follow the [local result table](#select-your-collection). The checkout or session can fail before any trace is read. `Analysis stopped` identifies the stage and records to inspect. Missing evidence never means zero. Preserve the files, [investigate in Unit 8](09-recover-and-retain.md#if-a-check-or-submission-fails), then [select the collection again](#select-your-collection) once resolved. Neither command transfers files or starts work.
 
 ### Print your training signal
 
@@ -321,7 +332,22 @@ The original `eval_main.jsonl` stays on the Volume. The inspector uses the order
 
 </details>
 
-**Return to December 13.** GRPO had one more episode with a verified chain and two fewer correct answers. Did either newly wrong answer gain a verified chain? You need the paired traces to find out. The public counts alone cannot identify the changed cases or tell you how many individual calls were made.
+## Connect this to reinforcement learning
+
+**Predict** · In the December 13 run, GRPO's second update had one mixed group out of eight and an actor gradient norm of 2.4594. After reload, 54 of 64 episodes had a verified calculator interaction. Only 25 answers were correct. **At least how many episodes had a verified interaction and still earned zero?**
+
+<details>
+<summary>Check your lower bound</summary>
+
+Even if all 25 correct answers came from those 54 episodes, **54 − 25 = 29** still earned zero. If one correct answer came from outside that group, the minimum rises to 30.
+
+The gradient tells you training received a signal. The interaction tells you the tool result reached the model. The reward depends on the final answer. After reload, one more episode had a verified interaction and two fewer answers were correct.
+
+Did either newly wrong answer gain a verified interaction? You need the paired traces to find out. The public totals count episodes, so they also leave the number of individual calls unknown.
+
+</details>
+
+Trace the signal through [GRPO's group comparison](../learning/04-grpo-step-by-step.md), [PPO-MC's critic](../learning/05-ppo-mc-step-by-step.md) and [one complete update](../learning/06-one-complete-training-update.md).
 
 ### Record your findings
 

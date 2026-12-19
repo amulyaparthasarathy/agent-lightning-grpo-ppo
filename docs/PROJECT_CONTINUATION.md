@@ -6,13 +6,13 @@ Read [AGENTS.md](../AGENTS.md), then the [project plan](PROJECT_PLAN.md). This f
 
 ## Resume here
 
-### Modal Unit 7 training and paired analysis awaiting owner approval
+### Modal Unit 7 training and paired analysis integrated
 
-[PR #52](https://github.com/amulyaparthasarathy/agent-lightning-grpo-ppo/pull/52) starts from `2c9caa1`. [Learner commit `8251bcd`](https://github.com/amulyaparthasarathy/agent-lightning-grpo-ppo/commit/8251bcdc6ffc8ffc68049da0ab0cb662ed9875c4) on `workshop/unit7-training-and-traces` replaces the two pasted functions with [updates](workshop/08-collect-and-verify.md#read-the-optimizer-and-refresh-events) and [cases](workshop/08-collect-and-verify.md#follow-one-of-your-actual-agent-interactions). Each command rechecks the selected collection. The overview distinguishes automatic pairing from a reader's inspection of individual traces.
+[PR #52](https://github.com/amulyaparthasarathy/agent-lightning-grpo-ppo/pull/52) merged at [`6d14295`](https://github.com/amulyaparthasarathy/agent-lightning-grpo-ppo/commit/6d1429504fbfd6a5acc97a9d36ba885f97942163) from approved head [`629adb3`](https://github.com/amulyaparthasarathy/agent-lightning-grpo-ppo/commit/629adb37214b4db0ce672194c29366f084cef7ca) (base `2c9caa1`). [Learner commit `8251bcd`](https://github.com/amulyaparthasarathy/agent-lightning-grpo-ppo/commit/8251bcdc6ffc8ffc68049da0ab0cb662ed9875c4) on `workshop/unit7-training-and-traces` replaces the two pasted functions with [updates](workshop/08-collect-and-verify.md#read-the-optimizer-and-refresh-events) and [cases](workshop/08-collect-and-verify.md#follow-one-of-your-actual-agent-interactions). Each command rechecks the selected collection. The overview distinguishes automatic pairing from a reader's inspection of individual traces.
 
 **Checks at `8251bcd`.** Python 3.12.16, isolated temporary homes, cleared credentials and the offline guard. All 71 focused tests passed, including 183 collection shells and seven analysis shells. Six synthetic stages supplied 384 traces. Independent review prompted stricter audit timestamps, duplicate-key checks and clearer account-free guidance. Verified all 11 GitHub copy payloads, ran the copied commands through a mock transfer and fresh-shell recovery, and checked local links, four regenerated plans, 72 unchanged runtime entries and the historical derived-data checker.
 
-**Next action.** Leave PR #52 unmerged for owner approval. See the PR for final-head verification after this source identity change. Synthetic records test interpretation and rejection paths. They cannot establish tensor integrity, hosted delivery, learning or generalization. No provider operations, spending or retention changes.
+**Merge verification.** Both parents and the approved tree matched. All 71 focused tests passed again on the merge, including six completion, ten contract and seven ownership tests. The separate historical checker passed for derived data. See the PR for final-head checks. Synthetic records test interpretation and rejection paths. They cannot establish tensor integrity, hosted delivery, learning or generalization. No provider operations, spending or retention changes.
 
 ### Modal Unit 7 collection integrated
 
