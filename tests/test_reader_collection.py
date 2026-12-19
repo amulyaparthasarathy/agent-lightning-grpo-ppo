@@ -137,7 +137,7 @@ def bash(folder, body, stdin='', code=0):
                           text=True, input=stdin, capture_output=True, cwd=ROOT, env=env, timeout=20)
 
 
-PUBLIC, FRESH, REOPEN, ARCHIVE, UPDATES, CASES = blocks((ROOT/UNIT).read_text())
+PUBLIC, PRACTICE, CHANGE_ANSWER, FRESH, REOPEN, ARCHIVE, UPDATES, CASES = blocks((ROOT/UNIT).read_text())
 RESTORE = blocks((ROOT/'docs/workshop/09-recover-and-retain.md').read_text())[:2]
 FAILED = 'Local check failed.'
 PASSED = 'Local check passed.'
