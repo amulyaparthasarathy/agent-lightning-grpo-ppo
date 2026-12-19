@@ -46,10 +46,14 @@ class Volume:
 
 
 def fixture(folder, plan, mode='complete'):
+    prep = c.make_plan(plan['profile'], plan['source'])
+    c.validate_current(prep, plan['profile'])
+    return download_fixture(folder, plan, prep, mode)
+
+
+def download_fixture(folder, plan, prep, mode='complete'):
     """Mirror reader_app.cpu_action, then exercise the real status and collect."""
-    profile, source, root = plan['profile'], plan['source'], plan['root']
-    prep = c.make_plan(profile, source)
-    c.validate_current(prep, profile)
+    profile, root = plan['profile'], plan['root']
     put(folder/'profile.json', profile)
     put(folder/'preparation-plan.json', prep)
     put(folder/'training-plan.json', plan)
@@ -133,7 +137,7 @@ def bash(folder, body, stdin='', code=0):
                           text=True, input=stdin, capture_output=True, cwd=ROOT, env=env, timeout=20)
 
 
-PUBLIC, FRESH, REOPEN, UPDATES, CASES = blocks((ROOT/UNIT).read_text())
+PUBLIC, FRESH, REOPEN, ARCHIVE, UPDATES, CASES = blocks((ROOT/UNIT).read_text())
 RESTORE = blocks((ROOT/'docs/workshop/09-recover-and-retain.md').read_text())[:2]
 FAILED = 'Local check failed.'
 PASSED = 'Local check passed.'

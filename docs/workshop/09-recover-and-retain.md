@@ -32,7 +32,7 @@ flowchart TD
 
 **Local, free** · Open a fresh Bash terminal at the same clean repository root and commit. Use the Unit 1 Python environment and your original folder, for example `.local/reader-Ab12Cd`. Optional practice isn't required. Never select a folder by date.
 
-**Saw `Checkout changed` or `Uncommitted changes`?** [Find the original checkout](#find-the-original-checkout) before restoring. A failed restore leaves your previous Modal profile in place.
+**Saw `Checkout changed` or `Uncommitted changes`?** [Find the original checkout](#find-the-original-checkout) before restoring. A failed restore leaves your previous Modal profile in place. If you only want to study a completed download, you can [read it offline in Unit 7](08-collect-and-verify.md#read-an-older-download) from a clean copy without restoring.
 
 The function checks the session before changing your shell. It validates saved plans against the checkout and configuration. Only a validated, nonfixture calculator plan can select a Modal CLI profile here. A profile name alone cannot establish account access.
 
@@ -151,7 +151,7 @@ Your plans record the exact Git commit used to create them. Even a documentation
 2. Use the original checkout or a separate clean copy with the same Git origin. Run `git rev-parse HEAD` and `git status --short`. Expect the full saved commit and no file changes. Never discard work or edit a plan to make it match.
 3. Follow the guide for that revision in a fresh terminal with its Python environment. [Restore the session](#restore-the-local-session) and, if already downloaded, [select the collection](08-collect-and-verify.md#select-your-collection) again. Enter the original **absolute paths** for both. No new plan, submission or repeat download is needed.
 
-An older revision may predate the analysis commands. Use the guide at that revision and preserve the records. Copying newer scripts into it would change the source again.
+An older revision may predate the analysis commands. For an existing download, try the [read-only archive exercise](08-collect-and-verify.md#read-an-older-download) from a newer clean checkout. For operations, follow the original guide. Copying newer scripts into the old checkout would change the source again.
 
 ### Choose your return point
 
