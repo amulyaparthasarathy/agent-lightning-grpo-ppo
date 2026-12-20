@@ -91,7 +91,7 @@ reader_env=main
 
 **Wrong workspace or login error?** Stop here. `MODAL_TOKEN_ID` and `MODAL_TOKEN_SECRET` can override stored settings. Injected `MODAL_OAUTH_*` credentials can conflict with token authentication. Use a shell without unintended overrides, select the saved profile again and recheck the workspace. Never print credential values. [Modal configuration](https://modal.com/docs/sdk/py/latest/config)
 
-**New terminal?** [Restore the session](09-recover-and-retain.md#restore-the-local-session). Before `profile.json` exists, repeat the existing-profile selection. Once it exists, recovery reads its label, which may still be a sample if editing was interrupted. Check the label against your worksheet, repeat the context checks and set `reader_env` again.
+**New terminal?** [Restore the session](09-recover-and-retain.md#restore-the-local-session). Recovery selects a Modal profile only after validating a funded preparation plan with a non-template label. Practice, a draft, a template label or a failed restore leaves `MODAL_PROFILE` unchanged. After a successful restore without a selection, explicitly select your verified profile before going online. In every case compare the profile, workspace and environment to your worksheet, check credential overrides and set `reader_env` again.
 
 ## 2. Obtain Hugging Face access to the pinned model
 

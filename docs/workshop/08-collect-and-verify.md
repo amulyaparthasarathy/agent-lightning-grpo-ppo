@@ -263,6 +263,19 @@ Enter the exact collection directory (for example, the full path to `results-2`)
 
 **Failed or incomplete?** Keep the files and check the session and fingerprint against your notes. For missing history or an unsupported runtime, [find the original checkout](09-recover-and-retain.md#find-the-original-checkout). Never rebuild a plan or repeat a submission to fill a gap.
 
+**December 13 archive check** · The owner ran the [archive reader](../../scripts/reader_archive.py) offline on the retained calculator download. The update measurements and paired counts agreed with the [public summary](../../evidence/reader-qualification-20261213.json). The check used disk records only. It could not confirm the original transfer exit code.
+
+Here is the PPO-MC comparison reconstructed from those public counts. Seven questions switched between right and wrong. Why did the score go up by only three?
+
+```text
+ppo-mc-matched-v2 | correct 27 -> 30 | episodes with a chain 53 -> 53
+  Gains 5
+  Regressions 2
+  Ties 57
+```
+
+Five gains minus two regressions give three. The unchanged chain count tells you how many episodes included a verified tool interaction in each panel. You still need individual traces to tell whether the same questions had one.
+
 **Both reports printed?** Skip the next two commands. Read the [optimizer and refresh lines](#read-the-optimizer-and-refresh-events), then [follow one tool result](#follow-one-of-your-actual-agent-interactions). Can you find a nonzero gradient and a wrong answer in the same run? What would you still need to establish improvement?
 
 <details>
