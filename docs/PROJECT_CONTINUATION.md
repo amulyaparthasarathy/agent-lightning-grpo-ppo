@@ -6,13 +6,23 @@ Read [AGENTS.md](../AGENTS.md), then the [project plan](PROJECT_PLAN.md). This f
 
 ## Resume here
 
-### Modal Unit 7 practice awaiting owner approval
+### Modal Unit 8 recovery awaiting owner approval
 
-[PR #55](https://github.com/amulyaparthasarathy/agent-lightning-grpo-ppo/pull/55) starts from `47f444a`. [Learner commit `ec9a00e`](https://github.com/amulyaparthasarathy/agent-lightning-grpo-ppo/commit/ec9a00e436cb8550e403a22156fdc3adf0daedb3) on `workshop/unit7-offline-lab` lets a reader [change one answer without an account](workshop/08-collect-and-verify.md#change-one-answer-without-an-account) after Unit 1. They follow a simulated calculator result into a later request and compare paired scores with the training rewards held fixed.
+[PR #56](https://github.com/amulyaparthasarathy/agent-lightning-grpo-ppo/pull/56) starts from `0df1442`. [Learner revision `e1ffe81`](https://github.com/amulyaparthasarathy/agent-lightning-grpo-ppo/commit/e1ffe81e13642c90ace2f2162d76bfcd3def70cd) on `workshop/unit8-recovery` separates [restoring a terminal](workshop/09-recover-and-retain.md#restore-the-local-session), matching a submission and deliberately stopping a plan. Readers can estimate storage cost without an account and decide which records and weights to retain. Unit 2 clarifies profile selection. Unit 7 distinguishes the owner's archive check from a comparison reconstructed from public counts.
+
+**Checks at `e1ffe81`.** All 110 focused tests passed offline, including 12 recovery tests. The linked preflight walkthrough used an alternate folder, one simulated status query and zero submissions. All seven Unit 8 Bash blocks ran from GitHub's copy text with stand-ins. Four plans validated, all 72 runtime files matched and the historical derived-data check passed. Independent review caught contradictory preflight results, reusable confirmations in subshells, a read-only profile mismatch and ambiguous recovery directions. These were corrected.
+
+**Next action.** Leave PR #56 open for owner approval. See the PR for the final revision checks. No private collection access, provider operations, training, spending, actual cancellation, reservation or retention changes in this work. Live provider behavior and first-time usability remain untested.
+
+### Modal Unit 7 practice integrated
+
+[PR #55](https://github.com/amulyaparthasarathy/agent-lightning-grpo-ppo/pull/55) merged at [`0df1442`](https://github.com/amulyaparthasarathy/agent-lightning-grpo-ppo/commit/0df144203641616f24e41dbfd95cd1ec0b2bfb80) from approved head [`76eb5cb`](https://github.com/amulyaparthasarathy/agent-lightning-grpo-ppo/commit/76eb5cb872546f035c5cca36b926e6ff288f7cfd) (base `47f444a`). [Learner commit `ec9a00e`](https://github.com/amulyaparthasarathy/agent-lightning-grpo-ppo/commit/ec9a00e436cb8550e403a22156fdc3adf0daedb3) on `workshop/unit7-offline-lab` lets a reader [change one answer without an account](workshop/08-collect-and-verify.md#change-one-answer-without-an-account) after Unit 1. They follow a simulated calculator result into a later request and compare paired scores with the training rewards held fixed.
 
 **Checks at `ec9a00e`.** All 98 focused tests passed under the offline guard (93 existing and 5 practice tests). Both GitHub copy commands reproduced all three examples. Only the later trace for A changed between passes. Four plans validated and all 72 runtime entries matched. Checked local navigation, historical derived-data consistency and both archive reports across revisions. Five regular paths refused the changed checkout. Independent review separated the practice folder names from the earlier planning exercise and checked concurrent runs and rejection by the operational readers.
 
-**Next action.** Leave PR #55 unmerged for owner approval. See the PR for final-head verification. Practice uses authored records and runs no model or optimizer. The December 13 private download remains untested. No provider activity, spending, reservation or retention changes.
+**Merge verification.** Both parents and the approved tree matched. On the merge, 98 focused tests passed. Four plans validated, 72 runtime files matched, both practice outcomes and the public paired exercise reproduced, and the historical derived-data check passed. See the PR for final-head verification. Practice uses authored records and runs no model or optimizer. No provider activity, spending, reservation or retention changes.
+
+**Subsequent owner verification in the Unix AI Workbench.** The owner reported that the offline archive reader at `47f444a` passed prerequisites, pinned history, offline guard, archive status, identity, update agreement, paired agreement and preservation for the successful December 13 calculator collection (run commit `26b91c3`). Transfer evidence was disk-only. The original collector exit remains unverified. This check compared retained records with the [published results](../evidence/reader-qualification-20261213.json). It did not revalidate tensor bytes, hosted history or generalization. Only the status labels were shared.
 
 ### Modal Unit 7 archive analysis integrated
 
@@ -20,7 +30,7 @@ Read [AGENTS.md](../AGENTS.md), then the [project plan](PROJECT_PLAN.md). This f
 
 **Checks at `d3366df`.** All 93 focused tests passed under the offline guard (74 existing, 10 archive and 9 Git source tests). Across the merge and learner commits, the archive reports matched the original analyses exactly. Five regular paths refused the changed checkout. All 869 synthetic files were preserved. Reconstructed all 534 admitted source hashes and 72 packaged files at `26b91c3`. Both public December 13 fingerprints matched. The real plan fingerprint correctly rejected a synthetic session on that source. Verified four regenerated plans, unchanged runtime, navigation, GitHub copy payloads and the separate historical derived-data check. Independent review prompted an analysis-script identity check and clearer archive directions.
 
-**Merge verification.** Both parents and the approved tree matched. All 93 focused tests and the historical derived-data check passed on the merge. A synthetic session bound to the public December 13 source passed with its own fingerprint and failed with the published training fingerprint. See the PR for final-head verification. The December 13 private collection remains untested. No historical code execution, provider activity, spending or retention changes.
+**Merge verification.** Both parents and the approved tree matched. All 93 focused tests and the historical derived-data check passed on the merge. A synthetic session bound to the public December 13 source passed with its own fingerprint and failed with the published training fingerprint. See the PR for final-head verification. The private collection was untested at merge. See the subsequent owner verification above. No historical code execution, provider activity, spending or retention changes.
 
 ### Modal Unit 7 checkout recovery integrated
 

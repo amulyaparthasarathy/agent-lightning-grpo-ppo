@@ -365,27 +365,33 @@ def submissions(session, prep, plan):
     return local
 
 
+def check_cpu_receipt(plan, action, done):
+    """Check the CPU result shared by collection and recovery, before any file comparison."""
+    bound = {'prepare': 'preparation_seconds', 'preflight': 'preflight_seconds'}[action]
+    c.exact(done, 'action status plan_sha256 call_id output deadline result', 'CPU receipt')
+    require(done['output'] == plan['root']+'/'+action)
+    deadline = done['deadline']
+    limit = plan['profile']['bounds'][bound]
+    entered = timestamp(deadline['entered_at'])
+    require(deadline['limit_seconds'] == limit and entered < timestamp(deadline['epoch']) <= entered + limit)
+    if action == 'preflight':
+        result = done['result']
+        require(c.digest(result['task']) == c.digest(plan['task_identity'])
+                and result['task_probe']['status'] == 'passed'
+                and result['dependencies']['accepted'] is True
+                and all(result[k] is True for k in ('model_access', 'tokenizer_verified', 'wandb_project_readable'))
+                and all(result[k] == 'unqualified' for k in ('model_inference', 'training', 'reload')))
+
+
 def check_cpu(plan, prep, operations, local, downloaded):
-    for action, p, filename, bound in (
-        ('prepare', prep, 'assets.json', 'preparation_seconds'),
-        ('preflight', plan, 'preflight.json', 'preflight_seconds'),
+    for action, p, filename in (
+        ('prepare', prep, 'assets.json'),
+        ('preflight', plan, 'preflight.json'),
     ):
         op = operations[action]
         require(c.digest(op['submission']) == c.digest(local[action]))
         done = op['result']
-        c.exact(done, 'action status plan_sha256 call_id output deadline result', 'CPU receipt')
-        require(done['output'] == p['root']+'/'+action)
-        deadline = done['deadline']
-        limit = plan['profile']['bounds'][bound]
-        entered = timestamp(deadline['entered_at'])
-        require(deadline['limit_seconds'] == limit and entered < timestamp(deadline['epoch']) <= entered + limit)
-        if action == 'preflight':
-            result = done['result']
-            require(c.digest(result['task']) == c.digest(plan['task_identity'])
-                    and result['task_probe']['status'] == 'passed'
-                    and result['dependencies']['accepted'] is True
-                    and all(result[k] is True for k in ('model_access', 'tokenizer_verified', 'wandb_project_readable'))
-                    and all(result[k] == 'unqualified' for k in ('model_inference', 'training', 'reload')))
+        check_cpu_receipt(p, action, done)
         for name, expected in [('plan.json', p), ('receipt.json', done), (filename, done['result'])]:
             actual = downloaded(Path(action)/name)
             if actual is not None:
