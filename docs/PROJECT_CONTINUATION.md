@@ -6,6 +6,14 @@ Read [AGENTS.md](../AGENTS.md), then the [project plan](PROJECT_PLAN.md). This f
 
 ## Resume here
 
+### Modal Unit 8 recovery awaiting owner approval
+
+[PR #56](https://github.com/amulyaparthasarathy/agent-lightning-grpo-ppo/pull/56) starts from `0df1442`. [Learner revision `e1ffe81`](https://github.com/amulyaparthasarathy/agent-lightning-grpo-ppo/commit/e1ffe81e13642c90ace2f2162d76bfcd3def70cd) on `workshop/unit8-recovery` separates [restoring a terminal](workshop/09-recover-and-retain.md#restore-the-local-session), matching a submission and deliberately stopping a plan. Readers can estimate storage cost without an account and decide which records and weights to retain. Unit 2 clarifies profile selection. Unit 7 distinguishes the owner's archive check from a comparison reconstructed from public counts.
+
+**Checks at `e1ffe81`.** All 110 focused tests passed offline, including 12 recovery tests. The linked preflight walkthrough used an alternate folder, one simulated status query and zero submissions. All seven Unit 8 Bash blocks ran from GitHub's copy text with stand-ins. Four plans validated, all 72 runtime files matched and the historical derived-data check passed. Independent review caught contradictory preflight results, reusable confirmations in subshells, a read-only profile mismatch and ambiguous recovery directions. These were corrected.
+
+**Next action.** Leave PR #56 open for owner approval. See the PR for the final revision checks. No private collection access, provider operations, training, spending, actual cancellation, reservation or retention changes in this work. Live provider behavior and first-time usability remain untested.
+
 ### Modal Unit 7 practice integrated
 
 [PR #55](https://github.com/amulyaparthasarathy/agent-lightning-grpo-ppo/pull/55) merged at [`0df1442`](https://github.com/amulyaparthasarathy/agent-lightning-grpo-ppo/commit/0df144203641616f24e41dbfd95cd1ec0b2bfb80) from approved head [`76eb5cb`](https://github.com/amulyaparthasarathy/agent-lightning-grpo-ppo/commit/76eb5cb872546f035c5cca36b926e6ff288f7cfd) (base `47f444a`). [Learner commit `ec9a00e`](https://github.com/amulyaparthasarathy/agent-lightning-grpo-ppo/commit/ec9a00e436cb8550e403a22156fdc3adf0daedb3) on `workshop/unit7-offline-lab` lets a reader [change one answer without an account](workshop/08-collect-and-verify.md#change-one-answer-without-an-account) after Unit 1. They follow a simulated calculator result into a later request and compare paired scores with the training rewards held fixed.
