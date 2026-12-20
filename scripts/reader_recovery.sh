@@ -21,6 +21,9 @@ restore_reader() {
     IFS= read -r -p 'Existing Unit 1 session directory: ' folder || return 1
     choice=$(.venv/bin/python scripts/reader_recovery.py --session="$folder") || return 1
     absolute=$(CDPATH= cd -P -- "$folder" && pwd -P) || return 1
+    if [[ -n $choice ]]; then
+        export MODAL_PROFILE="$choice" || return 1
+    fi
     restored_dir=$absolute
     reader_dir=$absolute
     reader_template=examples/reader-profile.synthetic.json
@@ -32,7 +35,6 @@ restore_reader() {
     train_plan="$reader_dir/training-plan.json"
     reader() { .venv/bin/python scripts/reader_training.py "$@" --profile "$reader_profile"; }
     if [[ -n $choice ]]; then
-        export MODAL_PROFILE="$choice"
         printf 'Modal profile: %s\n' "$choice"
     fi
     printf 'Selected file: %s\n' "$reader_profile"

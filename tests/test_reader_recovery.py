@@ -139,6 +139,45 @@ class RecoveryTests(unittest.TestCase):
             self.assertEqual((cost.returncode, cost.stdout), (0, '1 day: USD 0.37\n7 days: USD 2.58\n'))
             self.assertEqual(stamp(session), before)
 
+    def test_readonly_login_cannot_claim_restoration(self):
+        self.session('prepare')
+        before = stamp(self.d)
+        shell = 'readonly MODAL_PROFILE=previous\n' + LOAD + RESTORE
+        shell += '[[ $? == 1 && $MODAL_PROFILE == previous && ! -v reader_dir ]] && ! declare -F reader\n'
+        out = bash(self.d, shell, f'{self.d}\n')
+        self.assertEqual(out.returncode, 0, out)
+        self.assertNotIn('Modal profile:', out.stdout)
+        self.assertEqual(stamp(self.d), before)
+
+    def test_draft_template_and_validated_selection(self):
+        sample = json.loads((ROOT/'examples/reader-profile.synthetic.json').read_text())
+        with tempfile.TemporaryDirectory() as tmp:
+            session = Path(tmp)/'session'
+            session.mkdir()
+            put(session/'practice-profile.json', sample)
+            for state in ('unreadable', 'draft', 'template', 'funded'):
+                with self.subTest(state=state):
+                    profile = deepcopy(self.plan['profile'])
+                    if state == 'template':
+                        profile['modal']['profile'] = sample['modal']['profile']
+                    if state == 'unreadable':
+                        (session/'profile.json').write_text('{')
+                    else:
+                        put(session/'profile.json', profile)
+                    if state in ('template', 'funded'):
+                        put(session/'preparation-plan.json', c.make_plan(profile, self.plan['source']))
+                    before = stamp(session)
+                    shell = 'export MODAL_PROFILE=previous\nreader_dir=stale\n' + LOAD + RESTORE
+                    if state == 'unreadable':
+                        shell += '[[ $? == 1 && ! -v reader_dir && $MODAL_PROFILE == previous ]]\n'
+                    else:
+                        name = 'synthetic-local' if state == 'funded' else 'previous'
+                        shell += f'[[ $? == 0 && $reader_profile == "$1/profile.json" && $MODAL_PROFILE == {name} ]]\n'
+                    out = bash(session, shell, f'{session}\n')
+                    self.assertEqual(out.returncode, 0, out)
+                    self.assertEqual('Modal profile:' in out.stdout, state == 'funded')
+                    self.assertEqual(stamp(session), before)
+
     def test_verified_operations_and_one_use(self):
         for action, state in [('prepare', None), ('preflight', None), ('launch', 'submitted'),
                               ('launch', 'started'), ('launch', 'failed')]:
