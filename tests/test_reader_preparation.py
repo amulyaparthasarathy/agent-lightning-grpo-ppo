@@ -1,0 +1,360 @@
+"""Units 4 and 5 in fresh Bash. Real local plans, synthetic files and no provider client."""
+import asyncio
+from copy import deepcopy
+import json
+from pathlib import Path
+import re
+import shutil
+import tempfile
+import unittest
+
+from experiment import reader_calculator, reader_contract as c
+from scripts import reader_training as rt
+from test_reader_collection import ROOT, Volume, bash, blocks, download_fixture, plans, put, stamp
+import test_reader_evidence
+from test_dependency_exceptions import classify, compat
+
+PAGES = ROOT/'docs/workshop'
+FOUR = (PAGES/'05-prepare-assets.md').read_text()
+FIVE = (PAGES/'06-bind-and-preflight.md').read_text()
+EIGHT = (PAGES/'09-recover-and-retain.md').read_text()
+CHECK, SETUP, PREPARE, POLL, COLLECT, SELECT, COUNT = blocks(FOUR)
+BIND, SUBMIT, AFTER, PROBE = blocks(FIVE)
+START = r'''
+reader_dir=$1
+prep_plan=$reader_dir/preparation-plan.json
+reader_profile=$reader_dir/profile.json
+export MODAL_PROFILE=synthetic-local
+'''
+
+# Only plan and validate may reach the local CLI. Record even unexpected requests.
+MOCK = r'''
+reader() {
+    case $1 in
+        plan|validate)
+            .venv/bin/python scripts/reader_training.py "$@" --profile "$reader_profile"
+            return $? ;;
+    esac
+    printf '%s\n' "$1" >>"$HOME/commands"
+    [[ $2 == --plan ]] || return 90
+    case $1 in
+        setup) [[ $# == 3 && $3 == "$prep_plan" ]] ;;
+        prepare|preflight)
+            local receipt=preparation-submission.json plan=$prep_plan
+            if [[ $1 == preflight ]]; then receipt=preflight-submission.json; plan=$train_plan; fi
+            [[ $# == 5 && $3 == "$plan" && $4 == --out && $5 == "$reader_dir/$receipt" && ! -e $5 ]] || return 91
+            cp -- "$HOME/$receipt" "$5" && cat "$5" ;;
+        status)
+            [[ $# == 3 ]] || return 92
+            if [[ $3 == "$prep_plan" ]]; then cat "$HOME/preparation"
+            elif [[ $3 != "$train_plan" ]]; then return 93
+            elif [[ -e $reader_dir/preflight-submission.json ]]; then cat "$HOME/after"
+            else cat "$HOME/before"; fi
+            return "${status_exit:-2}" ;;
+        collect)
+            [[ $# == 5 && $3 == "$prep_plan" && $4 == --out && ! -e $5 ]] || return 94
+            cp -R -- "$HOME/copy" "$5" && cat "$5/collection.json" || return 95
+            return 2 ;;
+        *) return 96 ;;
+    esac
+}
+'''
+
+
+def linked_command(label):
+    """Follow the published Unit 8 anchor. A helper defined above the target isn't in scope."""
+    name, anchor = re.search(r"\[" + re.escape(label) + r"\]\(([^#)]+)#([^)]+)\)", EIGHT).groups()
+    sections = re.split(r'^#{2,3} (.+)$', (PAGES/name).read_text(), flags=re.M)
+    for heading, body in zip(sections[1::2], sections[2::2]):
+        if re.sub(r'[^a-z0-9-]', '', heading.lower().replace(' ', '-')) == anchor:
+            return blocks(body)[0]
+    raise AssertionError(anchor)
+
+
+class PreparationTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        base, cls.other = plans()
+        assets = deepcopy(base['assets'])
+        model = assets['model']
+        files = model['files']
+        model['manifest'] = dict(repo_id=c.MODEL, revision=c.BASE_REVISION, profile='llama3b',
+                                 weights_files=sorted(k for k in files if k.endswith('.safetensors')),
+                                 prepared_tokenizer_config_sha256=files['tokenizer_config.json']['sha256'],
+                                 template_sha256=files['chat_template.jinja']['sha256'])
+        with tempfile.TemporaryDirectory() as tmp:
+            seed = Path(tmp)/'session'
+            seed.mkdir()
+            put(seed/'model_manifest.json', model['manifest'])
+            model['manifest_sha256'] = c.file_hash(seed/'model_manifest.json')
+            cls.prep = c.make_plan(base['profile'], base['source'])
+            cls.plan = c.make_plan(base['profile'], base['source'], assets)
+            op = download_fixture(seed, cls.plan, cls.prep, mode='null')['operations']
+        workbench = test_reader_evidence.CalculatorTests().workbench()
+        op['preflight']['result']['result'].update(
+            task_probe=asyncio.run(reader_calculator.probe(workbench)),
+            dependencies=classify(), packages=dict(compat.EXPECTED_VERSIONS))
+        registry = {}
+        for action in ('prepare', 'preflight'):
+            for k, v in op[action].items():
+                registry[f"{k}:{action}:{base['root']}"] = v
+            if action == 'prepare':
+                cls.preparation = rt.status(cls.prep, registry, {}.__getitem__)
+                cls.before = rt.status(cls.plan, registry, {}.__getitem__)
+        cls.after = rt.status(cls.plan, registry, {}.__getitem__)
+
+    def session(self, state='submitted'):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.home = Path(tmp.name)
+        self.d = self.home/'my session'
+        self.d.mkdir()
+        self.folder = self.d/'prepared alternate'
+        put(self.d/'profile.json', self.plan['profile'])
+        put(self.d/'preparation-plan.json', self.prep)
+        for name in ('preparation', 'before', 'after'):
+            put(self.home/name, getattr(self, name))
+        for action, stem in [('prepare', 'preparation'), ('preflight', 'preflight')]:
+            name = stem+'-submission.json'
+            put(self.home/name, self.after['operations'][action]['submission'])
+            if state == 'submitted' or (action == 'prepare' and state != 'new'):
+                shutil.copy(self.home/name, self.d/name)
+        if state in ('bound', 'submitted'):
+            put(self.d/'training-plan.json', self.plan)
+        files = {'receipt.json': self.preparation['operations']['prepare']['result'],
+                 'assets.json': self.plan['assets'], 'plan.json': self.prep}
+        volume = Volume({self.prep['root']+'/prepare/'+k: v for k, v in files.items()}, None)
+        rt.collect(self.prep, volume, self.home/'copy', deepcopy(self.preparation))
+        if state not in ('new', 'prepared'):
+            shutil.copytree(self.home/'copy', self.folder)
+
+    def exercise(self, *commands, inputs=(), calls=(), failed=False, initial=START):
+        before = stamp(self.d)
+        body = '\n'.join(('set -e', initial, MOCK, *commands))
+        run = bash(self.d, body, ''.join(str(i)+'\n' for i in inputs))
+        self.assertEqual(run.returncode, int(failed), run)
+        log = self.home/'commands'
+        self.assertEqual(log.read_text().splitlines() if log.exists() else [], list(calls), run)
+        after = stamp(self.d)
+        self.assertEqual({p: after[p] for p in before}, before)
+        return run.stdout + run.stderr
+
+    def test_first_submission_to_probe(self):
+        self.session('new')
+        out = self.exercise(CHECK, SETUP, PREPARE, POLL, COLLECT, SELECT, COUNT, BIND, SUBMIT, AFTER, PROBE,
+                            inputs=(self.folder, self.folder, 'create'),
+                            calls=('setup', 'prepare', 'status', 'collect', 'status', 'preflight', 'status'))
+        self.assertIn('Preparation: completed fc-prepare '+c.digest(self.prep), out)
+        for example in re.findall(r'^```text\n(.*?)^```', FOUR + FIVE, re.M | re.S):
+            if '<' not in example:
+                self.assertIn(example, out)
+        self.assertIn('Verified training plan: '+c.digest(self.plan), out)
+        self.assertIn('Preflight: completed and passed for '+c.digest(self.plan), out)
+        self.assertIn('(2 + 3) * 4 -> 20\nTool error: False Check passed: True', out)
+        self.assertIn('Unknown identifier: unknown_reader_symbol\nTool error: True Check passed: True', out)
+        self.assertEqual(json.loads((self.d/'training-plan.json').read_text()), self.plan)
+        self.assertTrue((self.d/('.collect-'+self.folder.name)/'stdout.json').is_file())
+
+    def test_fresh_shell_follows_unit_8_links_skipping_submission(self):
+        self.session()
+        initial = '\n'.join(blocks(EIGHT)[:2])
+        commands = [linked_command(s) for s in ('Run check_inputs', 'Run bind_inputs', 'preflight_status after')]
+        out = self.exercise(*commands, '[[ $prepared_dir == "$1/prepared alternate" ]]',
+                            initial=initial, inputs=(self.d, self.folder, 'resume'), calls=('status',))
+        self.assertIn('Verified training plan: '+c.digest(self.plan), out)
+        self.assertIn('Preflight: completed and passed for '+c.digest(self.plan), out)
+        saved, = self.d.glob('preflight-status-*')
+        self.assertEqual(json.loads(saved.read_text()), self.after)
+        self.assertIn(f'Report: {saved}\nCLI exit: 2', out)
+
+    def test_partial_or_conflicting_download(self):
+        for problem in ('partial', 'stdout', 'call', 'template', 'revision'):
+            with self.subTest(problem=problem):
+                self.session()
+                path = self.folder/'collection.json'
+                report = json.loads(path.read_text())
+                if problem == 'partial':
+                    report['collection_errors'] = [{'path': 'worker.log', 'error_type': 'OSError'}]
+                    put(path, report)
+                elif problem == 'stdout':
+                    log = self.folder.with_name('.collect-'+self.folder.name)
+                    log.mkdir()
+                    (log/'exit').write_text('2\n')
+                    (log/'destination').write_text(self.folder.name+'\n')
+                    put(log/'stdout.json', dict(report, plan_sha256='0'*64))
+                elif problem == 'call':
+                    report['operations']['prepare']['result']['call_id'] = 'fc-other'
+                    put(path, report)
+                else:
+                    # Keep all three records in sync. The model must still agree with the lock.
+                    done = report['operations']['prepare']['result']
+                    manifest = done['result']['model']['manifest']
+                    if problem == 'template':
+                        manifest['template_sha256'] = '0'*64
+                    else:
+                        manifest['revision'] = '1'*40
+                    put(path, report)
+                    for name, content in [('receipt', done), ('assets', done['result'])]:
+                        (self.folder/'prepare'/(name+'.json')).write_text(json.dumps(content))
+                self.exercise(SELECT, inputs=(self.folder,), failed=True)
+
+    def test_collection_destination_checked_before_transfer(self):
+        self.session('prepared')
+        self.exercise(POLL, COLLECT, inputs=(str(self.folder)+'/.',), calls=('status',), failed=True)
+        self.assertFalse((self.d/'.collect-.').exists())
+        (self.home/'commands').unlink()
+        self.folder.mkdir()
+        link = self.d/'linked'
+        link.symlink_to(self.home)
+        reserved = ('training-plan.json', 'preflight-submission.json', 'training-submission.json')
+        for target in (self.folder, self.home/'other', link/'new', *(self.d/name for name in reserved)):
+            with self.subTest(target=target):
+                self.exercise(POLL, COLLECT, inputs=(target,), calls=('status',), failed=True)
+                (self.home/'commands').unlink()
+                self.assertFalse((target.parent/('.collect-'+target.name)).exists())
+
+    def test_setup_and_preparation_require_matching_profile_and_no_attempt(self):
+        for command in (SETUP, PREPARE):
+            self.session('prepared')
+            self.exercise(CHECK, command, failed=True)
+            self.session('new')
+            self.exercise(CHECK, 'export MODAL_PROFILE=other', command, failed=True)
+
+    def test_unexpected_cli_exit_clears_prior_permission_to_collect(self):
+        self.session('prepared')
+        self.exercise(POLL, 'status_exit=0', POLL.strip()+' && exit 95', COLLECT,
+                      inputs=(self.folder,), calls=('status', 'status'), failed=True)
+
+    def test_pending_failed_and_mismatched_preparation(self):
+        for problem in ('pending', 'failed', 'receipt'):
+            with self.subTest(problem=problem):
+                self.session('prepared')
+                report = deepcopy(self.preparation)
+                op = report['operations']['prepare']
+                if problem == 'pending':
+                    op['result'] = None
+                elif problem == 'failed':
+                    op['result']['status'] = 'failed'
+                else:
+                    op['submission']['call_id'] = 'fc-other'
+                put(self.home/'preparation', report)
+                out = self.exercise(POLL, calls=('status',), failed=True)
+                self.assertNotIn('Preparation: completed', out)
+                if problem != 'receipt':
+                    self.assertIn(f'Preparation: {problem} for fc-prepare', out)
+
+    def test_change_after_binding_prevents_submission(self):
+        self.session('bound')
+        self.exercise(SELECT, BIND, 'bound_sha=wrong', SUBMIT,
+                      inputs=(self.folder, 'resume'), failed=True)
+        self.exercise(SELECT, BIND, 'prepared_dir=$HOME/copy', SUBMIT,
+                      inputs=(self.folder, 'resume'), failed=True)
+
+    def test_create_cannot_fall_through_to_resume(self):
+        self.session('bound')
+        out = self.exercise(SELECT, BIND, inputs=(self.folder, 'create'), failed=True)
+        self.assertNotIn('Verified training plan:', out)
+
+    def test_resume_valid_plan_with_another_manifest(self):
+        self.session('bound')
+        manifest = deepcopy(self.plan['assets'])
+        manifest['model']['manifest_sha256'] = '3'*64
+        other = c.make_plan(self.plan['profile'], self.plan['source'], manifest)
+        c.validate_current(other, self.plan['profile'], training=True)
+        put(self.d/'training-plan.json', other)
+        self.exercise(SELECT, BIND, inputs=(self.folder, 'resume'), failed=True)
+
+    def test_preflight_before_existing_receipt_or_launch(self):
+        for situation in ('local', 'remote', 'malformed', 'launch', 'index'):
+            with self.subTest(situation=situation):
+                self.session('submitted' if situation == 'local' else 'bound')
+                report = deepcopy(self.before)
+                if situation == 'remote':
+                    report['operations']['preflight'] = self.after['operations']['preflight']
+                elif situation == 'malformed':
+                    del report['operations']['launch']
+                elif situation == 'launch':
+                    report['operations']['launch']['submission'] = {}
+                elif situation == 'index':
+                    report['index'] = {}
+                put(self.home/'before', report)
+                self.exercise(SELECT, BIND, SUBMIT, inputs=(self.folder, 'resume'), failed=True,
+                              calls=() if situation == 'local' else ('status',))
+
+    def test_conflicting_preparation_receipt_blocks_preflight(self):
+        for mode, command in [('before', SUBMIT), ('after', AFTER)]:
+            with self.subTest(mode=mode):
+                self.session('bound' if mode == 'before' else 'submitted')
+                data = deepcopy(getattr(self, mode))
+                # Both deadlines pass independently but only one matches the download.
+                data['operations']['prepare']['result']['deadline']['entered_at'] += 0.5
+                put(self.home/mode, data)
+                self.exercise(SELECT, BIND, command, inputs=(self.folder, 'resume'), calls=('status',), failed=True)
+
+    def test_missing_image_in_every_local_and_remote_copy(self):
+        self.session('bound')
+        report = deepcopy(self.before)
+        submission = report['operations']['prepare']['submission']
+        del submission['image_id']
+        put(self.d/'preparation-submission.json', submission)
+        put(self.home/'before', report)
+        path = self.folder/'collection.json'
+        data = json.loads(path.read_text())
+        data['operations']['prepare']['submission'] = submission
+        put(path, data)
+        self.exercise(SELECT, BIND, SUBMIT, inputs=(self.folder, 'resume'), failed=True)
+
+    def test_dependency_receipt_matches_the_reviewed_environment(self):
+        clean = classify('Checked 285 packages in 12ms\nAll installed packages are compatible\n', 0)
+        for case in ('clean', 'drift', 'rejected', 'missing'):
+            with self.subTest(case=case):
+                self.session()
+                report = deepcopy(self.after)
+                result = report['operations']['preflight']['result']['result']
+                if case == 'clean':
+                    result['dependencies'] = clean
+                elif case == 'drift':
+                    result['packages']['tensorboard'] = '2.22.0'
+                elif case == 'rejected':
+                    result['dependencies']['qualification'] = 'rejected'
+                else:
+                    result['dependencies']['observed_conflicts'].pop()
+                put(self.home/'after', report)
+                self.exercise(SELECT, BIND, AFTER, inputs=(self.folder, 'resume'),
+                              calls=('status',), failed=case != 'clean')
+
+    def test_local_launch_prevents_both_queries(self):
+        for command in (SUBMIT, AFTER):
+            self.session('bound' if command == SUBMIT else 'submitted')
+            # The receipt appears *after* a successful bind. Only the status guard can catch it.
+            self.exercise(SELECT, BIND, 'touch "$reader_dir/training-submission.json"', command,
+                          inputs=(self.folder, 'resume'), failed=True)
+
+    def test_preflight_after_pending_failed_or_wrong_identity(self):
+        for problem in ('pending', 'failed', 'worker', 'query', 'inner', 'call', 'probe', 'reply'):
+            with self.subTest(problem=problem):
+                self.session()
+                report = deepcopy(self.after)
+                op = report['operations']['preflight']
+                done = op['result']
+                if problem == 'pending':
+                    op['result'] = None
+                elif problem == 'failed':
+                    done['status'] = 'failed'
+                elif problem == 'worker':
+                    done['plan_sha256'] = c.digest(self.other)
+                elif problem == 'query':
+                    report['plan_sha256'] = c.digest(self.other)
+                elif problem == 'inner':
+                    done['result']['plan_sha256'] = c.digest(self.other)
+                elif problem == 'call':
+                    done['call_id'] = 'fc-other'
+                elif problem == 'probe':
+                    done['result']['task_probe']['status'] = 'failed'
+                else:
+                    done['result']['task_probe']['checks'][1]['observed']['is_error'] = False
+                put(self.home/'after', report)
+                out = self.exercise(SELECT, BIND, AFTER, inputs=(self.folder, 'resume'), failed=True, calls=('status',))
+                self.assertNotIn('Preflight: completed and passed', out)
+                if problem in ('pending', 'failed'):
+                    self.assertIn(f'Preflight: {problem} for fc-preflight', out)
