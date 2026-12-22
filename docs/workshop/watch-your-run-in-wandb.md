@@ -61,6 +61,24 @@ Seven groups had identical rewards, leaving one mixed group. The actor gradient 
 
 </details>
 
+### Optional exercise · Where did your step time go?
+
+Can collection take fewer seconds yet occupy more of the step? For each GRPO update, divide [`timing_s/gen`](https://github.com/microsoft/agent-lightning/blob/cbc56e41e0eab643aa71d195e92e5bba652fa683/agentlightning/verl/trainer.py#L482-L496) by `timing_s/step` from that same update and multiply by 100. Use W&B or the [collected training log](08-collect-and-verify.md#where-to-look) at `grpo-matched-v2/training/metrics.jsonl`.
+
+**November 24 asset-status example** · This GRPO run used different questions from the calculator workshop.
+
+| Update | Collection | Whole step |
+|---|---:|---:|
+| [1](https://github.com/amulyaparthasarathy/agent-lightning-grpo-ppo/blob/4a9f67471a00f2ec3a099081db9ac216c5ab156d/evidence/phase3-qualification-20261124/a07/grpo-matched-v2/training.json#L3589-L3594) | 39.17 s | 74.58 s |
+| [2](https://github.com/amulyaparthasarathy/agent-lightning-grpo-ppo/blob/4a9f67471a00f2ec3a099081db9ac216c5ab156d/evidence/phase3-qualification-20261124/a07/grpo-matched-v2/training.json#L3692-L3697) | 30.58 s | 55.38 s |
+
+<details>
+<summary>Answer for the asset-status run</summary>
+
+Yes. Collection fell from 39.17 to 30.58 seconds, yet its share rose from 52.5% to 55.2%. The whole step shrank proportionally more. The updates used different questions. These timers cannot explain the change.
+
+</details>
+
 ## Step 4: Compare the two evaluation runs for each method
 
 Find `val/reward` in the baseline and checkpoint evaluation runs. Each has **one** point. The score is the fraction correct on the same 64 questions. Training step 2 describes an update. Evaluation step 2 describes the saved model after both updates.

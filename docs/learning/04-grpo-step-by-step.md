@@ -34,6 +34,17 @@ $$
 
 For four successes, every centered reward is $1-1=0$. For four failures, each is $0-0=0$. Both groups yield four zero advantages. The matched trainer retains these groups. Their outcomes count toward performance, but they supply no relative preference for their actions in this update. [Matched advantage calculation](https://github.com/amulyaparthasarathy/agent-lightning-grpo-ppo/blob/89fe32f92f29209803c13264baed951713741d42/experiment/matched_runtime.py#L117)
 
+**What if D is still waiting for the calculator?** A, B and C each earned zero. Can we already assign their advantages?
+
+| What happened to D? | What the Modal lab does |
+|---|---|
+| Still waiting | Wait for D. The group is incomplete. |
+| Verified wrong answer | Keep all four attempts. All four advantages are zero. |
+| Verified correct answer | A, B and C get about −0.5 each. D gets about +1.5. |
+| Finished without a reward or trace | [Reject the entire collection](https://github.com/amulyaparthasarathy/agent-lightning-grpo-ppo/blob/4a9f67471a00f2ec3a099081db9ac216c5ab156d/experiment/matched_runtime.py#L243-L258) of 32 attempts. |
+
+D can change the other attempts' advantages even when their rewards stay fixed.
+
 The [behavior-analysis lab](labs/behavior-analysis.md) gives three distinct failure trajectories for this chapter's `[0, 0, 0, 1]` group. Each failure gets reward zero and the same negative advantage. Equal scalar advantages do not imply equal gradients: generated actions, histories, probabilities and reduction weights can differ. Those companion traces reuse this question and reward vector; they are not the serialized source of this chapter's invented token arrays.
 
 ## Which decisions receive D's advantage?
