@@ -6,7 +6,17 @@ Read [AGENTS.md](../AGENTS.md), then the [project plan](PROJECT_PLAN.md). This f
 
 ## Resume here
 
-### Modal Units 4 and 5 simplification awaiting owner approval
+### Rollout scheduling and step time awaiting review
+
+[PR #58](https://github.com/amulyaparthasarathy/agent-lightning-grpo-ppo/pull/58) starts from `4a9f674`. [Learner commit `8956492`](https://github.com/amulyaparthasarathy/agent-lightning-grpo-ppo/commit/89564921b41e4a23ab013a264dc14da4f62de1e7) follows a [pending calculator attempt](learning/04-grpo-step-by-step.md#compute-the-group-relative-advantage) through [collection and policy refresh](learning/06-one-complete-training-update.md#who-waits-for-the-last-attempt). The [optional W&B exercise](workshop/watch-your-run-in-wandb.md#optional-exercise--where-did-your-step-time-go) uses the November 24 asset-status run. The [glossary](learning/glossary.md#terms-used-in-the-lessons) defines five related terms. The workshop still runs synchronously. The example of a group crossing a refresh is hypothetical.
+
+**Offline validation.** All four published Chapter 4 and 6 Python examples matched their expected outputs. The reward examples and probability ratios checked out. Both sets of eight question IDs were disjoint. Local collection times matched the retained W&B values and took 52.5% and 55.2% of their respective steps. Local Markdown rendering, table structure, 75 math expressions, relative links, pinned code and evidence references, word limits and whitespace checks passed. No implementation blockers remain. First-time usability is untested.
+
+**Next action.** Leave PR #58 open for owner review. After integration, include the waiting, probability and timing questions in the first-time reader evaluation before the Tinker redesign. The broader workshop consistency pass remains separate. This assignment covered documentation only. No provider operations, training, spending or changes to retained evidence.
+
+<a name="modal-units-4-and-5-simplification-awaiting-owner-approval"></a>
+
+### Modal Units 4 and 5 simplification integrated
 
 [PR #57](https://github.com/amulyaparthasarathy/agent-lightning-grpo-ppo/pull/57) starts from `92399ad`. [Learner commit `bd95761`](https://github.com/amulyaparthasarathy/agent-lightning-grpo-ppo/commit/bd95761ac1065bd8f0bbdf372515e4adf76a47cf) on `workshop/modal-preparation-preflight` keeps billable commands visible and moves checks into tested shortcuts. Readers [compare question IDs and attempts](workshop/05-prepare-assets.md#connect-this-to-reinforcement-learning), then [interpret two calculator responses](workshop/06-bind-and-preflight.md#optional-exercise) before the model acts. Unit 8 distinguishes preparation downloads from completed training archives.
 
@@ -14,7 +24,7 @@ Read [AGENTS.md](../AGENTS.md), then the [project plan](PROJECT_PLAN.md). This f
 
 **Follow-up to `ce54269`.** A confirmed training launch had blocked the local exercises. Readers can now [count the prepared question IDs](workshop/05-prepare-assets.md#optional-exercise) and [reopen a saved calculator check](workshop/06-bind-and-preflight.md#reopen-the-saved-calculator-check-offline) without binding again, querying status or resubmitting. Setup, binding, downloads and CPU operations stay blocked after launch. The shortcuts explain missing selections, profile mismatches and common path errors. All 22 preparation tests passed on the offline review copy. Independent review checked the links and ran 39 post-launch cases with synthetic records, zero reader calls and unchanged files.
 
-**Next action.** Leave PR #57 open for owner approval. See the PR for final-head checks. No provider operations, private data access, model or dataset acquisition, training, spending, cancellation, reservation or retention changes. Live provider behavior, real Parquet preparation and first-time usability remain outside these checks.
+**Integration.** PR #57 merged at [`4a9f674`](https://github.com/amulyaparthasarathy/agent-lightning-grpo-ppo/commit/4a9f67471a00f2ec3a099081db9ac216c5ab156d). See the PR for final-head checks. No provider operations, private data access, model or dataset acquisition, training, spending, cancellation, reservation or retention changes. Live provider behavior, real Parquet preparation and first-time usability remain outside these checks.
 
 ### Modal Unit 8 recovery integrated
 
