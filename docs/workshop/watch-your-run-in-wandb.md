@@ -2,11 +2,11 @@
 
 **[Run on Modal](../READER_TRAINING.md)** · Companion to [Unit 6, Launch training and watch it](07-launch-and-monitor.md)
 
-Can you spot the GRPO update that had a gradient even though its loss looked like zero? Use eight metrics in Weights & Biases (W&B) to find it and check what happened after training.
+Can you spot the GRPO update that had a gradient even though its loss looked like zero? Use eight core metrics in Weights & Biases (W&B) to find it and check what happened after training.
 
 | Time | Cost | What you need |
 |---|---|---|
-| About 10 minutes | No additional training | Your W&B project and the six run names from [Unit 6, Step 1](07-launch-and-monitor.md#step-1-confirm-what-will-run) |
+| About 10 minutes (core steps) | No additional training | Your W&B project and the six run names from [Unit 6, Step 1](07-launch-and-monitor.md#step-1-confirm-what-will-run) |
 
 ## Step 1: Open your project
 
@@ -29,7 +29,7 @@ If a run is missing, confirm the project, filters and stage identity. Check [the
 
 ## Step 3: Open these metrics
 
-Open each training run and find the exact keys below. Read the two individual values in a chart or table. Two points are too few to establish a trend. The examples show update 1 → update 2 from the [December 13 run](../READER_QUALIFICATION_2026-12-13.md).
+Open each training run and find the exact keys below. Read the two individual values in a chart or table. Two points are too few to establish a trend. The core examples show update 1 → update 2 from the [December 13 run](../READER_QUALIFICATION_2026-12-13.md).
 
 ### First check what the actor experienced
 
@@ -63,19 +63,29 @@ Seven groups had identical rewards, leaving one mixed group. The actor gradient 
 
 ### Optional exercise · Where did your step time go?
 
-Can collection take fewer seconds yet occupy more of the step? For each GRPO update, divide [`timing_s/gen`](https://github.com/microsoft/agent-lightning/blob/cbc56e41e0eab643aa71d195e92e5bba652fa683/agentlightning/verl/trainer.py#L482-L496) by `timing_s/step` from that same update and multiply by 100. Use W&B or the [collected training log](08-collect-and-verify.md#where-to-look) at `grpo-matched-v2/training/metrics.jsonl`.
+Which GRPO phase took longest? Did attempts wait longer than they ran? Check W&B or [`grpo-matched-v2/training/metrics.jsonl`](08-collect-and-verify.md#where-to-look).
 
-**November 24 asset-status example** · This GRPO run used different questions from the calculator workshop.
+**November 24 asset-status run** · 32 attempts per update, [eight-runner limit](https://github.com/amulyaparthasarathy/agent-lightning-grpo-ppo/blob/7f1e13d7bacb477c9e5e95a16868a2b0f2484ee6/experiment/launch.py#L293-L298).
 
-| Update | Collection | Whole step |
+| Selected timers (s) | [Update 1](https://github.com/amulyaparthasarathy/agent-lightning-grpo-ppo/blob/4a9f67471a00f2ec3a099081db9ac216c5ab156d/evidence/phase3-qualification-20261124/a07/grpo-matched-v2/training.json#L3589-L3594) | [Update 2](https://github.com/amulyaparthasarathy/agent-lightning-grpo-ppo/blob/4a9f67471a00f2ec3a099081db9ac216c5ab156d/evidence/phase3-qualification-20261124/a07/grpo-matched-v2/training.json#L3692-L3697) |
 |---|---:|---:|
-| [1](https://github.com/amulyaparthasarathy/agent-lightning-grpo-ppo/blob/4a9f67471a00f2ec3a099081db9ac216c5ab156d/evidence/phase3-qualification-20261124/a07/grpo-matched-v2/training.json#L3589-L3594) | 39.17 s | 74.58 s |
-| [2](https://github.com/amulyaparthasarathy/agent-lightning-grpo-ppo/blob/4a9f67471a00f2ec3a099081db9ac216c5ab156d/evidence/phase3-qualification-20261124/a07/grpo-matched-v2/training.json#L3692-L3697) | 30.58 s | 55.38 s |
+| [Collection](https://github.com/microsoft/agent-lightning/blob/cbc56e41e0eab643aa71d195e92e5bba652fa683/agentlightning/verl/trainer.py#L482-L496) · `timing_s/gen` | 39.17 | 30.58 |
+| Recompute log probabilities · `timing_s/old_log_prob` | 8.08 | 4.71 |
+| Actor update · `timing_s/update_actor` | 24.44 | 16.85 |
+| Refresh weights · `timing_s/update_weights` | 1.94 | 2.59 |
+| Total · `timing_s/step` | 74.58 | 55.38 |
+
+Compare `timing/rollout_queue_wait_s/mean` and `timing/rollout_run_duration_s/mean`.
+
+| [Mean per attempt (s)](https://github.com/microsoft/agent-lightning/blob/cbc56e41e0eab643aa71d195e92e5bba652fa683/agentlightning/verl/trainer.py#L213-L267) | [1](https://github.com/amulyaparthasarathy/agent-lightning-grpo-ppo/blob/4a9f67471a00f2ec3a099081db9ac216c5ab156d/evidence/phase3-qualification-20261124/a07/grpo-matched-v2/training.json#L3517-L3529) | [2](https://github.com/amulyaparthasarathy/agent-lightning-grpo-ppo/blob/4a9f67471a00f2ec3a099081db9ac216c5ab156d/evidence/phase3-qualification-20261124/a07/grpo-matched-v2/training.json#L3620-L3632) |
+|---|---:|---:|
+| Waiting (including launch) | 16.5 | 11.3 |
+| Running | 9.1 | 7.0 |
 
 <details>
-<summary>Answer for the asset-status run</summary>
+<summary>Answers</summary>
 
-Yes. Collection fell from 39.17 to 30.58 seconds, yet its share rose from 52.5% to 55.2%. The whole step shrank proportionally more. The updates used different questions. These timers cannot explain the change.
+Collection took longest. Its share (`gen` / `step`) rose from 52.5% to 55.2% as total time fell faster. Attempts overlap within collection. Average waiting exceeded running time, consistent with the runner limit.
 
 </details>
 
@@ -92,7 +102,7 @@ The scores describe this panel. They cannot tell you which questions changed or 
 
 ## What W&B cannot show
 
-After collection, find the matching method and stage. Use these files to answer questions the eight metrics leave open.
+After collection, find the matching method and stage. Use these files to answer questions the eight core metrics leave open.
 
 | Question | Local record |
 |---|---|

@@ -67,31 +67,31 @@ This timing also explains the diagnostics. All differentiable actor forwards in 
 
 ### Who waits for the last attempt?
 
-**Placement** describes where inference and training run. **Synchronization** determines when training can begin. Both modes below share GPUs. The Modal workshop uses one H100 and [disables asynchronous collection](https://github.com/amulyaparthasarathy/agent-lightning-grpo-ppo/blob/4a9f67471a00f2ec3a099081db9ac216c5ab156d/experiment/launch.py#L225-L255).
+**Placement** describes where inference and training run. **Synchronization** determines when training can begin. Both modes share GPUs. The workshop uses one H100 and [disables asynchronous collection](https://github.com/amulyaparthasarathy/agent-lightning-grpo-ppo/blob/4a9f67471a00f2ec3a099081db9ac216c5ab156d/experiment/launch.py#L225-L255).
 
-| Phase | Modal workshop (synchronous) | [Agent Lightning's optional collocated async mode](https://arxiv.org/pdf/2608.17528#page=10) |
+| Phase | Modal workshop (synchronous) | [Agent Lightning's Collocated Async RL](https://arxiv.org/pdf/2608.17528#page=10) |
 |---|---|---|
 | Collect | Queue eight groups of four attempts. | Queue extra groups. |
-| D is late | Wait for D before updating. | If eight other groups finish first, select those eight and [carry D's entire group forward](https://github.com/microsoft/agent-lightning/blob/cbc56e41e0eab643aa71d195e92e5bba652fa683/agentlightning/verl/agl_rollout_manager.py#L628-L682). |
-| Train | [Put vLLM to sleep](https://github.com/microsoft/agent-lightning/blob/cbc56e41e0eab643aa71d195e92e5bba652fa683/agentlightning/verl/trainer.py#L557-L588) and update the actor. | [Pause new model calls and finish active ones](https://github.com/microsoft/agent-lightning/blob/cbc56e41e0eab643aa71d195e92e5bba652fa683/agentlightning/verl/trainer.py#L453-L460), then put vLLM to sleep and train. |
-| Refresh | Load updated weights for the next collection. | Resume inference. A later model call from D can use the new weights. |
+| D is late | Wait for D. | If eight other groups finish first, select them and [carry D's entire group forward](https://github.com/microsoft/agent-lightning/blob/cbc56e41e0eab643aa71d195e92e5bba652fa683/agentlightning/verl/agl_rollout_manager.py#L628-L682). |
+| Train | [Put vLLM to sleep](https://github.com/microsoft/agent-lightning/blob/cbc56e41e0eab643aa71d195e92e5bba652fa683/agentlightning/verl/trainer.py#L557-L588). Update the critic (PPO-MC only), then the actor. | [Pause new model calls and finish active ones](https://github.com/microsoft/agent-lightning/blob/cbc56e41e0eab643aa71d195e92e5bba652fa683/agentlightning/verl/trainer.py#L453-L460), then put vLLM to sleep and train. |
+| Refresh | Load updated weights for collection. | Resume inference. A later call from D can use updated weights. |
 
-When only D remains, the workshop cannot start another collection. GPU utilization may fall. We did not measure idle time. With async collection, even a group sampled under one policy can wait across an update.
+The workshop waits for D before collecting again. GPU utilization may fall. We did not measure idle time. Async collection can carry a group across an update even if one policy sampled it.
 
 ### Can a ratio of 1 hide a change?
 
-**Hypothetical example.** D requests the calculator under version 0 and answers under version 1. Suppose the trainer selects D's group next. Reuse [Chapter 4's numbers](04-grpo-step-by-step.md#from-advantage-to-a-differentiable-loss) in new roles. Version 0 sampled request token `20` with probability 0.25. Given the same history, version 1 recomputes 0.40.
+**Hypothetical example.** D requests the calculator under version 0 and answers under version 1. Suppose the trainer selects D's group next. Reuse [Chapter 4's numbers](04-grpo-step-by-step.md#from-advantage-to-a-differentiable-loss) in new roles. Version 0 sampled request token `20` with probability 0.25. Given the same history, version 1 assigns it 0.40.
 
 | At update start | Calculation |
 |---|---:|
 | Current actor versus frozen pre-update actor | 0.40 / 0.40 = 1 |
 | Pre-update actor versus sampling policy | 0.40 / 0.25 = 1.6 |
 
-The [actor loss](https://github.com/microsoft/agent-lightning/blob/cbc56e41e0eab643aa71d195e92e5bba652fa683/agentlightning/verl/per_rollout_loss.py#L64-L81) uses the first ratio. Only its numerator depends on trainable weights, so a ratio of 1 can still contribute a gradient. The lab applies [no separate rollout importance weight](https://github.com/amulyaparthasarathy/agent-lightning-grpo-ppo/blob/4a9f67471a00f2ec3a099081db9ac216c5ab156d/experiment/ppo_contract.py#L69-L75).
+Yes. The [actor loss](https://github.com/microsoft/agent-lightning/blob/cbc56e41e0eab643aa71d195e92e5bba652fa683/agentlightning/verl/per_rollout_loss.py#L64-L81) compares version 1 with itself. Its ratio starts at 1 although the token is now 1.6 times as likely. Only the numerator is trainable, so the gradient can be nonzero. The lab applies [no separate rollout importance weight](https://github.com/amulyaparthasarathy/agent-lightning-grpo-ppo/blob/4a9f67471a00f2ec3a099081db9ac216c5ab156d/experiment/ppo_contract.py#L69-L75).
 
 [`rollout_corr/kl`](https://github.com/verl-project/verl/blob/7aed6b230776f963fa09509c10d9c3a767d1102c/verl/trainer/ppo/rollout_corr_helper.py#L947-L959) averages sampled log probabilities minus recomputed ones over generated tokens. Differences can cancel. Measuring [policy age](glossary.md#terms-used-in-the-lessons) requires the sampling and training weight versions.
 
-[Optional viewing · Julia Turc on policy lag](https://www.youtube.com/watch?v=lHt20Ink8Zs&t=410s)
+[Optional viewing · Julia Turc on policy lag](https://www.youtube.com/watch?v=lHt20Ink8Zs&t=410s) (sponsored by Modal)
 
 ## The same update order on Tinker
 

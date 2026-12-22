@@ -6,13 +6,15 @@ Read [AGENTS.md](../AGENTS.md), then the [project plan](PROJECT_PLAN.md). This f
 
 ## Resume here
 
-### Rollout scheduling and step time awaiting review
+<a name="rollout-scheduling-and-step-time-awaiting-review"></a>
 
-[PR #58](https://github.com/amulyaparthasarathy/agent-lightning-grpo-ppo/pull/58) starts from `4a9f674`. [Learner commit `8956492`](https://github.com/amulyaparthasarathy/agent-lightning-grpo-ppo/commit/89564921b41e4a23ab013a264dc14da4f62de1e7) follows a [pending calculator attempt](learning/04-grpo-step-by-step.md#compute-the-group-relative-advantage) through [collection and policy refresh](learning/06-one-complete-training-update.md#who-waits-for-the-last-attempt). The [optional W&B exercise](workshop/watch-your-run-in-wandb.md#optional-exercise--where-did-your-step-time-go) uses the November 24 asset-status run. The [glossary](learning/glossary.md#terms-used-in-the-lessons) defines five related terms. The workshop still runs synchronously. The example of a group crossing a refresh is hypothetical.
+### Rollout scheduling and step time
 
-**Offline validation.** All four published Chapter 4 and 6 Python examples matched their expected outputs. The reward examples and probability ratios checked out. Both sets of eight question IDs were disjoint. Local collection times matched the retained W&B values and took 52.5% and 55.2% of their respective steps. Local Markdown rendering, table structure, 75 math expressions, relative links, pinned code and evidence references, word limits and whitespace checks passed. No implementation blockers remain. First-time usability is untested.
+[PR #58](https://github.com/amulyaparthasarathy/agent-lightning-grpo-ppo/pull/58) builds on `4a9f674`. A [pending calculator attempt](learning/04-grpo-step-by-step.md#compute-the-group-relative-advantage) connects group rewards to [collection and policy refresh](learning/06-one-complete-training-update.md#who-waits-for-the-last-attempt). The workshop remains synchronous. The hypothetical example shows how the actor ratio can start at 1 when a token is already 1.6 times as likely. The [glossary](learning/glossary.md#terms-used-in-the-lessons) distinguishes policy age from GPU placement and collection order.
 
-**Next action.** Leave PR #58 open for owner review. After integration, include the waiting, probability and timing questions in the first-time reader evaluation before the Tinker redesign. The broader workshop consistency pass remains separate. This assignment covered documentation only. No provider operations, training, spending or changes to retained evidence.
+**Review and verification.** Review of [`6eb4dcb`](https://github.com/amulyaparthasarathy/agent-lightning-grpo-ppo/commit/6eb4dcb71031af958fbaa91cf4df26abf18b666a) led to separate tables for [step timers and per-attempt means](workshop/watch-your-run-in-wandb.md#optional-exercise--where-did-your-step-time-go). All 14 displayed times matched the November 24 asset-status local records and saved W&B history. Collection took 52.5% and 55.2% of two steps with different questions. The runner limit alone cannot explain the waits. All four published Python examples matched their outputs. The reward and probability calculations, rendered Markdown tables, 75 math expressions, internal links, pinned references, word limits and whitespace checks passed locally. See the PR for GitHub rendering checks.
+
+**Next action.** Include the waiting, probability and timing questions in the first-time reader evaluation before the Tinker redesign. The broader consistency pass remains separate. The owner authorized the documentation changes and merge. No blockers, provider operations, training, spending or changes to retained evidence. First-time usability remains untested.
 
 <a name="modal-units-4-and-5-simplification-awaiting-owner-approval"></a>
 
