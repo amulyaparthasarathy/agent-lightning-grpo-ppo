@@ -26,6 +26,11 @@
 | Term | Meaning and common confusion |
 |---|---|
 | Actor / policy | Model producing action tokens, including tool requests. It is not the calculator program. |
+| Behavior policy | The policy that sampled an action. |
+| On-policy / off-policy | On-policy actions come from the policy being updated. Off-policy actions come from another policy. |
+| Policy age (policy lag, staleness) | Difference between the training and sampling version numbers. |
+| Collocation / disaggregation | Inference and training share GPUs or use separate pools, respectively. The [Agent Lightning paper](https://arxiv.org/pdf/2608.17528#page=9) also uses “disaggregation” for separating the harness from the trainer. |
+| Synchronous / asynchronous collection | Synchronous training waits for the scheduled batch. Asynchronous collection can carry groups forward. |
 | Harness | Message/context management, tools, execution limits and control flow around the model. |
 | Critic / value | Learned prediction of return from a history; not the reward scorer or an independent verifier. Modal uses a separate scalar head; Tinker uses two fixed-token logits from a separate LoRA client. |
 | Reward | Recorded endpoint feedback, binary in this study. |
