@@ -20,6 +20,8 @@ In [Unit 4](05-prepare-assets.md) you checked a list of files. Now you'll put th
 
 **New terminal?** [Restore the main session](09-recover-and-retain.md#restore-the-local-session), then repeat [Unit 4 Step 4](05-prepare-assets.md#4-inspect-the-inputs-you-prepared). That command loads the shortcuts and selects the exact collection, including any alternate folder name. If you can't identify it, reconcile the collections with the owner first.
 
+**Already launched?** Skip binding and submission. [Reopen the saved calculator check](#reopen-the-saved-calculator-check-offline) offline. For an uncertain launch, [check the original operation](09-recover-and-retain.md#if-a-check-or-submission-fails).
+
 ## 1. Make a plan for these exact inputs
 
 The preparation plan says **where** to put the files. The training plan adds **which files** to use. Including the entire manifest is called **binding**. Changing the manifest changes the new plan's fingerprint even if the experiment folder stays the same.
@@ -33,7 +35,7 @@ The preparation plan says **where** to put the files. The training plan adds **w
 bind_inputs
 ```
 
-**Illustrative last line** · Record the full fingerprint printed in place of the placeholder.
+**Illustrative last line** · Record the full 64-character fingerprint printed in place of the placeholder.
 
 ```text
 Verified training plan: <training fingerprint>
@@ -129,7 +131,7 @@ The client can return 2 for incomplete GPU evidence or for a command error. Use 
 
 - **Pending** · Repeat only `preflight_status after` while the same call is confirmed pending or running.
 - **Failed, missing or conflicting** · Keep the report and [investigate in Unit 8](09-recover-and-retain.md#if-a-check-or-submission-fails). Check package evidence for version drift and the project and Secret for access errors.
-- **Completed and passed** · Match the printed fingerprint to Step 1. The shortcut checks the worker receipt and inner result against the training plan. Preparation keeps its own fingerprint.
+- **Completed and passed** · Match the printed fingerprint to Step 1 and record this `Report` path. The shortcut checks the worker receipt and inner result against the training plan. Preparation keeps its own fingerprint.
 
 At launch the client separately compares the registry receipt with `preflight/receipt.json` on the Volume. The status query alone cannot establish that durable match.
 
@@ -150,9 +152,19 @@ unknown_reader_symbol + 1 -> Error executing tool calculate: Unknown identifier:
 Tool error: True Check passed: True
 ```
 
-**Answer** · Both checks pass. The second request deliberately uses an unknown symbol. An ordinary number in response would fail the check.
+**Answer** · Both checks pass. The second reply says `Unknown identifier` because the request deliberately uses an unknown symbol. An ordinary number in response would fail the check.
 
 **Who chose the expression?** The probe supplied both requests. Llama has yet to choose a tool, read its reply or submit an answer for a reward. In [Unit 6](07-launch-and-monitor.md), watch for the first baseline evaluation, where the model makes those choices. W&B writes, inference, optimization, checkpoint reload and learning remain unverified at preflight.
+
+### Reopen the saved calculator check offline
+
+**Returning readers only** · Use the original clean commit. In a fresh terminal, [restore your session](09-recover-and-retain.md#restore-the-local-session) and [select the preparation download](05-prepare-assets.md#4-inspect-the-inputs-you-prepared). Skip binding, status queries and submissions.
+
+```bash
+show_probe saved
+```
+
+Enter the full `Report` path you recorded after preflight passed, then the training fingerprint from Step 1. Expect the [same two replies](#optional-exercise). This checks the saved files, including any launch receipt. It cannot tell you whether training is running now. If the records disagree, [investigate in Unit 8](09-recover-and-retain.md#if-a-check-or-submission-fails).
 
 ## Check your work
 
@@ -160,6 +172,6 @@ Tool error: True Check passed: True
 - [ ] The query, submissions, call IDs and worker results agree with the right plans.
 - [ ] Preflight passed for the training fingerprint. No unresolved or previously launched work remains.
 
-Keep `train_plan`, the two submission receipts and your original files. In a fresh shell, follow **New terminal?** above, run `bind_inputs` with `resume`, then run `preflight_status after` for confirmed work. [Unit 6](07-launch-and-monitor.md) starts the supervisor and the first GPU evaluation.
+Keep `train_plan`, the two submission receipts and your original files. If you change terminals before launch, follow **New terminal?** above, run `bind_inputs` with `resume`, then run `preflight_status after` for a confirmed preflight. [Unit 6](07-launch-and-monitor.md) starts the supervisor and the first GPU evaluation.
 
 [Previous · Prepare the model and questions](05-prepare-assets.md) · [All units](../READER_TRAINING.md#itinerary) · [Next · Launch training and watch it](07-launch-and-monitor.md)

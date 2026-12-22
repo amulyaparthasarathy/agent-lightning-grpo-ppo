@@ -21,7 +21,7 @@ Allow time for the first build. On [December 13](../READER_QUALIFICATION_2026-12
 
 Start in interactive Bash without `set -e` at the clean repository commit from [Unit 3](04-profile-and-allocation.md). Use the same `reader` shortcut, session, funded profile and preparation plan. You can skip optional practice.
 
-**New terminal?** [Restore the existing session](09-recover-and-retain.md#restore-the-local-session) first. If you already submitted preparation, [check its progress](#3-wait-for-preparation-and-collect-its-manifest). Already downloaded? [Inspect the original folder](#4-inspect-the-inputs-you-prepared) offline. If you're unsure whether setup or submission happened, [check the existing work](09-recover-and-retain.md#if-a-check-or-submission-fails) before creating anything.
+**New terminal?** [Restore the existing session](09-recover-and-retain.md#restore-the-local-session) first. Already downloaded? [Inspect the original folder](#4-inspect-the-inputs-you-prepared) offline, even after a confirmed training launch. If you submitted preparation and still need the download, [check its progress](#3-wait-for-preparation-and-collect-its-manifest). If you're unsure whether setup or submission happened, [check the existing work](09-recover-and-retain.md#if-a-check-or-submission-fails) before creating anything.
 
 **Local, free** · Load the [Bash shortcuts](../../scripts/reader_preparation.sh). The [local checks](../../scripts/reader_preparation.py) verify your calculator profile and plan. This command also sets `reader_env` for the Secret listing.
 
@@ -96,7 +96,7 @@ Preparation: completed fc-prepare <preparation fingerprint>
 | Missing, failed or still `unknown` after exit | Keep reports and logs. [Diagnose in Unit 8](09-recover-and-retain.md#if-a-check-or-submission-fails). |
 | Completed | Match the call ID and Unit 3 fingerprint, then download once. |
 
-**Online download, potentially billable** · Check your transfer allowance. After a matching completion in this shell, enter the example path or another new path directly inside your session. For example, a folder called `prepared` needs two unused names, `prepared` and `.collect-prepared`. Start the folder name with a letter or digit. Use letters, digits, spaces, hyphens or underscores.
+**Online download, potentially billable** · Check your transfer allowance. After a matching completion in this shell, enter the full path to a new folder inside your session, such as `.local/reader-Ab12Cd/prepared`. Use your own session name and omit the trailing slash. For example, a folder called `prepared` needs two unused names, `prepared` and `.collect-prepared`. Start the folder name with a letter or digit. Use letters, digits, spaces, hyphens or underscores.
 
 ```bash
 collect_inputs
@@ -115,7 +115,7 @@ Keep both printed paths private. The first folder contains receipts, the manifes
 
 ## 4. Inspect the inputs you prepared
 
-**Local, free** · Paste the exact collection path containing `collection.json` when prompted. Use your recorded path, including any alternate name. This loads all the shortcuts for Units 4 and 5 and restores `prepared_dir` in a fresh session.
+**Local, free** · Enter the full path to the folder containing `collection.json`, including your session directory and any alternate folder name. A name like `prepared` alone is insufficient. This loads all the shortcuts for Units 4 and 5 and restores `prepared_dir` in a fresh session.
 
 ```bash
 source scripts/reader_preparation.sh && check_inputs
@@ -185,6 +185,6 @@ These checks cover the recorded IDs. Unit 5 checks actual bytes and rows. The [h
 - [ ] My recorded folder has an error-free collection and a matching manifest.
 - [ ] The model, template and [prepared panels](evidence-reference.md#prepared-inputs-and-worker-identities) match the expected inputs.
 
-Keep this shell and `prepared_dir` for Unit 5. Storage charges can continue. [Review retention](09-recover-and-retain.md#retain-the-evidence) before leaving an allocation idle.
+Before training, keep this shell and `prepared_dir` for Unit 5. After a confirmed launch, skip binding and submissions. You can [revisit the saved calculator check](06-bind-and-preflight.md#reopen-the-saved-calculator-check-offline) offline. Storage charges can continue. [Review retention](09-recover-and-retain.md#retain-the-evidence) before leaving an allocation idle.
 
 [Previous · Describe your run and set a budget](04-profile-and-allocation.md) · [All units](../READER_TRAINING.md#itinerary) · [Next · Check that everything is ready](06-bind-and-preflight.md)

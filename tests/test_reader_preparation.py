@@ -12,6 +12,7 @@ from experiment import reader_calculator, reader_contract as c
 from scripts import reader_training as rt
 from test_reader_collection import ROOT, Volume, bash, blocks, download_fixture, plans, put, stamp
 import test_reader_evidence
+from test_reader_inspect import receipt
 from test_dependency_exceptions import classify, compat
 
 PAGES = ROOT/'docs/workshop'
@@ -19,7 +20,7 @@ FOUR = (PAGES/'05-prepare-assets.md').read_text()
 FIVE = (PAGES/'06-bind-and-preflight.md').read_text()
 EIGHT = (PAGES/'09-recover-and-retain.md').read_text()
 CHECK, SETUP, PREPARE, POLL, COLLECT, SELECT, COUNT = blocks(FOUR)
-BIND, SUBMIT, AFTER, PROBE = blocks(FIVE)
+BIND, SUBMIT, AFTER, PROBE, SAVED = blocks(FIVE)
 START = r'''
 reader_dir=$1
 prep_plan=$reader_dir/preparation-plan.json
@@ -166,6 +167,113 @@ class PreparationTests(unittest.TestCase):
         saved, = self.d.glob('preflight-status-*')
         self.assertEqual(json.loads(saved.read_text()), self.after)
         self.assertIn(f'Report: {saved}\nCLI exit: 2', out)
+
+    def test_revisit_after_launch_from_unit_8_without_querying(self):
+        self.session()
+        put(self.d/'training-submission.json', receipt(self.plan))
+        report = self.d/'preflight-status-Ab12Cd'
+        put(report, self.after)
+        put(self.d/'preflight-status-Z99999', self.before)  # Never guess from the directory.
+        before = stamp(self.d)
+        select = linked_command('select your preparation download')
+        count = linked_command('Count the cases')
+        saved = linked_command('reopen the saved calculator check')
+        self.assertEqual(saved, SAVED)
+        out = self.exercise(select, count, saved, '[[ ! -v bound_sha ]]',
+                            initial='\n'.join(blocks(EIGHT)[:2]),
+                            inputs=(self.d, self.folder, report, c.digest(self.plan)))
+        self.assertIn('Distinct case IDs: 328', out)
+        self.assertIn('Unknown identifier: unknown_reader_symbol', out)
+        self.assertNotIn('Verified training plan:', out)
+        self.assertEqual(before, stamp(self.d))
+
+    def test_same_shell_replay_does_not_restore_binding(self):
+        self.session()
+        put(self.home/'launch', receipt(self.plan))
+        out = self.exercise(SELECT, BIND, AFTER, 'cp "$HOME/launch" "$reader_dir/training-submission.json"',
+                            SELECT, COUNT, PROBE, '[[ ! -v bound_sha ]]',
+                            inputs=(self.folder, 'resume', self.folder), calls=('status',))
+        self.assertIn('Distinct case IDs: 328', out)
+        self.assertIn('Unknown identifier: unknown_reader_symbol', out)
+
+    def test_launched_exercises_recheck_receipts_and_bound_inputs(self):
+        self.session()
+        path = self.d/'training-submission.json'
+        report = self.d/'preflight-status-123456'
+        put(report, self.after)
+        for bad in (receipt(self.other), dict(receipt(self.plan), status='unknown'),
+                    dict(receipt(self.plan), call_id='fc-prepare'), dict(receipt(self.plan), app_id=' '),
+                    dict(receipt(self.plan), image_id=' '), {}):
+            put(path, bad)
+            for command, inputs in [(SELECT, (self.folder,)), (COUNT, ()), (SAVED, (report, c.digest(self.plan)))]:
+                with self.subTest(launch=bad.get('status'), command=command):
+                    out = self.exercise('source scripts/reader_preparation.sh',
+                                        'prepared_dir="$1/prepared alternate"', command, inputs=inputs, failed=True)
+                    self.assertNotIn('Distinct case IDs:', out)
+                    self.assertNotIn('Tool error:', out)
+        assets = deepcopy(self.plan['assets'])
+        assets['model']['manifest_sha256'] = '3'*64
+        other = c.make_plan(self.plan['profile'], self.plan['source'], assets)
+        put(self.d/'training-plan.json', other)
+        put(path, receipt(other))
+        flight = self.after['operations']['preflight']['submission']
+        put(self.d/'preflight-submission.json', dict(flight, plan_sha256=c.digest(other)))
+        self.exercise(SELECT, inputs=(self.folder,), failed=True)
+
+    def test_reopen_rejects_wrong_report_path_fingerprint_and_result(self):
+        self.session()
+        put(self.d/'training-submission.json', receipt(self.plan))
+        report = self.d/'preflight-status-123456'
+        put(report, self.after)
+        renamed = self.d/'preflight-status-old-copy.txt'
+        put(renamed, self.after)
+        link = self.d/'preflight-status-linked'
+        link.symlink_to(report)
+        bad = deepcopy(self.after)
+        bad['operations']['preflight']['result']['result']['status'] = 'failed'
+        wrong = self.d/'preflight-status-654321'
+        put(wrong, bad)
+        sha = c.digest(self.plan)
+        for name, fingerprint in ((self.home/'after', sha), (link, sha), (renamed, sha),
+                                  (wrong, sha), (report, c.digest(self.other)),
+                                  (self.d/'preflight-status-missing', sha), ('', sha), (report, '')):
+            with self.subTest(name=name, fingerprint=fingerprint):
+                out = self.exercise(SELECT, SAVED, inputs=(self.folder, name, fingerprint), failed=True)
+                self.assertNotIn('Tool error:', out)
+
+    def test_confirmed_launch_blocks_all_preparation_operations(self):
+        self.session()
+        put(self.d/'training-submission.json', receipt(self.plan))
+        before = stamp(self.d)
+        for command, inputs in [(SETUP, ()), (PREPARE, ()), (POLL, ()), (COLLECT, (self.d/'new',)),
+                                (BIND, ('resume',)), (BIND, ('create',)), (SUBMIT, ()), (AFTER, ())]:
+            with self.subTest(command=command, inputs=inputs):
+                out = self.exercise('source scripts/reader_preparation.sh', 'prepared_dir="$1/prepared alternate"',
+                                    'preparation_report="$HOME/preparation"', 'train_plan="$1/training-plan.json"',
+                                    'bound_sha='+c.digest(self.plan), command, inputs=inputs, failed=True)
+                self.assertIn('Existing training-submission.json', out)
+                self.assertEqual(before, stamp(self.d))
+
+    def test_actionable_local_diagnostics(self):
+        self.session('new')
+        source = 'source scripts/reader_preparation.sh'
+        for change, message in [('unset MODAL_PROFILE', 'No Modal profile selected'),
+                                ('export MODAL_PROFILE=other', 'differs from this plan')]:
+            self.assertIn(message, self.exercise(source, change, SETUP, failed=True))
+        self.session()
+        for command in (COUNT, PROBE):
+            self.assertIn('Run check_inputs', self.exercise(source, command, failed=True))
+        self.assertIn('show_probe saved', self.exercise(SELECT, PROBE, inputs=(self.folder,), failed=True))
+        link = self.d/'linked'
+        link.symlink_to(self.folder)
+        for name, hint in (('', 'full path'), ('prepared', 'full path'), (link, 'symbolic links'),
+                           (self.d/'typo', 'folder not found')):
+            self.assertIn(hint, self.exercise(SELECT, inputs=(name,), failed=True))
+        self.session('prepared')
+        out = self.exercise(source, 'preparation_report="$HOME/preparation"', COLLECT,
+                            inputs=(str(self.folder)+'/',), failed=True)
+        self.assertIn('trailing slash', out)
+        self.assertFalse(self.folder.exists())
 
     def test_partial_or_conflicting_download(self):
         for problem in ('partial', 'stdout', 'call', 'template', 'revision'):

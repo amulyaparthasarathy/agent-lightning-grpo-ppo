@@ -78,16 +78,21 @@ def preparation(session, prep, data, *, download=False):
     return done
 
 
-def child(session, folder):
+def child(session, folder, *, report=False):
     """Accept an exact child path, including a path with spaces, without following a link."""
-    require(folder and folder.name and not folder.name.startswith('.') and '..' not in folder.parts
-            and folder.parent.absolute() == session.absolute() == session.resolve(strict=True)
-            and not folder.is_symlink() and folder.name.isprintable())
+    if not folder or '..' in folder.parts or folder.parent.absolute() != session.absolute():
+        if report:
+            sys.exit('Enter the full path to the preflight-status file inside your original session.')
+        sys.exit('Enter the full path inside your session, for example .local/reader-Ab12Cd/prepared.')
+    if folder.is_symlink():
+        sys.exit('Use the original path without symbolic links.')
+    require(folder.name and not folder.name.startswith('.') and folder.name.isprintable())
 
 
 def selected(session, prep, folder, *, fresh=False):
     child(session, folder)
-    require(folder.is_dir())
+    if not folder.is_dir():
+        sys.exit('Collection folder not found. Check the path you recorded in Unit 4.')
     checks.check_tree(folder)
     data = read(folder/'collection.json')
     # Reserve stdout for a fingerprint during binding. Older collections have no transfer log.
@@ -175,19 +180,33 @@ def preflight(session, prep, train, data, mode, saved):
 def check(args):
     mode = args.mode
     session = Path(args.session)
-    require(args.session and session.is_dir() and not session.is_symlink())
+    if not args.session or not session.is_dir():
+        sys.exit('Session folder not found. Restore the original folder in Unit 8.')
+    if session.absolute() != session.resolve(strict=True):
+        sys.exit('Restore the original session in Unit 8 using its absolute path without links or "..".')
     profile = read(session/'profile.json')
     prep = read(session/'preparation-plan.json')
     training = session/'training-plan.json'
-    train = read(training) if mode in ('bind', 'before', 'after', 'probe') else None
+    launch = session/'training-submission.json'
+    # Only local exercises may revisit a launched run. Keep the guard on both
+    # binding modes, transfers and every path that can reach a provider.
+    replay = mode in ('inputs', 'count', 'probe') and present(launch)
+    train = read(training) if replay or mode in ('bind', 'before', 'after', 'probe') else None
     checks.validate_plans(profile, prep, train)
     modal = profile['modal']
     if mode == 'environment':
         print(modal['environment'])
         return
     if mode in ('first', 'prepare', 'destination', 'before', 'after'):
-        require(os.environ.get('MODAL_PROFILE') == modal['profile'])
-    no_file(session/'training-submission.json')
+        if not os.environ.get('MODAL_PROFILE'):
+            sys.exit('No Modal profile selected. Select your existing login and check the workspace in Unit 2.')
+        if os.environ['MODAL_PROFILE'] != modal['profile']:
+            sys.exit('The selected Modal profile differs from this plan. Recheck your login in Unit 2.')
+    if replay:
+        receipts = checks.submissions(session, prep, train)
+        require(all(row[key].strip() for row in receipts.values() for key in ('app_id', 'image_id')))
+    else:
+        no_file(launch)
     if mode in ('first', 'prepare', 'destination', 'before', 'create'):
         no_file(session/'preflight-submission.json')
     if mode in ('first', 'create'):
@@ -203,15 +222,23 @@ def check(args):
         if mode == 'destination':
             child(session, args.folder)
             # Keep every plan and receipt filename available for its own step.
-            require(re.fullmatch(r'[a-zA-Z0-9][a-zA-Z0-9 _-]*', args.folder.name))
-            no_file(args.folder)
-            no_file(args.folder.with_name('.collect-'+args.folder.name))
+            if not re.fullmatch(r'[a-zA-Z0-9][a-zA-Z0-9 _-]*', args.folder.name):
+                sys.exit('Use a new folder name as in Unit 4 Step 3, for example prepared-2.')
+            log = args.folder.with_name('.collect-'+args.folder.name)
+            for path in (args.folder, log):
+                try:
+                    path.lstat()
+                except FileNotFoundError:
+                    continue
+                sys.exit('The destination or its transfer records already exist. Keep both. See Unit 4 Step 3.')
         else:
             print('Preparation: completed', done['call_id'], c.digest(prep))
         return
 
     saved = selected(session, prep, args.folder, fresh=mode == 'fresh')
     assets = saved['result']
+    if train is not None:
+        require(c.digest(assets) == c.digest(train['assets']))
     if mode == 'count':
         panels = assets['data']['files'].values()
         print('Distinct case IDs:', len({case for panel in panels for case in panel['case_ids']}))
@@ -221,12 +248,16 @@ def check(args):
     elif mode == 'fresh':
         print('Local check passed. The preparation plan, receipt and manifest match.')
     elif train is not None:
-        require(c.digest(assets) == c.digest(train['assets']))
         sha = c.digest(train)
         if mode == 'bind':
             print(sha)
             return
-        require(sha == args.bound)
+        if mode == 'probe':
+            child(session, args.report, report=True)
+            if not re.fullmatch(r'preflight-status-[A-Za-z0-9]{6}', args.report.name) or not args.report.is_file():
+                sys.exit('Enter the original preflight-status file path saved in Unit 5.')
+        if sha != args.bound:
+            sys.exit('Training fingerprint mismatch. Check your saved Unit 5 fingerprint and session.')
         if mode != 'before':
             submission(session, 'preflight', train)
         if args.report is not None:
