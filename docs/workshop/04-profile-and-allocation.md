@@ -10,41 +10,23 @@ You'll turn the six names from [Unit 2](03-provider-accounts.md) into a private 
 
 **Before you begin** · Use the clean checkout, Bash session and `reader` function from [Unit 1](01-local-workspace.md#3-create-the-local-reader-session). You can skip optional practice. These commands are offline and incur no cloud charges. You need your worksheet and funding estimates. No login or local GPU is needed here.
 
-**New terminal?** [Restore the existing session](09-recover-and-retain.md#restore-the-local-session) first. Before `profile.json` exists, recovery selects the practice file. Afterwards it selects your copy. If you already have a preparation or training plan, validate it and resume at the first unfinished step. Keep any receipts. Never repeat setup to recover a shell.
+**New terminal?** [Restore the existing session](09-recover-and-retain.md#restore-the-local-session) first. Before `profile.json` exists, recovery selects the practice file. Afterwards it selects your copy. For an offline preparation plan, the steps below keep the existing files. If you attempted setup, submitted work or aren't sure, [recover the original operation](09-recover-and-retain.md#if-a-check-or-submission-fails). Never repeat setup to recover a shell.
 
 ## 1. Fill in the allocation
 
 A **profile** describes your choices. A **plan** records those choices alongside the source revision, file fingerprints and scheduled work. The preparation plan tells a worker where to put the model and questions.
 
-You'll use two offline commands in Step 3. Here's what each does.
+**Predict** · If you double the training allowance and raise the total to cover it, will the actor get twice as many updates?
 
-- `reader plan --out "$prep_plan"` creates a new plan from the selected profile.
-- `reader validate --plan "$prep_plan"` checks the saved plan against the profile and the current source.
-
-First, select `profile.json` for the `reader` shortcut. This block copies the Unit 1 template once and keeps any existing copy.
+Load the [shortcuts](../../scripts/reader_profile.sh) and select a private copy of the Unit 1 template.
 
 ```bash
-reader_profile="$reader_dir/profile.json"
-prep_plan="$reader_dir/preparation-plan.json"
-.venv/bin/python - "$reader_dir" <<'PY'
-from pathlib import Path
-import sys
-
-folder = Path(sys.argv[1])
-target = folder / "profile.json"
-if target.exists():
-    print("Keeping", target)
-elif (folder / "preparation-plan.json").exists() or (folder / "training-plan.json").exists():
-    sys.exit("Stop. Recover the original profile for the saved plan.")
-else:
-    template = (folder / "practice-profile.json").read_bytes()
-    with target.open("xb") as new:
-        new.write(template)
-    print("Created", target)
-PY
+source scripts/reader_profile.sh && initialize_profile
 ```
 
-Stop on an error or recovery message. Expect a path ending in `/profile.json`. Leave `practice-profile.json` and `practice-plan.json` intact. If you already planned this run, inspect the existing choices without editing them.
+Expect `Created` or `Keeping` followed by a path ending in `/profile.json`. Stop on an error. The practice files and your Modal login selection stay unchanged.
+
+**Already have a preparation plan?** Inspect your choices without editing them.
 
 Open `profile.json` in your editor. Use the [complete example and all 41 fields](reader-profile.md) for details. The names below are fictitious.
 
@@ -106,41 +88,13 @@ For a new allocation, change `"fixture": true` to `"fixture": false` and save. T
 
 ### Create and validate the plan
 
-Run the block below. It checks the selected file and fixture flag, creates the plan if needed and validates it. Only successful validation selects the Modal profile for later use. On failure, stop and keep your previous selection.
+**Local, free** · One shortcut runs the [profile checks](../../scripts/reader_profile.py) and the offline planning commands from Unit 1.
 
 ```bash
-check_preparation() {
-    local candidate
-    if [[ $reader_profile != "$reader_dir/profile.json" ||
-          $prep_plan != "$reader_dir/preparation-plan.json" ]]
-    then
-        echo 'Stop. Select profile.json in Step 1.'
-        return 1
-    fi
-    candidate=$(.venv/bin/python - "$reader_profile" <<'PY'
-import json, sys
-from pathlib import Path
-
-profile = json.loads(Path(sys.argv[1]).read_text())
-if profile.get("fixture") is not False:
-    sys.exit("Stop. Check your names and set fixture to false in profile.json.")
-print(profile["modal"]["profile"])
-PY
-    ) || return 1
-    if [[ ! -e "$prep_plan" && -e "$reader_dir/training-plan.json" ]]
-    then
-        echo 'Stop. Recover the missing preparation plan.'
-        return 1
-    fi
-    if test ! -e "$prep_plan"
-    then
-        reader plan --out "$prep_plan" || return 1
-    fi
-    reader validate --plan "$prep_plan" || return 1
-    export MODAL_PROFILE="$candidate"
-}
-check_preparation
+plan_preparation
 ```
+
+For a new plan, the shortcut runs `reader plan` to save your choices in `preparation-plan.json`. It runs `reader validate` on both new and existing plans, then inspects the saved file. Only after all checks pass does it export your chosen `MODAL_PROFILE` in this terminal. On failure, stop. Your previous selection stays in place.
 
 **Read the terminal summaries.** On first use, compare `plan_sha256` from `plan` and `validate`. They must match. Record the hash with your session folder. On repeat visits, only validation runs. Compare its hash with your record. The commit and tracked files, including Markdown, affect it.
 
@@ -152,37 +106,7 @@ Check the rest of the CLI summary.
 
 ### Inspect the saved plan
 
-A practice plan can pass the same CLI checks. After validation succeeds, read the saved fields to confirm which run you planned.
-
-```bash
-.venv/bin/python - "$reader_profile" "$prep_plan" <<'PY'
-import json, sys
-from pathlib import Path
-
-active, saved = map(Path, sys.argv[1:])
-plan = json.loads(saved.read_text())
-p = plan["profile"]
-if active.name != "profile.json" or p["fixture"] is not False:
-    sys.exit("Stop. This is a practice profile or plan.")
-if p != json.loads(active.read_text()) or plan["assets"] is not None:
-    sys.exit("Stop. Check the profile and preparation plan.")
-
-print("Selected", active.name, "and", saved.name)
-print("profile.fixture", json.dumps(p["fixture"]), "assets", json.dumps(plan["assets"]))
-for group in ("modal", "wandb"):
-    for key, value in p[group].items():
-        print(group + "." + key, value)
-print("root", plan["root"])
-for job in plan["jobs"]:
-    print(job["algorithm"], job["steps"], "updates")
-    print(", ".join(stage["name"] for stage in job["stages"]))
-bounds = plan["bounds"]
-print("GPU seconds", bounds["max_gpu_seconds"])
-print("Supervisor seconds", bounds["supervisor_seconds"])
-print(f'Training ${bounds["budget_usd"]}')
-print(f'Total ${p["bounds"]["total_budget_usd"]}')
-PY
-```
+Read the last part of the same output. Even a valid plan could point at the wrong project. Compare its destinations and allowances with your notes.
 
 **Expected inspection output** for the fictitious allocation in the [profile reference](reader-profile.md). Your names and allowances may differ.
 
@@ -198,6 +122,10 @@ modal.volume reader-calc-001-volume
 modal.secret reader-lab-credentials
 wandb.entity my-wandb-team
 wandb.project agent-rl-lab
+paths.model reader-assets/llama3b-v1
+paths.data reader-assets/calculator-v1
+paths.staging reader-staging/preparation-a01
+paths.output reader-runs
 root reader-runs/reader-calc-001/a01
 grpo-matched-v2 2 updates
 baseline, training, checkpoint-eval
@@ -209,7 +137,7 @@ Training $125
 Total $148
 ```
 
-Compare the names and root with Step 1. The inspection prints the training allowance from `plan["bounds"]["budget_usd"]` and the overall allowance from `plan["profile"]["bounds"]["total_budget_usd"]`. The CLI summaries omit these amounts.
+**Does a larger allowance buy more updates?** The recipe still schedules two updates per method. The training allowance covers the planned GPU and supervisor time. The total also includes preparation, builds, storage and collection.
 
 **Why is training still blocked?** The saved plan has `assets null` because the model and questions have no verified file list yet. [Unit 4](05-prepare-assets.md) prepares them. [Unit 5](06-bind-and-preflight.md) uses their manifest, a list of files and hashes, to create a training plan. Even when `training_admissible` becomes `true` locally, that exact plan must pass remote CPU preflight before launch.
 

@@ -1,4 +1,4 @@
-"""Units 4 and 5 in fresh Bash. Real local plans, synthetic files and no provider client."""
+"""Units 3 through launch in fresh Bash. Real local plans, synthetic files and no provider client."""
 import asyncio
 from copy import deepcopy
 import json
@@ -16,11 +16,13 @@ from test_reader_inspect import receipt
 from test_dependency_exceptions import classify, compat
 
 PAGES = ROOT/'docs/workshop'
+INITIALIZE, PLAN = blocks((PAGES/'04-profile-and-allocation.md').read_text())
 FOUR = (PAGES/'05-prepare-assets.md').read_text()
 FIVE = (PAGES/'06-bind-and-preflight.md').read_text()
 EIGHT = (PAGES/'09-recover-and-retain.md').read_text()
 CHECK, SETUP, PREPARE, POLL, COLLECT, SELECT, COUNT = blocks(FOUR)
 BIND, SUBMIT, AFTER, PROBE, SAVED = blocks(FIVE)
+PREVIEW, LAUNCH = blocks((PAGES/'07-launch-and-monitor.md').read_text())[:2]
 START = r'''
 reader_dir=$1
 prep_plan=$reader_dir/preparation-plan.json
@@ -40,6 +42,11 @@ reader() {
     [[ $2 == --plan ]] || return 90
     case $1 in
         setup) [[ $# == 3 && $3 == "$prep_plan" ]] ;;
+        launch)
+            [[ $# == 5 && $3 == "$train_plan" && $4 == --out && $5 == "$reader_dir/training-submission.json" &&
+               ! -e $5 && -s "$reader_dir/launch-attempt.json" ]] || return 97
+            [[ -z ${lost_ack:-} ]] || return 1
+            cp -- "$HOME/launch" "$5" && cat "$5" ;;
         prepare|preflight)
             local receipt=preparation-submission.json plan=$prep_plan
             if [[ $1 == preflight ]]; then receipt=preflight-submission.json; plan=$train_plan; fi
@@ -113,6 +120,7 @@ class PreparationTests(unittest.TestCase):
         self.folder = self.d/'prepared alternate'
         put(self.d/'profile.json', self.plan['profile'])
         put(self.d/'preparation-plan.json', self.prep)
+        put(self.home/'launch', receipt(self.plan))
         for name in ('preparation', 'before', 'after'):
             put(self.home/name, getattr(self, name))
         for action, stem in [('prepare', 'preparation'), ('preflight', 'preflight')]:
@@ -156,21 +164,150 @@ class PreparationTests(unittest.TestCase):
         self.assertEqual(json.loads((self.d/'training-plan.json').read_text()), self.plan)
         self.assertTrue((self.d/('.collect-'+self.folder.name)/'stdout.json').is_file())
 
-    def test_fresh_shell_follows_unit_8_links_skipping_submission(self):
+    def test_first_launch_skips_optional_exercises_and_blocks_repeats(self):
+        self.session('new')
+        (self.d/'preparation-plan.json').unlink()  # Start with only the edited Unit 3 draft.
+        out = self.exercise(INITIALIZE, PLAN, CHECK, SETUP, PREPARE, POLL, COLLECT, SELECT, BIND, SUBMIT,
+                            AFTER, PREVIEW, LAUNCH, LAUNCH, initial='reader_dir=$1', inputs=(self.folder, self.folder, 'create'), failed=True,
+                            calls=('setup', 'prepare', 'status', 'collect', 'status', 'preflight', 'status', 'launch'))
+        self.assertEqual(out.count('| W&B run:'), 6)
+        self.assertIn('Existing launch-attempt.json', out)
+        self.assertEqual(json.loads((self.d/'training-submission.json').read_text()), receipt(self.plan))
+        report, = [p for p in self.d.glob('preflight-status-*') if json.loads(p.read_text()) == self.after]
+        self.assertEqual(json.loads((self.d/'launch-attempt.json').read_text()),
+                         dict(plan_sha256=c.digest(self.plan), preflight_report=report.name))
+
+    def test_fresh_shell_follows_unit_8_links_skipping_cpu_submission(self):
         self.session()
         initial = '\n'.join(blocks(EIGHT)[:2])
         commands = [linked_command(s) for s in ('Run check_inputs', 'Run bind_inputs', 'preflight_status after')]
-        out = self.exercise(*commands, '[[ $prepared_dir == "$1/prepared alternate" ]]',
-                            initial=initial, inputs=(self.d, self.folder, 'resume'), calls=('status',))
+        out = self.exercise(*commands, '[[ $prepared_dir == "$1/prepared alternate" ]]', PREVIEW, LAUNCH,
+                            initial=initial, inputs=(self.d, self.folder, 'resume'), calls=('status', 'launch'))
         self.assertIn('Verified training plan: '+c.digest(self.plan), out)
         self.assertIn('Preflight: completed and passed for '+c.digest(self.plan), out)
         saved, = self.d.glob('preflight-status-*')
         self.assertEqual(json.loads(saved.read_text()), self.after)
         self.assertIn(f'Report: {saved}\nCLI exit: 2', out)
 
+    def launch_state(self):
+        """Stand in for a successful Unit 5 check. Permit no additional queries."""
+        put(self.d/'preflight-status-123456', self.after)
+        return f'''
+source scripts/reader_preparation.sh
+prepared_dir="$reader_dir/prepared alternate"
+train_plan="$reader_dir/training-plan.json"
+bound_sha={c.digest(self.plan)}
+preflight_sha=$bound_sha
+preflight_report="$reader_dir/preflight-status-123456"
+'''
+
+    def test_lost_launch_acknowledgment_without_receipt_blocks_retry_across_shells(self):
+        self.session()
+        ready = self.launch_state()
+        self.exercise(ready, 'lost_ack=1', LAUNCH, calls=('launch',), failed=True)
+        self.assertFalse((self.d/'training-submission.json').exists())
+        self.assertTrue((self.d/'launch-attempt.json').is_file())
+        (self.home/'commands').unlink()
+        for command in (LAUNCH, BIND, AFTER):
+            out = self.exercise(ready, command, inputs=('resume',), failed=True)
+            self.assertIn('Existing launch-attempt.json', out)
+
+    def test_launch_rechecks_shell_and_paths(self):
+        self.session()
+        ready = self.launch_state()
+        for change in ('unset -f reader', 'unset MODAL_PROFILE', 'export MODAL_PROFILE=other',
+                       'train_plan=$HOME/other', 'prep_plan=$HOME/other', 'reader_profile=$HOME/other',
+                       'prepared_dir=$HOME/copy', 'bound_sha=other', 'unset preflight_report',
+                       'preflight_report=$HOME/after', 'preflight_sha=other', BIND):
+            with self.subTest(change=change):
+                self.exercise(ready, change, LAUNCH, inputs=('resume',), failed=True)
+                self.assertFalse((self.d/'launch-attempt.json').exists())
+
+    def test_progress_snapshot_blocks_launch_but_similarly_named_download_does_not(self):
+        self.session()
+        ready = self.launch_state()
+        (self.d/'status-Ab12Cd').touch()  # Even an interrupted progress query needs investigation.
+        out = self.exercise(ready, LAUNCH, failed=True)
+        self.assertIn('Existing progress report', out)
+        self.assertFalse((self.d/'launch-attempt.json').exists())
+        self.session()
+        folder = self.folder.rename(self.d/'status-Ab12Cd')
+        pending = deepcopy(self.preparation)
+        pending['operations']['prepare']['result'] = None
+        put(self.d/'diagnosis-Ab12Cd', pending)
+        put(self.d/'preflight-status-Xy56Ab', self.before)
+        self.exercise(SELECT, BIND, AFTER, LAUNCH, inputs=(folder, 'resume'), calls=('status', 'launch'))
+
+    def test_conflicting_earlier_queries_block_even_with_passing_selected_report(self):
+        for name, case in (('diagnosis', 'unknown'), ('prepare-status', 'index'),
+                           ('preflight-status', 'submitted'), ('diagnosis', 'empty'),
+                           ('prepare-status', 'malformed'), ('preflight-status', 'wrong-call')):
+            with self.subTest(name=name, case=case):
+                self.session()
+                ready = self.launch_state()
+                path = self.d/(name+'-Xy56Ab')
+                prior = deepcopy(self.preparation if name == 'prepare-status' else self.before)
+                if case == 'index':
+                    prior['index'] = {}
+                elif case == 'wrong-call':
+                    prior['operations']['prepare']['result']['call_id'] = 'fc-other'
+                elif case == 'malformed':
+                    del prior['operations']['launch']
+                else:
+                    prior['operations']['launch']['submission'] = dict(receipt(self.plan), status=case)
+                if case == 'empty':
+                    path.touch()
+                else:
+                    put(path, prior)
+                out = self.exercise(ready, LAUNCH, failed=True)
+                self.assertIn(path.name, out)
+                self.assertFalse((self.d/'launch-attempt.json').exists())
+
+    def test_launch_rechecks_disk_evidence_and_existing_attempts(self):
+        for case in ('profile', 'source', 'manifest', 'missing', 'pending', 'failed', 'call', 'conflict',
+                     'submitted', 'unknown', 'remote', 'broken', 'linked'):
+            with self.subTest(case=case):
+                self.session()
+                ready = self.launch_state()
+                path = self.d/'preflight-status-123456'
+                report = deepcopy(self.after)
+                op = report['operations']['preflight']
+                launch = self.d/'training-submission.json'
+                if case == 'profile':
+                    put(self.d/'profile.json', self.other['profile'])
+                elif case == 'source':
+                    prior = dict(self.plan['source'], commit='c'*40)
+                    for name, assets in [('preparation', None), ('training', self.plan['assets'])]:
+                        put(self.d/(name+'-plan.json'), c.make_plan(self.plan['profile'], prior, assets))
+                elif case == 'manifest':
+                    put(self.folder/'prepare/assets.json', {})
+                elif case == 'missing':
+                    path.unlink()
+                elif case in ('submitted', 'unknown'):
+                    put(launch, dict(receipt(self.plan), status=case))
+                elif case == 'linked':
+                    launch.symlink_to('missing')
+                elif case == 'broken':
+                    launch.write_text('{')
+                elif case == 'conflict':
+                    put(self.d/'preflight-submission.json', dict(op['submission'], call_id='fc-other'))
+                else:
+                    if case == 'remote':
+                        report['operations']['launch']['submission'] = receipt(self.plan)
+                    elif case == 'pending':
+                        op['result'] = None
+                    elif case == 'failed':
+                        op['result']['result']['status'] = 'failed'
+                    else:
+                        op['result']['call_id'] = 'fc-other'
+                    put(path, report)
+                self.exercise(ready, LAUNCH, failed=True)
+                self.assertFalse((self.d/'launch-attempt.json').exists())
+
     def test_revisit_after_launch_from_unit_8_without_querying(self):
         self.session()
         put(self.d/'training-submission.json', receipt(self.plan))
+        put(self.d/'launch-attempt.json', {'plan_sha256': c.digest(self.plan)})
         report = self.d/'preflight-status-Ab12Cd'
         put(report, self.after)
         put(self.d/'preflight-status-Z99999', self.before)  # Never guess from the directory.

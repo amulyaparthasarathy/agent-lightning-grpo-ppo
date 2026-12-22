@@ -22,10 +22,14 @@ The supervisor ran for 45.80 minutes in the [December 13 qualification](../READE
 
 ## Before you begin
 
-For a live run, use the repository root and the Bash terminal from [Unit 5](06-bind-and-preflight.md). If necessary, [restore your session](09-recover-and-retain.md#restore-the-local-session). Check these items before launch.
+For a live run, use the repository root and the Bash terminal from [Unit 5](06-bind-and-preflight.md). Check these items before launch.
 
 - Your asset-bound `train_plan` passed remote CPU preflight. Look for `completed` on the preflight action and `passed` on its result. Local plan validation alone cannot establish this.
 - You have [budgeted for the whole run](04-profile-and-allocation.md).
+
+**New terminal before the first launch?** [Restore your session](09-recover-and-retain.md#restore-the-local-session), then follow [Preflight submitted, training not yet launched](09-recover-and-retain.md#choose-your-return-point). Select your preparation download, resume the binding and run `preflight_status after`. Skip the billable preflight and optional exercise.
+
+**Already attempted launch or unsure?** Skip Steps 1 and 2. [Check progress](#step-3-check-progress) and [reconcile uncertain work](09-recover-and-retain.md#if-a-check-or-submission-fails).
 
 ## What you are starting
 
@@ -79,11 +83,16 @@ Check the project and all six names before launch. Keep them handy for [Watch yo
 
 ## Step 2: Launch once
 
-This single command submits both methods. Keep the terminal open through image resolution and submission.
+**Online, billable GPU work** · For a first launch only, run the whole block once. Keep the terminal open through image resolution and submission.
 
 ```bash
-reader launch --plan "$train_plan" --out "$reader_dir/training-submission.json"
+check_launch_ready &&
+    reader launch --plan "$train_plan" --out "$reader_dir/training-submission.json"
 ```
+
+The [local check](../../scripts/reader_preparation.py) matches your profile, source, plans and prepared inputs against the receipts and passing Unit 5 report. It also checks earlier status and diagnostic reports for signs of a launch. It records `launch-attempt.json` so a second attempt stops even if the terminal closes. This file shows intent only.
+
+The `&&` runs `reader launch` only if that check succeeds. The client checks the durable preflight on Modal and the allocation reservation before submitting one supervisor for both methods. A saved report cannot tell you whether work is running now.
 
 **Output from the author's run on December 13, 2026** (receipt excerpt). Account and infrastructure identifiers are redacted. Timestamps and the workspace verification method are omitted.
 
@@ -115,6 +124,7 @@ reader launch --plan "$train_plan" --out "$reader_dir/training-submission.json"
 
 | Message or symptom | What to do |
 |---|---|
+| Local check failed or `launch-attempt.json` exists | Keep all files. [Reconcile the session in Unit 8](09-recover-and-retain.md#if-a-check-or-submission-fails). Never bypass the check. |
 | `Registry qualification allocation already reserved` or `Durable submission reservation exists` | Check status and [troubleshoot the reservation in Unit 8](09-recover-and-retain.md#if-a-check-or-submission-fails). Changing the experiment or attempt cannot release the reservation. |
 | `Submission receipt exists` or `Execution requires a new --out submission receipt` | Read the existing receipt, then check status. |
 | `Remote path collision` | Preserve the existing outputs and [investigate the collision](09-recover-and-retain.md#if-a-check-or-submission-fails). |

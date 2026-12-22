@@ -156,11 +156,22 @@ def collect(plan, volume, out, report):
     assets.write_new(out/'collection.json', report)
 
 
+def require_new_receipt(path):
+    if path is not None:
+        try:
+            path.lstat()  # A dangling link also occupies the receipt path.
+        except FileNotFoundError:
+            return
+    raise ValueError('Execution requires a new --out submission receipt')
+
+
 def online(args, plan, profile):
     if profile['fixture']:
         raise ValueError('Synthetic fixture cannot cross the online boundary')
     if args.command in ('setup', 'prepare', 'preflight', 'launch'):
         c.validate_current(plan, profile, training=args.command in ('preflight', 'launch'))
+    if args.command == 'launch':
+        require_new_receipt(args.out)
     import modal  # Explicit online boundary; app import happens much later.
     ownership = account(modal, profile)
     binding = profile['modal']
@@ -190,8 +201,7 @@ def online(args, plan, profile):
             collect(plan, volume, args.out, report)
         return report
     c.validate_current(plan, profile, training=args.command in ('preflight', 'launch'))
-    if args.out is None or args.out.exists():
-        raise ValueError('Execution requires a new --out submission receipt')
+    require_new_receipt(args.out)
     if args.command == 'launch':
         preflight = registry.get('result:preflight:'+plan['root']) or {}
         if (preflight.get('status') != 'completed' or preflight.get('plan_sha256') != c.digest(plan)

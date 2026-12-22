@@ -238,6 +238,21 @@ class OwnershipTests(unittest.TestCase):
                 cli.online(setup, plan, reader)
             cloud.Dict.objects.create.assert_not_called()
 
+    def test_launch_refuses_missing_or_occupied_receipt_before_provider_contact(self):
+        p = plan()
+        p['profile']['fixture'] = False
+        with tempfile.TemporaryDirectory() as tmp, patch.object(c, 'validate_current'), \
+             patch.dict(sys.modules, {'modal': None}):  # Even importing the provider fails.
+            receipt = Path(tmp)/'training-submission.json'
+            receipt.write_text('unknown')
+            link = Path(tmp)/'dangling'
+            link.symlink_to('absent')
+            for out in (None, receipt, link, Path(tmp)):
+                with self.subTest(out=out), self.assertRaisesRegex(ValueError, 'new --out'):
+                    cli.online(SimpleNamespace(command='launch', out=out), p, p['profile'])
+            self.assertEqual(receipt.read_text(), 'unknown')
+            self.assertTrue(link.is_symlink())
+
     def test_first_qualification_mocked_dispatch_requires_preflight_not_itself(self):
         p = plan(); p['profile']['fixture'] = False
         p = c.make_plan(p['profile'], source())
