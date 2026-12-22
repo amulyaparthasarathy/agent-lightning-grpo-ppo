@@ -30,7 +30,7 @@ flowchart TD
 
 **Local, free** · Open fresh interactive Bash at the original repository root with the Unit 1 Python environment. Use your saved session path, for example `.local/reader-Ab12Cd`. A newer folder could belong to a different run.
 
-**Only reading a completed download?** If the checkout changed, use [Unit 7's offline archive reader](08-collect-and-verify.md#read-an-older-download). Skip restoration and all online steps.
+**Only reading a completed training download?** If the checkout changed, use [Unit 7's offline archive reader](08-collect-and-verify.md#read-an-older-download). Skip restoration and all online steps. For a preparation download from Unit 4, [find the original checkout](#find-the-original-checkout) instead.
 
 **Predict** · You saved `profile.json` but haven't made a preparation plan. Will restoration switch your Modal login?
 
@@ -74,9 +74,9 @@ Your plans record the exact Git commit used to create them. Even a documentation
 
 1. Keep the original session and any download folders in place. `Checkout changed` prints both commits. Compare `Saved commit` with your run notes. For `Uncommitted changes`, preserve your edits and use the revision in your notes. If you can't verify the revision, ask the allocation owner to confirm it before continuing.
 2. Use the original checkout or a separate clean copy with the same Git origin. Run `git rev-parse HEAD` and `git status --short`. Expect the full saved commit and no file changes. Never discard work or edit a plan to make it match.
-3. Follow the guide for that revision in a fresh terminal with its Python environment. [Restore the session](#restore-the-local-session) and, if already downloaded, [select the collection](08-collect-and-verify.md#select-your-collection) again. Enter the original **absolute paths** for both. No new plan, submission or repeat download is needed.
+3. Follow the guide for that revision in a fresh terminal with its Python environment. [Restore the session](#restore-the-local-session). For prepared inputs, [select the Unit 4 folder](05-prepare-assets.md#4-inspect-the-inputs-you-prepared). For training results, [select the Unit 7 collection](08-collect-and-verify.md#select-your-collection). Use the original **absolute paths** for your session and download. No new plan, submission or repeat download is needed.
 
-An older revision may predate the analysis commands. For an existing download, try the [read-only archive exercise](08-collect-and-verify.md#read-an-older-download) from a newer clean checkout. For operations, follow the original guide. Copying newer scripts into the old checkout would change the source again.
+An older revision may predate the analysis commands. For a completed training download, try the [read-only archive exercise](08-collect-and-verify.md#read-an-older-download) from a newer clean checkout. For operations, follow the original guide. Copying newer scripts into the old checkout would change the source again.
 
 ### Choose your return point
 
@@ -109,9 +109,10 @@ fi
 
 - **No submission yet** · [Start Unit 4](05-prepare-assets.md#before-you-begin). If both resources already exist, verify their identities with the owner and skip setup. For partial setup, use the table below.
 - **Preparation submitted** · [Run preparation_status with prep_plan](05-prepare-assets.md#3-wait-for-preparation-and-collect-its-manifest). If the worker failed, preserve the report. If preparation completed but the download failed, fix the cause and repeat only the download into a new folder.
-- **Prepared inputs available** · [Run check_inputs](05-prepare-assets.md#4-inspect-the-inputs-you-prepared) with your exact `prepared_dir`, including any alternate folder. [Run bind_inputs](06-bind-and-preflight.md#1-make-a-plan-for-these-exact-inputs) and choose `resume` for an existing training plan. This restores `bound_sha`.
-- **Preflight submitted** · Restore the prepared inputs and binding as above. [Copy preflight_status](06-bind-and-preflight.md#save-and-interpret-status), skip **Submit once**, then run [preflight_status after](06-bind-and-preflight.md#check-the-workers-receipt). Expect a matching result, a pending call or a reason to investigate. Never repeat preflight to recover the terminal.
-- **Launch attempted** · Skip launch. [Check progress in Unit 6](07-launch-and-monitor.md#2-follow-one-job-through-its-three-workers). One method can fail while the other runs. After completion or confirmed inactive failure, [collect results in Unit 7](08-collect-and-verify.md#1-bring-the-evidence-home).
+- **Prepared inputs available** · [Run check_inputs](05-prepare-assets.md#4-inspect-the-inputs-you-prepared) with your exact `prepared_dir`, including any alternate folder. **Before launch only** · [Run bind_inputs](06-bind-and-preflight.md#1-make-a-plan-for-these-exact-inputs) and choose `resume` for an existing training plan. This restores `bound_sha`.
+- **Preflight submitted, training not yet launched** · Run the two shortcuts above to select your folder and resume the binding. [Review the status checks](06-bind-and-preflight.md#save-and-interpret-status), skip **Submit once**, then run [preflight_status after](06-bind-and-preflight.md#check-the-workers-receipt). Expect a matching result, a pending call or a reason to investigate. Never repeat preflight to recover the terminal.
+- **Launch attempted** · Skip binding and launch. [Check progress in Unit 6](07-launch-and-monitor.md#2-follow-one-job-through-its-three-workers). One method can fail while the other runs. After completion or confirmed inactive failure, [collect results in Unit 7](08-collect-and-verify.md#1-bring-the-evidence-home).
+- **Revisit the exercises offline** · After a confirmed launch, [select your preparation download](05-prepare-assets.md#4-inspect-the-inputs-you-prepared). [Count the cases](05-prepare-assets.md#optional-exercise) or [reopen the saved calculator check](06-bind-and-preflight.md#reopen-the-saved-calculator-check-offline). Neither requires a new status query.
 - **Results downloaded** · [Select the exact evidence_dir](08-collect-and-verify.md#select-your-collection) and run the local analyses. Even if the collector exited 0, a failed local check blocks analysis. Keep both the download and its `.collect-*` folder. Resolve contradictory reports with the owner before continuing.
 
 ## If a check or submission fails
