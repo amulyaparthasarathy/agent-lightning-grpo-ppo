@@ -8,7 +8,11 @@ Two plans can both pass local checks. How do you know which one describes your r
 
 You'll turn the six names from [Unit 2](03-provider-accounts.md) into a private configuration, budget for six GPU stages and check the destinations before spending anything.
 
-**Before you begin** · Use the clean checkout, Bash session and `reader` function from [Unit 1](01-local-workspace.md#3-create-the-local-reader-session). You can skip optional practice. These commands are offline and incur no cloud charges. You need your worksheet and funding estimates. No login or local GPU is needed here.
+| Time | Cost | Accounts |
+|---|---|---|
+| Allow a few minutes to edit and check the plan, plus budget review | Free locally | No login needed |
+
+**Before you begin** · Bring your [six names](03-provider-accounts.md#your-six-name-worksheet) and funding estimates. Use the clean checkout, Bash session and `reader` function from [Unit 1](01-local-workspace.md#3-create-the-local-reader-session). The commands work offline without a GPU. You can skip optional practice.
 
 **New terminal?** [Restore the existing session](09-recover-and-retain.md#restore-the-local-session) first. Before `profile.json` exists, recovery selects the practice file. Afterwards it selects your copy. For an offline preparation plan, the steps below keep the existing files. If you attempted setup, submitted work or aren't sure, [recover the original operation](09-recover-and-retain.md#if-a-check-or-submission-fails). Never repeat setup to recover a shell.
 
