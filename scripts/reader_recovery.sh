@@ -16,6 +16,7 @@ restore_reader() {
     _recovery_shell && _clear_operation || return 1
     unset restored_dir reader_dir reader_profile reader_template prep_plan train_plan || return 1
     unset prepared_dir evidence_dir bound_sha reader_env || return 1
+    unset preflight_report preflight_sha preflight_history || return 1
     unset -f reader || return 1
     local folder choice absolute
     IFS= read -r -p 'Existing Unit 1 session directory: ' folder || return 1

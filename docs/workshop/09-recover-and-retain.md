@@ -132,9 +132,26 @@ A reservation records intent. The worker may have started before its acknowledgm
 | Collector exit 0, local check failed | Keep the download and its `.collect-*` folder. Compare the session, fingerprints and reports with the owner before analysis. No new transfer or online query is needed to inspect the mismatch. |
 | Partial download | Review `collection_errors`. Preserve the folder. Diagnose the transfer before considering another download. |
 
+### When a status query fails
+
+**A failed read tells you nothing about the worker.** A shortcut creates a file before it asks Modal for status. If the connection fails, that file can be empty. Keep it and fix the query error first.
+
+- **Waiting for a CPU worker?** Repeat only `preparation_status` for preparation or `preflight_status after` for a submitted preflight. If the `before` check failed and you know preflight was never submitted, repeat `preflight_status before` alone. Skip the submission blocks while investigating.
+- **Certain you have never requested a training reservation?** If readiness flags an empty file or an early progress report, run [`preflight_status after`](06-bind-and-preflight.md#check-the-workers-receipt) again. In a new terminal, first [restore the session and resume the binding](#choose-your-return-point). Look for `completed and passed` with your training fingerprint. Run `check_launch_ready` alone in the same shell. If it passes, return to [Unit 6 Step 1](07-launch-and-monitor.md#step-1-confirm-what-will-run).
+- **Launch attempted or uncertain?** Skip binding and launch. Repeat only the [progress query](07-launch-and-monitor.md#step-3-check-progress) or [diagnose the original operation](#match-a-submission-to-a-call).
+
+A fresh check covers only the empty files and matching early reports that existed when the query began. It cannot clear a damaged report, a conflicting receipt or any sign of training. Keep all the records and investigate those cases with the owner.
+
 ### Before or after the reservation?
 
 **Only ran `check_launch_ready`?** It reads local files. You can run it again without using your first launch.
+
+**Example of an early failure** · The first line identifies the check. The last line tells you where the client stopped.
+
+```text
+ERROR: Check your Modal login, profile and workspace (AuthError).
+This command stopped before requesting a reservation. See Unit 8.
+```
 
 **The client said `This command stopped before requesting a reservation`** · That invocation made no reservation request. For example, the workspace lookup may have failed. If this was your only attempt, the error is resolved, and there is no `launch-attempt.json`, submission receipt for training or conflicting history, return to [Unit 6 Step 1](07-launch-and-monitor.md#1-submit-the-workflow-once). In a fresh shell, first follow [Preflight submitted](#choose-your-return-point). Keep the same session and skip setup, preparation and CPU submission.
 

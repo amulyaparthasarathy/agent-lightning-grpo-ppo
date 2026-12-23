@@ -13,6 +13,7 @@ if __name__ == '__main__':
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from experiment import matched_supervisor as supervisor, reader_contract as c
 from experiment import reader_evidence as evidence, reader_source
+from validation import compatibility
 
 
 def require(ok):
@@ -26,9 +27,22 @@ def unique(pairs):
     return result
 
 
-def read(path):
+def present(path):
+    """Only actual absence is optional. Reject links, directories and unreadable paths."""
+    try:
+        path.lstat()
+    except FileNotFoundError:
+        return False
     require(not path.is_symlink() and path.is_file())
-    value = json.loads(path.read_text(encoding='utf-8'), object_pairs_hook=unique)
+    return True
+
+
+def read(path, *, allow_empty=False):
+    require(not path.is_symlink() and path.is_file())
+    text = path.read_text(encoding='utf-8')
+    if allow_empty and text == '':
+        return None
+    value = json.loads(text, object_pairs_hook=unique)
     require(isinstance(value, dict))
     c.digest(value)  # Reject non-finite numbers, even in unused fields.
     return value
@@ -304,15 +318,165 @@ def summary(plan, index):
     return evidence.validate_collection(plan, index, embedded.__getitem__)
 
 
+def operations(data, plan, *, download=False):
+    fields = 'plan_sha256 evidence_complete operations index'
+    c.exact(data, fields + (' collected_bytes collection_errors' if download else ''), 'report')
+    require(data['plan_sha256'] == c.digest(plan) and data['evidence_complete'] is False)
+    ops = data['operations']
+    c.exact(ops, 'prepare preflight launch', 'operations')
+    for op in ops.values():
+        c.exact(op, 'submission result', 'operation')
+    require(data['index'] is None and empty(ops['launch']))
+    return ops
+
+
+def empty(op):
+    return op['submission'] is None and op['result'] is None
+
+
+def probe_rows(probe):
+    """A deliberate tool error counts as a pass only for the negative control."""
+    require(probe['schema'] == 'reader-calculator-preflight-v1' and probe['schema_valid'] is True
+            and probe['transport'] == 'stdio')
+    expected = [('(2 + 3) * 4', '20', False),
+                ('unknown_reader_symbol + 1', 'Error executing tool calculate: Unknown identifier: unknown_reader_symbol', True)]
+    for row, (expression, text, error) in zip(probe['checks'], expected, strict=True):
+        reply = row['observed']
+        require(row['tool'] == reply['name'] == 'calculate' and row['valid'] is True
+                and row['request'] == {'expression': expression} and reply['is_error'] is error
+                and reply['result'] == [{'type': 'TextResultContent', 'content': text}])
+    return probe['checks']
+
+
+def dependencies(result):
+    """Check the saved verdict against the pinned identity and both allowed outcomes."""
+    dep = result['dependencies']
+    pins = compatibility.EXPECTED_VERSIONS
+    require(result['packages'] == pins and dep['identity_matches'] is True and dep['report_parsed'] is True)
+    require(dep['environment_identity'] == dict(
+        machine=compatibility.EXPECTED_MACHINE, python_minor=compatibility.EXPECTED_PYTHON,
+        upstream_commit=compatibility.UPSTREAM_COMMIT, versions_checked=pins, version_drift={}))
+    clean = dep['dependency_closure_consistent']
+    require(type(clean) is bool and dep['reviewed_exception_qualified'] is (not clean))
+    qualification = 'dependency_clean' if clean else 'diagnostic_with_reviewed_dependency_exceptions'
+    expected = [] if clean else sorted(compatibility.REVIEWED_CONFLICTS)
+    require(dep['qualification'] == qualification and dep['uv_pip_check_returncode'] == int(not clean)
+            and dep['unreviewed_or_changed_conflicts'] == dep['missing_reviewed_conflicts'] == []
+            and dep['reviewed_dependency_conflicts'] == len(expected))
+    require(dep['observed_conflicts'] == [
+        dict(package=name, requirement=req, installed=version, package_version=pins[name])
+        for name, req, version in expected])
+
+
+def checked_preflight_result(result, plan):
+    """Apply the same calculator and dependency checks to readiness and pre-launch progress."""
+    require(result['status'] == 'passed' and result['plan_sha256'] == c.digest(plan))
+    dependencies(result)
+    return probe_rows(result['task_probe'])
+
+
+class ReportConflict(ValueError):
+    """Prior evidence that a new status query cannot supersede."""
+
+
+def compare_report(path, data, prep, train, passed):
+    """Older reports can lack a result. Every recorded field must agree with the verified calls."""
+    if data.get('index') is not None or not empty(data['operations']['launch']):
+        raise ReportConflict(f'{path.name} shows possible training. Do not relaunch.')
+    # Unit 8 can query either plan. Only a preflight can still be pending on a Unit 6 query.
+    use_prep = path.name.startswith('prepare-status-') or (
+        path.name.startswith('diagnosis-') and data['plan_sha256'] == c.digest(prep))
+    earlier = operations(data, prep if use_prep else train)
+    if path.name.startswith('status-'):
+        require(all(value is not None for value in earlier['prepare'].values()))
+    for action in ('prepare', 'preflight'):
+        op = earlier[action]
+        require(op['result'] is None or op['submission'] is not None)
+        for key, value in op.items():
+            if value is not None:
+                require(c.digest(value) == c.digest(passed[action][key]))
+
+
+def check_prior_reports(session, prep, train, passed=None):
+    """Fingerprint only gaps before a query. Compare all records again before a first launch."""
+    gaps = {}
+    for path in sorted(session.iterdir()):
+        if not re.fullmatch(r'(?:status|prepare-status|preflight-status|diagnosis)-[A-Za-z0-9]{6}', path.name):
+            continue
+        if not path.is_symlink() and path.is_dir():  # Unit 4 allows similarly named downloads.
+            continue
+        try:
+            data = read(path, allow_empty=True)
+        except (OSError, ValueError, TypeError, OverflowError, RecursionError):
+            if passed is None:
+                continue  # Allow a read-only query. Any launch check still rejects this file.
+            raise ReportConflict(f'{path.name} cannot be read as a status report.') from None
+        if data is None:
+            gaps[path.name] = None
+            continue
+        try:
+            if passed is not None:
+                compare_report(path, data, prep, train, passed)
+            if path.name.startswith('status-') and data['operations']['preflight']['result'] is None:
+                gaps[path.name] = c.digest(data)
+        except ReportConflict:
+            raise
+        except (ValueError, TypeError, KeyError, AttributeError, OverflowError, RecursionError):
+            if passed is not None:
+                raise ReportConflict(f'{path.name} conflicts with the saved plans or receipts.') from None
+    return gaps
+
+
+def before_launch_progress(session, prep, plan, data):
+    """A quiet snapshot can describe CPU evidence, never the availability of a reservation."""
+    require(not present(session/'launch-attempt.json') and session.resolve() == session.absolute())
+    ops = operations(data, plan)
+    local = submissions(session, prep, plan, include_launch=False)
+    gaps = check_prior_reports(session, prep, plan, ops)
+    for action, expected in (('prepare', prep), ('preflight', plan)):
+        op = ops[action]
+        require(all(local[action][key].strip() for key in ('app_id', 'image_id')))
+        require(c.digest(op['submission']) == c.digest(local[action]))
+        done = op['result']
+        if action == 'preflight' and done is None:
+            sys.exit('No CPU preflight result yet. Keep this report. Before a first launch, check the '
+                     'original call with preflight_status after in Unit 5. If uncertain, use Unit 8. Do not relaunch.')
+        require(done['status'] == 'completed' and done['action'] == action
+                and done['call_id'] == local[action]['call_id'] and done['plan_sha256'] == c.digest(expected))
+        check_cpu_receipt(expected, action, done)
+        if action == 'prepare':
+            require(c.digest(done['result']) == c.digest(plan['assets']))
+    checked_preflight_result(ops['preflight']['result']['result'], plan)
+    lines = ['No training submission appears in these records.',
+             'No local launch-attempt.json was found.',
+             'Status cannot rule out a reservation.']
+    if gaps:
+        lines.append('Before a first launch, check readiness. Unit 8 explains how to recheck a failed query.')
+    else:
+        lines.append('For a known first launch, return to Unit 6 Step 1.')
+    return [*lines, 'If a reservation was possible, do not relaunch. Investigate in Unit 8.']
+
+
 def progress(session, report, code):
     require(session.is_dir() and not session.is_symlink() and report.parent.resolve() == session.resolve())
     plan, profile = read(session/'training-plan.json'), read(session/'profile.json')
-    validate_session(plan, profile)
+    receipt = session/'training-submission.json'
+    has_receipt = present(receipt)
+    if has_receipt:
+        validate_session(plan, profile)
+    else:
+        prep = read(session/'preparation-plan.json')
+        validate_plans(profile, prep, plan)
     sha = c.digest(plan)
-    data = read(report)
+    data = read(report, allow_empty=True)
+    if data is None:
+        sys.exit('Status returned no report. Keep the empty file. Repeat only the read-only query. '
+                 'If launch is uncertain, do not relaunch. See Unit 8.')
     complete, index = data['evidence_complete'], data['index']
     require(data['plan_sha256'] == sha and type(complete) is bool and code == (0 if complete else 2))
-    local = read(session/'training-submission.json')
+    if not has_receipt:
+        return before_launch_progress(session, prep, plan, data)
+    local = read(receipt)
     calls = submission_calls(plan, sha, data['operations'], local)
     base = {'plan_sha256', 'index', 'operations', 'evidence_complete'}
     if index is None:
@@ -351,17 +515,20 @@ def session_files(session, folder):
     return read(session/'profile.json'), read(session/'preparation-plan.json'), read(session/'training-plan.json')
 
 
-def submissions(session, prep, plan):
+def submissions(session, prep, plan, *, include_launch=True):
     profile = plan['profile']
     local = {}
-    for action, stem in [('prepare', 'preparation'), ('preflight', 'preflight'), ('launch', 'training')]:
+    actions = [('prepare', 'preparation'), ('preflight', 'preflight')]
+    if include_launch:
+        actions.append(('launch', 'training'))
+    for action, stem in actions:
         sent = read(session/(stem+'-submission.json'))
         check_submission(sent, action, c.digest(prep if action == 'prepare' else plan), profile['modal'])
         require(all(isinstance(sent[key], str) and sent[key] for key in ('app_id', 'image_id')))
         local[action] = sent
     for key in ('volume_id', 'registry_id', 'volume_backend_version'):
         require(len({row['ownership'][key] for row in local.values()}) == 1)
-    require(len({row['call_id'] for row in local.values()}) == 3)
+    require(len({row['call_id'] for row in local.values()}) == len(actions))
     return local
 
 

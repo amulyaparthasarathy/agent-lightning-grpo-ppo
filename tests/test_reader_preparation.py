@@ -22,7 +22,8 @@ FIVE = (PAGES/'06-bind-and-preflight.md').read_text()
 EIGHT = (PAGES/'09-recover-and-retain.md').read_text()
 CHECK, SETUP, PREPARE, POLL, COLLECT, SELECT, COUNT = blocks(FOUR)
 BIND, SUBMIT, AFTER, PROBE, SAVED = blocks(FIVE)
-PREVIEW, LAUNCH = blocks((PAGES/'07-launch-and-monitor.md').read_text())[:2]
+SIX = (PAGES/'07-launch-and-monitor.md').read_text()
+PREVIEW, LAUNCH, PROGRESS = blocks(SIX)[:3]
 START = r'''
 reader_dir=$1
 prep_plan=$reader_dir/preparation-plan.json
@@ -57,6 +58,7 @@ reader() {
             cp -- "$HOME/$receipt" "$5" && cat "$5" ;;
         status)
             [[ $# == 3 ]] || return 92
+            [[ -z ${empty_query:-} ]] || return 1
             if [[ $3 == "$prep_plan" ]]; then cat "$HOME/preparation"
             elif [[ $3 != "$train_plan" ]]; then return 93
             elif [[ -e $reader_dir/preflight-submission.json ]]; then cat "$HOME/after"
@@ -249,13 +251,152 @@ preflight_report="$reader_dir/preflight-status-123456"
                 self.exercise(ready, change, LAUNCH, inputs=('resume',), failed=True)
                 self.assertFalse((self.d/'launch-attempt.json').exists())
 
-    def test_unreadable_progress_blocks_launch_but_similarly_named_download_does_not(self):
+    def test_quiet_progress_agrees_with_first_launch_check(self):
+        self.session()
+        out = self.exercise(self.launch_state(), PROGRESS, 'check_launch_ready', calls=('status',))
+        example = re.search(r'^```text\n(No training submission.*?)^```', SIX, re.M | re.S)[1]
+        self.assertIn(example, out)
+        self.assertIn('No local launch-attempt.json was found.', out)
+        self.assertIn('Status cannot rule out a reservation.', out)
+        self.assertIn('Local checks passed.', out)
+        self.assertNotIn('Work may be running', out)
+        self.assertFalse((self.d/'launch-attempt.json').exists())
+
+    def test_progress_checks_the_actual_probe_and_package_evidence(self):
+        for case in ('probe', 'packages'):
+            with self.subTest(case=case):
+                self.session()
+                ready = self.launch_state()
+                data = deepcopy(self.after)
+                result = data['operations']['preflight']['result']['result']
+                if case == 'probe':
+                    result['task_probe']['checks'][1]['valid'] = False
+                else:
+                    result['packages'] = {}
+                put(self.home/'after', data)
+                put(self.d/'preflight-status-123456', data)
+                out = self.exercise(ready, PROGRESS, calls=('status',), failed=True)
+                self.assertIn('Uncertain.', out)
+                self.assertNotIn('Unit 6 Step 1', out)
+                (self.home/'commands').unlink()
+                self.exercise(ready, LAUNCH, failed=True)
+
+    def test_pending_cpu_progress_points_to_the_original_call(self):
+        self.session()
+        pending = deepcopy(self.after)
+        pending['operations']['preflight']['result'] = None
+        put(self.home/'after', pending)
+        out = self.exercise('train_plan="$reader_dir/training-plan.json"', PROGRESS,
+                            calls=('status',), failed=True)
+        self.assertIn('No CPU preflight result yet.', out)
+        self.assertIn('preflight_status after', out)
+        self.assertNotIn('Unit 6 Step 1', out)
+        (self.home/'commands').unlink()
+        put(self.home/'after', self.after)
+        self.exercise(self.launch_state(), AFTER, LAUNCH, calls=('status', 'launch'))
+
+    def test_failed_progress_requires_new_matching_preflight_query_in_fresh_shell(self):
         self.session()
         ready = self.launch_state()
-        (self.d/'status-Ab12Cd').touch()  # Even an interrupted progress query needs investigation.
+        out = self.exercise(ready, 'empty_query=1', PROGRESS, calls=('status',), failed=True)
+        self.assertIn('Status returned no report', out)
+        empty, = self.d.glob('status-*')
+        self.assertEqual(empty.read_bytes(), b'')
+        (self.home/'commands').unlink()
         out = self.exercise(ready, LAUNCH, failed=True)
-        self.assertIn('status-Ab12Cd', out)
+        self.assertIn(f'{empty.name} is empty', out)
+        self.assertIn('preflight_status after', out)
         self.assertFalse((self.d/'launch-attempt.json').exists())
+        restore = 'preflight_history=stale\n' + '\n'.join(blocks(EIGHT)[:2])
+        self.exercise('[[ ! -v preflight_history ]]', SELECT, BIND, AFTER, 'check_launch_ready', LAUNCH, initial=restore,
+                      inputs=(self.d, self.folder, 'resume'), calls=('status', 'launch'), timeout=60)
+
+    def test_failed_cpu_query_cannot_reuse_old_pass_and_all_empty_files_survive(self):
+        self.session()
+        ready = self.launch_state()
+        for prefix in ('prepare-status', 'preflight-status', 'diagnosis'):
+            (self.d/(prefix+'-Ab12Cd')).touch()
+        out = self.exercise(ready, 'empty_query=1', AFTER.strip()+' && exit 96', LAUNCH,
+                            calls=('status',), failed=True)
+        self.assertIn('Status returned no report', out)
+        self.assertIn('No launch.', out)
+        (self.home/'commands').unlink()
+        self.exercise(ready, AFTER, LAUNCH, calls=('status', 'launch'))
+        self.assertEqual(sum(p.stat().st_size == 0 for p in self.d.iterdir() if p.is_file()), 4)
+
+    def test_matching_early_progress_needs_a_recheck_but_new_gaps_invalidate_it(self):
+        self.session()
+        ready = self.launch_state()
+        put(self.d/'status-Ab12Cd', self.before)
+        pending = deepcopy(self.after)
+        pending['operations']['preflight']['result'] = None
+        put(self.d/'status-Xy56Ab', pending)
+        out = self.exercise(ready, LAUNCH, failed=True)
+        self.assertIn('has no completed preflight', out)
+        self.exercise(ready, AFTER, 'check_launch_ready', 'touch "$reader_dir/status-123456"', LAUNCH,
+                      calls=('status',), failed=True)
+        self.assertFalse((self.d/'launch-attempt.json').exists())
+        (self.home/'commands').unlink()
+        self.exercise(ready, AFTER, LAUNCH, calls=('status', 'launch'))
+
+    def test_quiet_progress_does_not_clear_possible_reservation_or_conflicting_history(self):
+        for case in ('attempt', 'dangling', 'prior', 'receipt', 'mismatch'):
+            with self.subTest(case=case):
+                self.session()
+                ready = self.launch_state()
+                if case == 'attempt':
+                    (self.d/'launch-attempt.json').touch()
+                elif case == 'dangling':
+                    (self.d/'launch-attempt.json').symlink_to('missing')
+                elif case == 'prior':
+                    prior = deepcopy(self.after)
+                    prior['operations']['launch']['submission'] = dict(receipt(self.plan), status='unknown')
+                    put(self.d/'diagnosis-Ab12Cd', prior)
+                elif case == 'receipt':
+                    (self.d/'training-submission.json').touch()
+                else:
+                    sent = self.after['operations']['preflight']['submission']
+                    put(self.d/'preflight-submission.json', dict(sent, call_id='fc-other'))
+                out = self.exercise(ready, PROGRESS, calls=('status',), failed=True)
+                self.assertIn('Work may be running', out)
+                self.assertNotIn('known first launch', out)
+                (self.home/'commands').unlink()
+                self.exercise(ready, LAUNCH, failed=True)
+
+    def test_recheck_cannot_supersede_malformed_or_conflicting_evidence(self):
+        for case in ('whitespace', 'truncated', 'duplicate', 'linked', 'wrong-call', 'wrong-plan',
+                     'missing-prepare', 'orphan-result', 'index', 'launch'):
+            with self.subTest(case=case):
+                self.session()
+                ready = self.launch_state()
+                path = self.d/'status-Ab12Cd'
+                prior = deepcopy(self.before)
+                if case in ('whitespace', 'truncated', 'duplicate'):
+                    path.write_text({'whitespace': ' ', 'truncated': '{', 'duplicate': '{"x":1,"x":2}'}[case])
+                elif case == 'linked':
+                    path.symlink_to(self.home/'empty')
+                    (self.home/'empty').touch()
+                else:
+                    if case == 'wrong-call':
+                        prior['operations']['preflight']['submission'] = dict(
+                            self.after['operations']['preflight']['submission'], call_id='fc-other')
+                    if case == 'wrong-plan':
+                        prior['plan_sha256'] = c.digest(self.other)
+                    if case == 'missing-prepare':
+                        prior['operations']['prepare']['result'] = None
+                    if case == 'orphan-result':
+                        prior['operations']['preflight']['result'] = self.after['operations']['preflight']['result']
+                    if case == 'index':
+                        prior['index'] = {}
+                    if case == 'launch':
+                        prior['operations']['launch']['result'] = {}
+                    put(path, prior)
+                out = self.exercise(ready, AFTER, LAUNCH, calls=('status',), failed=True)
+                self.assertIn(path.name, out)
+                self.assertNotIn('repeat only preflight_status', out)
+                self.assertFalse((self.d/'launch-attempt.json').exists())
+
+    def test_similarly_named_download_does_not_block(self):
         self.session()
         folder = self.folder.rename(self.d/'status-Ab12Cd')
         pending = deepcopy(self.preparation)

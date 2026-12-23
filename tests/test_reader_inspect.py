@@ -198,8 +198,12 @@ class ProgressTests(unittest.TestCase):
             if expected is None:
                 self.assertEqual(result.returncode, 1, body)
                 self.assertEqual(body, '')
-                self.assertEqual(result.stderr, 'Uncertain. Preserve the files and reconcile in Unit 8. '
-                                 'Work may be running. Do not relaunch.\n')
+                if text == '' and not missing:
+                    self.assertIn('Status returned no report', result.stderr)
+                    self.assertIn('do not relaunch', result.stderr)
+                else:
+                    self.assertEqual(result.stderr, 'Uncertain. Preserve the files and reconcile in Unit 8. '
+                                     'Work may be running. Do not relaunch.\n')
             else:
                 self.assertEqual(result.returncode, 0, result.stderr)
                 self.assertEqual(result.stderr, '')

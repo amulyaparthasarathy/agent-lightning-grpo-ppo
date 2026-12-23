@@ -9,20 +9,10 @@ if __name__ == '__main__':
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from experiment import reader_contract as c
 from scripts import reader_inspect as checks
-from scripts.reader_inspect import read, require
+from scripts.reader_inspect import present, read, require
 
 
 RECEIPTS = {'prepare': 'preparation', 'preflight': 'preflight', 'launch': 'training'}
-
-
-def present(path):
-    """Only actual absence is optional. Reject links, directories and unreadable paths."""
-    try:
-        path.lstat()
-    except FileNotFoundError:
-        return False
-    require(not path.is_symlink() and path.is_file())
-    return True
 
 
 def restore(session):
