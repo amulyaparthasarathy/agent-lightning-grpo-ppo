@@ -123,7 +123,7 @@ preflight_status() {
     fi
 }
 
-# Use only in the Unit 6 launch block. The last local check records the attempt.
+# Read-only. Only the launch client records intent at the reservation boundary.
 check_launch_ready() {
     if [[ -z ${reader_dir:-} || ${train_plan:-} != "$reader_dir/training-plan.json" ||
           -z ${prepared_dir:-} || -z ${bound_sha:-} || ${preflight_sha:-} != "$bound_sha" ||

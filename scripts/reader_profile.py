@@ -1,5 +1,6 @@
 """Unit 3 calculator profile and preparation plan. Local files only."""
 import argparse
+from json import JSONDecodeError
 from pathlib import Path
 import sys
 
@@ -9,6 +10,13 @@ if __name__ == '__main__':
 from experiment import reader_contract as c
 from scripts.reader_inspect import CheckoutMismatch, read, require, validate_plans
 from scripts.reader_recovery import present
+
+
+def read_allocation(path):
+    try:
+        return read(path)
+    except JSONDecodeError as exc:
+        sys.exit(f'Invalid JSON in {path.name} at line {exc.lineno}, column {exc.colno}.')
 
 
 def describe(plan):
@@ -55,7 +63,7 @@ def check(session, mode):
             print('Created', draft)
         return
 
-    profile = read(draft)
+    profile = read_allocation(draft)
     if profile.get('fixture') is not False or profile.get('task') != 'calculator-v1':
         sys.exit('Review the calculator destinations and funding before setting fixture to false.')
     try:
@@ -66,7 +74,7 @@ def check(session, mode):
         require(mode == 'check')
         print('create')
         return
-    prep = read(plan)
+    prep = read_allocation(plan)
     validate_plans(profile, prep)
     if mode == 'check':
         print('validate')

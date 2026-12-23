@@ -1,7 +1,7 @@
 """Local checks for calculator preparation, preflight and first launch. No provider calls."""
 import argparse
 from contextlib import redirect_stdout
-import json
+from io import StringIO
 import os
 import re
 from pathlib import Path
@@ -70,14 +70,21 @@ def check_prior_reports(session, prep, train, passed):
             continue
         if not path.is_symlink() and path.is_dir():  # Unit 4 allows similarly named downloads.
             continue
-        if path.name.startswith('status-'):  # Unit 6 progress is for attempted launches only.
-            sys.exit('Existing progress report. Keep the files and reconcile the launch in Unit 8.')
         try:
             data = read(path)
             # A diagnostic can query either plan. Earlier CPU operations may still
             # be pending in those snapshots. Require an empty launch and no index.
-            plan = prep if data['plan_sha256'] == c.digest(prep) else train
+            if path.name.startswith('prepare-status-'):
+                plan = prep
+            elif path.name.startswith('diagnosis-') and data['plan_sha256'] == c.digest(prep):
+                plan = prep
+            else:
+                plan = train
             earlier = operations(data, plan)
+            if path.name.startswith('status-'):
+                # A pre-launch progress query must match both completed CPU
+                # operations. No report can establish that a reservation is free.
+                require(c.digest(earlier) == c.digest(passed))
             # A pending query may lack a result. Records it does contain must
             # agree with the submission and result verified in Unit 5.
             for action in ('prepare', 'preflight'):
@@ -116,15 +123,17 @@ def child(session, folder, *, report=False):
     require(folder.name and not folder.name.startswith('.') and folder.name.isprintable())
 
 
-def selected(session, prep, folder, *, fresh=False):
+def selected(session, prep, folder, *, fresh=False, launching=False):
     child(session, folder)
     if not folder.is_dir():
         sys.exit('Collection folder not found. Check the path you recorded in Unit 4.')
     checks.check_tree(folder)
     data = read(folder/'collection.json')
     # Reserve stdout for a fingerprint during binding. Older collections have no transfer log.
-    with redirect_stdout(sys.stderr):
+    with redirect_stdout(StringIO() if launching else sys.stderr) as output:
         checks.check_transfer(folder, data, fresh)
+    if launching and output.getvalue():
+        print('Checking saved preparation files. The original transfer outcome is unverified.', file=sys.stderr)
     require(data['collection_errors'] == [])
     size = data['collected_bytes']
     require(type(size) is int and 0 < size <= prep['profile']['bounds']['collection_gib'] * 1024**3)
@@ -200,7 +209,7 @@ def preflight(session, prep, train, data, mode, saved):
             reply = row['observed']
             print(row['request']['expression'], '->', reply['result'][0]['content'])
             print('Tool error:', reply['is_error'], 'Check passed:', row['valid'])
-    else:
+    elif mode != 'launch':
         print('Preflight: completed and passed for', c.digest(train))
 
 
@@ -265,7 +274,7 @@ def check(args):
             print('Preparation: completed', done['call_id'], c.digest(prep))
         return
 
-    saved = selected(session, prep, args.folder, fresh=mode == 'fresh')
+    saved = selected(session, prep, args.folder, fresh=mode == 'fresh', launching=mode == 'launch')
     assets = saved['result']
     if train is not None:
         require(c.digest(assets) == c.digest(train['assets']))
@@ -297,11 +306,7 @@ def check(args):
             require(mode in ('before', 'after'))
         if mode == 'launch':
             check_prior_reports(session, prep, train, report['operations'])
-            # Establish local intent exactly once, even across terminals. Only
-            # the client can record a submission or verify remote reservations.
-            with attempt.open('x') as stream:
-                json.dump({'plan_sha256': sha, 'preflight_report': args.report.name}, stream)
-                stream.write('\n')
+            print('Local checks passed. No reservation requested or launch submitted by this check.')
 
 
 def main():

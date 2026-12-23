@@ -94,6 +94,7 @@ class ProfileTests(unittest.TestCase):
         self.assertNotIn('Traceback', run.stderr)
         self.assertFalse((self.home/'unexpected').exists())
         self.assertEqual(stamp(self.folder), before)
+        return run
 
     def test_invalid_drafts_preserve_files_and_selection(self):
         for group, key, value in (('bounds', 'training_budget_usd', 121.66),
@@ -107,8 +108,16 @@ class ProfileTests(unittest.TestCase):
                 self.refused()
         self.draft.write_bytes(TEMPLATE.read_bytes())
         self.refused()
-        self.draft.write_text('{')
-        self.refused()
+
+    def test_json_errors_locate_the_problem_without_showing_private_values(self):
+        for path in (self.draft, self.plan):
+            put(self.draft, EXAMPLE)
+            path.write_text('{\n  "first": 1\n  "private-example": 2\n}')
+            for selection in ('export MODAL_PROFILE=previous', 'MODAL_PROFILE=previous', 'unset MODAL_PROFILE'):
+                with self.subTest(file=path.name, selection=selection):
+                    run = self.refused(selection=selection)
+                    self.assertIn(f'Invalid JSON in {path.name} at line 3, column 3.', run.stderr)
+                    self.assertNotIn('private-example', run.stdout + run.stderr)
 
     def test_stale_or_conflicting_plan_preserves_each_shell_selection(self):
         put(self.draft, EXAMPLE)

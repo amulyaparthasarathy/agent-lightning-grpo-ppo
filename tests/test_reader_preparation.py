@@ -44,7 +44,10 @@ reader() {
         setup) [[ $# == 3 && $3 == "$prep_plan" ]] ;;
         launch)
             [[ $# == 5 && $3 == "$train_plan" && $4 == --out && $5 == "$reader_dir/training-submission.json" &&
-               ! -e $5 && -s "$reader_dir/launch-attempt.json" ]] || return 97
+               ! -e $5 && ! -e "$reader_dir/launch-attempt.json" ]] || return 97
+            [[ -z ${failed_lookup:-} ]] || return 1
+            # Mirror the client's exclusive create immediately before the reservation.
+            (set -C; printf '{"plan_sha256":"%s"}\n' "$bound_sha" >"$reader_dir/launch-attempt.json") || return 98
             [[ -z ${lost_ack:-} ]] || return 1
             cp -- "$HOME/launch" "$5" && cat "$5" ;;
         prepare|preflight)
@@ -173,9 +176,7 @@ class PreparationTests(unittest.TestCase):
         self.assertEqual(out.count('| W&B run:'), 6)
         self.assertIn('Existing launch-attempt.json', out)
         self.assertEqual(json.loads((self.d/'training-submission.json').read_text()), receipt(self.plan))
-        report, = [p for p in self.d.glob('preflight-status-*') if json.loads(p.read_text()) == self.after]
-        self.assertEqual(json.loads((self.d/'launch-attempt.json').read_text()),
-                         dict(plan_sha256=c.digest(self.plan), preflight_report=report.name))
+        self.assertEqual(json.loads((self.d/'launch-attempt.json').read_text()), dict(plan_sha256=c.digest(self.plan)))
 
     def test_fresh_shell_follows_unit_8_links_skipping_cpu_submission(self):
         self.session()
@@ -201,6 +202,27 @@ preflight_sha=$bound_sha
 preflight_report="$reader_dir/preflight-status-123456"
 '''
 
+    def test_readiness_alone_can_be_repeated_before_the_published_launch(self):
+        self.session()
+        ready = self.launch_state()
+        before = stamp(self.d)
+        out = self.exercise(ready, 'check_launch_ready', 'check_launch_ready')
+        self.assertEqual(out.count('Local checks passed.'), 2)
+        self.assertNotIn('Disk records only', out)
+        self.assertEqual(stamp(self.d), before)
+        self.exercise(ready, LAUNCH, calls=('launch',))
+
+    def test_first_launch_after_failed_lookup_and_consistent_progress_query(self):
+        self.session()
+        ready = self.launch_state()
+        before = stamp(self.d)
+        self.exercise(ready, 'failed_lookup=1', LAUNCH, calls=('launch',), failed=True)
+        self.assertEqual(stamp(self.d), before)
+        (self.home/'commands').unlink()
+        put(self.d/'status-Ab12Cd', self.after)
+        self.exercise(SELECT, BIND, AFTER, LAUNCH, initial='\n'.join(blocks(EIGHT)[:2]),
+                      inputs=(self.d, self.folder, 'resume'), calls=('status', 'launch'))
+
     def test_lost_launch_acknowledgment_without_receipt_blocks_retry_across_shells(self):
         self.session()
         ready = self.launch_state()
@@ -208,6 +230,7 @@ preflight_report="$reader_dir/preflight-status-123456"
         self.assertFalse((self.d/'training-submission.json').exists())
         self.assertTrue((self.d/'launch-attempt.json').is_file())
         (self.home/'commands').unlink()
+        put(self.d/'status-Ab12Cd', self.after)  # A clean query cannot disprove a reservation.
         for command in (LAUNCH, BIND, AFTER):
             out = self.exercise(ready, command, inputs=('resume',), failed=True)
             self.assertIn('Existing launch-attempt.json', out)
@@ -223,12 +246,12 @@ preflight_report="$reader_dir/preflight-status-123456"
                 self.exercise(ready, change, LAUNCH, inputs=('resume',), failed=True)
                 self.assertFalse((self.d/'launch-attempt.json').exists())
 
-    def test_progress_snapshot_blocks_launch_but_similarly_named_download_does_not(self):
+    def test_unreadable_progress_blocks_launch_but_similarly_named_download_does_not(self):
         self.session()
         ready = self.launch_state()
         (self.d/'status-Ab12Cd').touch()  # Even an interrupted progress query needs investigation.
         out = self.exercise(ready, LAUNCH, failed=True)
-        self.assertIn('Existing progress report', out)
+        self.assertIn('status-Ab12Cd', out)
         self.assertFalse((self.d/'launch-attempt.json').exists())
         self.session()
         folder = self.folder.rename(self.d/'status-Ab12Cd')
@@ -239,7 +262,8 @@ preflight_report="$reader_dir/preflight-status-123456"
         self.exercise(SELECT, BIND, AFTER, LAUNCH, inputs=(folder, 'resume'), calls=('status', 'launch'))
 
     def test_conflicting_earlier_queries_block_even_with_passing_selected_report(self):
-        for name, case in (('diagnosis', 'unknown'), ('prepare-status', 'index'),
+        for name, case in (('status', 'unknown'), ('status', 'index'), ('status', 'wrong-call'),
+                           ('diagnosis', 'unknown'), ('prepare-status', 'index'),
                            ('preflight-status', 'submitted'), ('diagnosis', 'empty'),
                            ('prepare-status', 'malformed'), ('preflight-status', 'wrong-call')):
             with self.subTest(name=name, case=case):

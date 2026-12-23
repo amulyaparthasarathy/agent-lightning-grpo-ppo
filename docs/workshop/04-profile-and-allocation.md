@@ -26,7 +26,7 @@ source scripts/reader_profile.sh && initialize_profile
 
 Expect `Created` or `Keeping` followed by a path ending in `/profile.json`. Stop on an error. The practice files and your Modal login selection stay unchanged.
 
-**Already have a preparation plan?** Inspect your choices without editing them.
+**Already have an offline preparation plan?** Leave `profile.json` unchanged and go straight to [Step 3](#3-bind-those-choices-to-the-clean-source) to review and validate your saved plan.
 
 Open `profile.json` in your editor. Use the [complete example and all 41 fields](reader-profile.md) for details. The names below are fictitious.
 

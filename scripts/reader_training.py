@@ -156,13 +156,13 @@ def collect(plan, volume, out, report):
     assets.write_new(out/'collection.json', report)
 
 
-def require_new_receipt(path):
+def require_new_receipt(path, message='Execution requires a new --out submission receipt'):
     if path is not None:
         try:
             path.lstat()  # A dangling link also occupies the receipt path.
         except FileNotFoundError:
             return
-    raise ValueError('Execution requires a new --out submission receipt')
+    raise ValueError(message)
 
 
 def online(args, plan, profile):
@@ -170,23 +170,43 @@ def online(args, plan, profile):
         raise ValueError('Synthetic fixture cannot cross the online boundary')
     if args.command in ('setup', 'prepare', 'preflight', 'launch'):
         c.validate_current(plan, profile, training=args.command in ('preflight', 'launch'))
+    attempt = None
     if args.command == 'launch':
         require_new_receipt(args.out)
+        # One workshop session per directory. Other callers use custom receipt layouts.
+        if args.out.name == 'training-submission.json':
+            attempt = args.out.with_name('launch-attempt.json')
+            require_new_receipt(attempt, 'Existing launch-attempt.json. Reconcile in Unit 8. Do not relaunch.')
     import modal  # Explicit online boundary; app import happens much later.
-    ownership = account(modal, profile)
     binding = profile['modal']
     if args.command == 'setup':
+        ownership = account(modal, profile)
         c.validate_current(plan, profile)
         # No Secret creation or credential reads. The owner configures the named Secret normally.
         modal.Secret.from_name(binding['secret'], environment_name=binding['environment'], required_keys=['HF_TOKEN', 'WANDB_API_KEY']).hydrate()
         modal.Volume.objects.create(binding['volume'], version=2, environment_name=binding['environment'], allow_existing=False)
         modal.Dict.objects.create(binding['registry'], environment_name=binding['environment'], allow_existing=False)
         return {'status': 'resources_created', 'ownership': ownership, 'secret': 'existing handle verified'}
-    registry, volume = handles(modal, profile)
-    ownership.update(environment=binding['environment'], volume_id=volume.object_id,
-                     registry_id=registry.object_id, volume_backend_version=volume._get_metadata().version)
-    def read(name):
-        return json.loads(b''.join(volume.read_file(name)))
+    try:
+        ownership = account(modal, profile)
+        registry, volume = handles(modal, profile)
+        ownership.update(environment=binding['environment'], volume_id=volume.object_id,
+                         registry_id=registry.object_id, volume_backend_version=volume._get_metadata().version)
+        def read(name):
+            return json.loads(b''.join(volume.read_file(name)))
+        if args.command in ('prepare', 'preflight', 'launch'):
+            c.validate_current(plan, profile, training=args.command in ('preflight', 'launch'))
+            require_new_receipt(args.out)
+        if args.command == 'launch':
+            preflight = registry.get('result:preflight:'+plan['root']) or {}
+            if (preflight.get('status') != 'completed' or preflight.get('plan_sha256') != c.digest(plan)
+                    or preflight.get('result', {}).get('status') != 'passed'
+                    or read(plan['root']+'/preflight/receipt.json') != preflight):
+                raise ValueError('Requires durable same-plan CPU preflight; first qualification needs no prior qualification')
+    except Exception:
+        if attempt is not None:
+            print('This command stopped before requesting a reservation. See Unit 8.', file=sys.stderr)
+        raise
     if args.command == 'stop-owned':
         return cancel_owned(plan, registry, lambda call: modal.FunctionCall.from_id(call).cancel(terminate_containers=True), read)
     if args.command in ('status', 'collect'):
@@ -200,15 +220,13 @@ def online(args, plan, profile):
                                              volume.object_id,registry.object_id)
             collect(plan, volume, args.out, report)
         return report
-    c.validate_current(plan, profile, training=args.command in ('preflight', 'launch'))
-    require_new_receipt(args.out)
     if args.command == 'launch':
-        preflight = registry.get('result:preflight:'+plan['root']) or {}
-        if (preflight.get('status') != 'completed' or preflight.get('plan_sha256') != c.digest(plan)
-                or preflight.get('result', {}).get('status') != 'passed'
-                or read(plan['root']+'/preflight/receipt.json') != preflight):
-            raise ValueError('Requires durable same-plan CPU preflight; first qualification needs no prior qualification')
-        if not registry.put('qualification-allocation', {'plan_sha256': c.digest(plan)}, skip_if_exists=True):
+        reservation = {'plan_sha256': c.digest(plan)}
+        if attempt is not None:
+            # Exclusive create immediately before the first remote write. A lost
+            # reply can leave a reservation even without a submission receipt.
+            assets.write_new(attempt, reservation)
+        if not registry.put('qualification-allocation', reservation, skip_if_exists=True):
             raise ValueError('Registry qualification allocation already reserved; no blind retries')
     elif args.command == 'prepare':
         if plan['assets'] is not None:
