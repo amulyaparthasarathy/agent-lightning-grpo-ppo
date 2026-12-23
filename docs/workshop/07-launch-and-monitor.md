@@ -124,6 +124,7 @@ The `&&` runs [`reader launch`](../../scripts/reader_training.py) only after the
 
 | Message or symptom | What to do |
 |---|---|
+| A report is empty or has no completed preflight | Keep it. For a known first launch, [recheck the original call](09-recover-and-retain.md#when-a-status-query-fails). |
 | Local check failed | Resolve the reported mismatch. Keep all records and repeat only the read-only check while investigating. |
 | `launch-attempt.json` exists | [Reconcile the session in Unit 8](09-recover-and-retain.md#before-or-after-the-reservation). Never delete the file to bypass the check. |
 | `Registry qualification allocation already reserved` or `Durable submission reservation exists` | Check status and [troubleshoot the reservation in Unit 8](09-recover-and-retain.md#if-a-check-or-submission-fails). Changing the experiment or attempt cannot release the reservation. |
@@ -164,7 +165,17 @@ The report's `plan_sha256` identifies your **query**. Plans with different W&B p
 
 **Follow the local decision, even after CLI exit `0`.** Exit `0` means the status evidence checks passed. Exit `2` with a consistent report means evidence is incomplete. Command errors can also return `2`. Read any error above the report path.
 
-**Simulated examples** · With exit `2`, matching receipts and no supervisor index, you might see this.
+**Simulated examples** · What distinguishes these two snapshots? Both have exit `2` and no supervisor index.
+
+With matching CPU records and no sign of a training submission, you might see this.
+
+```text
+No training submission appears in these records. Status cannot rule out a reservation.
+For a known first launch, return to Unit 6 Step 1.
+If a reservation was possible, do not relaunch. Investigate in Unit 8.
+```
+
+After launch, a matching submission receipt identifies the supervisor call even before its first update.
 
 ```text
 Submission confirmed. No supervisor index yet. Wait a minute and check again.
@@ -190,6 +201,7 @@ Uncertain. Preserve the files and reconcile in Unit 8. Work may be running. Do n
 
 | Snapshot | Next step |
 |---|---|
+| Status returned no report | Keep the empty file. [Recover the read-only query in Unit 8](09-recover-and-retain.md#when-a-status-query-fails). |
 | Submission confirmed, no index | Check once more after a minute. Still absent? Inspect the call in Modal. The launch result can stay `null`. |
 | Supervisor started | Check manually every few minutes while progressing. A planned stage has no recorded call ID yet. Work may already be running. A submitted worker may still be starting. |
 | Failed, skipped, cancelled or unknown | The other method may still be running. [Reconcile in Unit 8](09-recover-and-retain.md#if-a-check-or-submission-fails) before collecting partial evidence. |

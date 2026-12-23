@@ -27,11 +27,20 @@ _cpu_status() {
     local mode=$1 plan=$2 prefix=$3 rc=0
     shift 3
     unset status_file || return 1
-    _inputs_check "$mode" "$@" || return 1
+    if [[ $mode == after ]]; then
+        # Capture which queries need a recheck before creating the new report.
+        preflight_history=$(_inputs_check "$mode" "$@") || return 1
+    else
+        _inputs_check "$mode" "$@" || return 1
+    fi
     status_file=$(mktemp -- "$reader_dir/$prefix-status-XXXXXX") || return 1
     reader status --plan "$plan" >> "$status_file" || rc=$?
     printf 'Report: %s\nCLI exit: %s\n' "$status_file" "$rc"
-    if [[ $rc != 2 || ! -s $status_file ]]; then
+    if [[ ! -s $status_file ]]; then
+        echo 'Status returned no report. Keep the empty file. See Unit 8 before continuing.' >&2
+        return 1
+    fi
+    if [[ $rc != 2 ]]; then
         echo 'Unexpected status. Keep the report and investigate in Unit 8.' >&2
         return 1
     fi
@@ -104,13 +113,13 @@ bind_inputs() {
     fi
     reader validate --plan "$train_plan" || return 1
     sha=$(_inputs_check bind --folder="$prepared_dir") || return 1
-    unset preflight_report preflight_sha || return 1
+    unset preflight_report preflight_sha preflight_history || return 1
     bound_sha=$sha
     printf 'Verified training plan: %s\n' "$bound_sha"
 }
 
 preflight_status() {
-    unset preflight_report preflight_sha || return 1
+    unset preflight_report preflight_sha preflight_history || return 1
     if [[ $# != 1 || ( $1 != before && $1 != after ) || -z ${bound_sha:-} ||
           -z ${prepared_dir:-} || ${train_plan:-} != "$reader_dir/training-plan.json" ]]; then
         echo 'Run bind_inputs first. Use before or after in Unit 5.' >&2
@@ -131,7 +140,8 @@ check_launch_ready() {
         echo 'No launch. Check your return point in Unit 8. Never retry an uncertain launch.' >&2
         return 1
     fi
-    _inputs_check launch --folder="$prepared_dir" --bound="$bound_sha" --report="$preflight_report"
+    _inputs_check launch --folder="$prepared_dir" --bound="$bound_sha" --report="$preflight_report" \
+        --history="${preflight_history:-}"
 }
 
 # Reopening a saved report must never bind a plan or authorize another operation.

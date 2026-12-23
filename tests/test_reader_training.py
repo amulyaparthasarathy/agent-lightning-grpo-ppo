@@ -7,6 +7,7 @@ import io
 import json
 import os
 from pathlib import Path
+import runpy
 import shutil
 import subprocess
 import sys
@@ -261,6 +262,8 @@ class OwnershipTests(unittest.TestCase):
         args = SimpleNamespace(command='launch', out=folder/'training-submission.json')
         self.enterContext(patch.object(c, 'source_identity', return_value=source()))
         p = calculator(source(), 'demo-launch')
+        assets.write_new(folder/'profile.json', p['profile'])
+        assets.write_new(folder/'training-plan.json', p)
         binding = p['profile']['modal']
         cloud, app = Mock(), Mock()
         self.enterContext(patch.dict(sys.modules, {'modal': cloud, 'reader_app': app}))
@@ -285,25 +288,51 @@ class OwnershipTests(unittest.TestCase):
                                marker=folder/'launch-attempt.json', sha=c.digest(p), cloud=cloud,
                                volume=volume, put=registry.put, spawn=spawn)
 
+    def test_workshop_cli_ends_auth_error_with_reservation_guidance(self):
+        class AuthError(Exception):
+            pass
+
+        client = self.workshop_launch()
+        client.cloud.Workspace.from_context.return_value.hydrate.side_effect = AuthError('private provider details')
+        folder = client.out.parent
+        argv = [cli.__file__, 'launch', '--profile', str(folder/'profile.json'),
+                '--plan', str(folder/'training-plan.json'), '--out', str(client.out)]
+        with patch.object(sys, 'argv', argv), patch.object(sys, 'path', sys.path.copy()), \
+             redirect_stderr(io.StringIO()) as log, redirect_stdout(io.StringIO()) as output, \
+             self.assertRaises(SystemExit) as stopped:
+            runpy.run_path(cli.__file__, run_name='__main__')
+        self.assertNotEqual(stopped.exception.code, 0)
+        self.assertEqual(output.getvalue(), '')
+        self.assertEqual(log.getvalue().splitlines(), [
+            'ERROR: Check your Modal login, profile and workspace (AuthError).',
+            'This command stopped before requesting a reservation. See Unit 8.',
+        ])
+        self.assertFalse(client.marker.exists())
+        self.assertFalse(client.out.exists())
+        client.put.assert_not_called()
+        client.spawn.assert_not_called()
+
     def test_read_only_launch_failures_leave_first_submission_available(self):
         client = self.workshop_launch()
-        for check in (client.cloud.Workspace.from_context.return_value.hydrate,
-                      client.cloud.Secret.from_name.return_value.hydrate, client.volume.read_file):
+        for check, hint in [(client.cloud.Workspace.from_context.return_value.hydrate, 'workspace'),
+                            (client.cloud.Secret.from_name.return_value.hydrate, 'Secret'),
+                            (client.volume.read_file, 'preflight')]:
             check.side_effect = PermissionError('synthetic read failure')
-            with redirect_stderr(io.StringIO()) as log, self.assertRaises(PermissionError):
+            with self.assertRaisesRegex(ValueError, hint) as error:
                 client.launch()
             check.side_effect = None
             check.assert_called_once()
-            self.assertIn('stopped before requesting a reservation', log.getvalue())
+            self.assertIn('stopped before requesting a reservation', str(error.exception))
+            self.assertNotIn('synthetic read failure', str(error.exception))
             self.assertFalse(client.marker.exists())
             self.assertFalse(client.out.exists())
             client.put.assert_not_called()
         original = client.volume.read_file.return_value
         client.volume.read_file.return_value = [b'{}']
-        with redirect_stderr(io.StringIO()) as log, self.assertRaisesRegex(ValueError, 'preflight'):
+        with self.assertRaisesRegex(ValueError, 'preflight') as error:
             client.launch()
         client.volume.read_file.return_value = original
-        self.assertIn('stopped before requesting a reservation', log.getvalue())
+        self.assertIn('stopped before requesting a reservation', str(error.exception))
         self.assertFalse(client.marker.exists())
         client.put.assert_not_called()
         self.assertEqual(client.launch()['status'], 'submitted')
@@ -320,8 +349,9 @@ class OwnershipTests(unittest.TestCase):
             raise TimeoutError('reservation outcome unknown')
 
         client.put.side_effect = lose_acknowledgment
-        with self.assertRaises(TimeoutError):
+        with redirect_stderr(io.StringIO()) as log, self.assertRaises(TimeoutError):
             client.launch()
+        self.assertNotIn('stopped before requesting', log.getvalue())
         self.assertFalse(client.out.exists())
         prior = client.marker.read_bytes()
         client.cloud.reset_mock()

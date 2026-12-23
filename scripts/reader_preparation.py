@@ -13,9 +13,7 @@ if __name__ == '__main__':
 
 from experiment import reader_assets, reader_contract as c
 from scripts import reader_inspect as checks
-from scripts.reader_inspect import read, require
-from scripts.reader_recovery import present
-from validation import compatibility
+from scripts.reader_inspect import empty, operations, present, read, require
 
 
 def no_file(path):
@@ -45,55 +43,6 @@ def completed(session, action, plan, op):
     require(done['status'] == 'completed')
     checks.check_cpu_receipt(plan, action, done)
     return done
-
-
-def operations(data, plan, *, download=False):
-    fields = 'plan_sha256 evidence_complete operations index'
-    c.exact(data, fields + (' collected_bytes collection_errors' if download else ''), 'report')
-    require(data['plan_sha256'] == c.digest(plan) and data['evidence_complete'] is False)
-    ops = data['operations']
-    c.exact(ops, 'prepare preflight launch', 'operations')
-    for op in ops.values():
-        c.exact(op, 'submission result', 'operation')
-    require(data['index'] is None and empty(ops['launch']))
-    return ops
-
-
-def empty(op):
-    return op['submission'] is None and op['result'] is None
-
-
-def check_prior_reports(session, prep, train, passed):
-    """A launch or supervisor can appear in an earlier query even without a local receipt."""
-    for path in session.iterdir():
-        if not re.fullmatch(r'(?:status|prepare-status|preflight-status|diagnosis)-[A-Za-z0-9]{6}', path.name):
-            continue
-        if not path.is_symlink() and path.is_dir():  # Unit 4 allows similarly named downloads.
-            continue
-        try:
-            data = read(path)
-            # A diagnostic can query either plan. Earlier CPU operations may still
-            # be pending in those snapshots. Require an empty launch and no index.
-            if path.name.startswith('prepare-status-'):
-                plan = prep
-            elif path.name.startswith('diagnosis-') and data['plan_sha256'] == c.digest(prep):
-                plan = prep
-            else:
-                plan = train
-            earlier = operations(data, plan)
-            if path.name.startswith('status-'):
-                # A pre-launch progress query must match both completed CPU
-                # operations. No report can establish that a reservation is free.
-                require(c.digest(earlier) == c.digest(passed))
-            # A pending query may lack a result. Records it does contain must
-            # agree with the submission and result verified in Unit 5.
-            for action in ('prepare', 'preflight'):
-                for key, value in earlier[action].items():
-                    if value is not None:
-                        require(c.digest(value) == c.digest(passed[action][key]))
-        except (OSError, ValueError, TypeError, KeyError, AttributeError):
-            sys.exit(f'No launch. {path.name} is unreadable, conflicts with your plans or shows possible '
-                     'training. Preserve the report and reconcile the operation in Unit 8.')
 
 
 def preparation(session, prep, data, *, download=False):
@@ -153,40 +102,6 @@ def describe(assets):
         print(name, row['rows'])
 
 
-def probe_rows(probe):
-    """A deliberate tool error counts as a pass only for the negative control."""
-    require(probe['schema'] == 'reader-calculator-preflight-v1' and probe['schema_valid'] is True
-            and probe['transport'] == 'stdio')
-    expected = [('(2 + 3) * 4', '20', False),
-                ('unknown_reader_symbol + 1', 'Error executing tool calculate: Unknown identifier: unknown_reader_symbol', True)]
-    for row, (expression, text, error) in zip(probe['checks'], expected, strict=True):
-        reply = row['observed']
-        require(row['tool'] == reply['name'] == 'calculate' and row['valid'] is True
-                and row['request'] == {'expression': expression} and reply['is_error'] is error
-                and reply['result'] == [{'type': 'TextResultContent', 'content': text}])
-    return probe['checks']
-
-
-def dependencies(result):
-    """Check the saved verdict against the pinned identity and both allowed outcomes."""
-    dep = result['dependencies']
-    pins = compatibility.EXPECTED_VERSIONS
-    require(result['packages'] == pins and dep['identity_matches'] is True and dep['report_parsed'] is True)
-    require(dep['environment_identity'] == dict(
-        machine=compatibility.EXPECTED_MACHINE, python_minor=compatibility.EXPECTED_PYTHON,
-        upstream_commit=compatibility.UPSTREAM_COMMIT, versions_checked=pins, version_drift={}))
-    clean = dep['dependency_closure_consistent']
-    require(type(clean) is bool and dep['reviewed_exception_qualified'] is (not clean))
-    qualification = 'dependency_clean' if clean else 'diagnostic_with_reviewed_dependency_exceptions'
-    expected = [] if clean else sorted(compatibility.REVIEWED_CONFLICTS)
-    require(dep['qualification'] == qualification and dep['uv_pip_check_returncode'] == int(not clean)
-            and dep['unreviewed_or_changed_conflicts'] == dep['missing_reviewed_conflicts'] == []
-            and dep['reviewed_dependency_conflicts'] == len(expected))
-    require(dep['observed_conflicts'] == [
-        dict(package=name, requirement=req, installed=version, package_version=pins[name])
-        for name, req, version in expected])
-
-
 def preflight(session, prep, train, data, mode, saved):
     ops = operations(data, train)
     first = completed(session, 'prepare', prep, ops['prepare'])
@@ -201,9 +116,7 @@ def preflight(session, prep, train, data, mode, saved):
         old['ownership'][key] == new['ownership'][key]
         for key in ('volume_id', 'registry_id', 'volume_backend_version')))
     result = completed(session, 'preflight', train, ops['preflight'])['result']
-    require(result['status'] == 'passed' and result['plan_sha256'] == c.digest(train))
-    dependencies(result)
-    rows = probe_rows(result['task_probe'])
+    rows = checks.checked_preflight_result(result, train)
     if mode == 'probe':
         for row in rows:
             reply = row['observed']
@@ -304,8 +217,17 @@ def check(args):
             preflight(session, prep, train, report, mode, saved)
         else:
             require(mode in ('before', 'after'))
+            if mode == 'after':
+                # Bash remembers the gaps that existed BEFORE this read-only query.
+                print(c.digest(checks.check_prior_reports(session, prep, train)))
         if mode == 'launch':
-            check_prior_reports(session, prep, train, report['operations'])
+            gaps = checks.check_prior_reports(session, prep, train, report['operations'])
+            if gaps and args.history != c.digest(gaps):
+                name = next(iter(gaps))
+                reason = 'is empty' if gaps[name] is None else 'has no completed preflight'
+                sys.exit(f'No launch. {name} {reason}. '
+                         'Keep the files. For a known first launch, repeat only preflight_status after in Unit 5. '
+                         'If uncertain, investigate in Unit 8.')
             print('Local checks passed. No reservation requested or launch submitted by this check.')
 
 
@@ -317,9 +239,12 @@ def main():
     parser.add_argument('--folder', type=Path)
     parser.add_argument('--report', type=Path)
     parser.add_argument('--bound')
+    parser.add_argument('--history')
     args = parser.parse_args()
     try:
         check(args)
+    except checks.ReportConflict as exc:
+        sys.exit(f'No launch. {exc} Preserve the report and investigate in Unit 8.')
     except checks.CheckoutMismatch as exc:
         sys.exit(str(exc))
     except (OSError, ValueError, TypeError, KeyError, IndexError, AttributeError, RuntimeError, OverflowError):

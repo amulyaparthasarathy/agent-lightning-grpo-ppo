@@ -187,26 +187,33 @@ def online(args, plan, profile):
         modal.Volume.objects.create(binding['volume'], version=2, environment_name=binding['environment'], allow_existing=False)
         modal.Dict.objects.create(binding['registry'], environment_name=binding['environment'], allow_existing=False)
         return {'status': 'resources_created', 'ownership': ownership, 'secret': 'existing handle verified'}
+    # Only the read-only checks below can give a confirmed pre-reservation failure.
+    check = 'Check your Modal login, profile and workspace'
     try:
         ownership = account(modal, profile)
+        check = 'Check access to the Modal Volume, Dict and Secret'
         registry, volume = handles(modal, profile)
         ownership.update(environment=binding['environment'], volume_id=volume.object_id,
                          registry_id=registry.object_id, volume_backend_version=volume._get_metadata().version)
         def read(name):
             return json.loads(b''.join(volume.read_file(name)))
         if args.command in ('prepare', 'preflight', 'launch'):
+            check = 'Check your checkout, plan and submission receipt path'
             c.validate_current(plan, profile, training=args.command in ('preflight', 'launch'))
             require_new_receipt(args.out)
         if args.command == 'launch':
+            check = 'Check the saved CPU preflight against your training plan'
             preflight = registry.get('result:preflight:'+plan['root']) or {}
             if (preflight.get('status') != 'completed' or preflight.get('plan_sha256') != c.digest(plan)
                     or preflight.get('result', {}).get('status') != 'passed'
                     or read(plan['root']+'/preflight/receipt.json') != preflight):
                 raise ValueError('Requires durable same-plan CPU preflight; first qualification needs no prior qualification')
-    except Exception:
-        if attempt is not None:
-            print('This command stopped before requesting a reservation. See Unit 8.', file=sys.stderr)
-        raise
+    except Exception as exc:
+        if attempt is None:
+            raise
+        # The CLI prints this once. Raw provider messages may contain private details.
+        raise ValueError(f'{check} ({type(exc).__name__}).\n'
+                         'This command stopped before requesting a reservation. See Unit 8.') from None
     if args.command == 'stop-owned':
         return cancel_owned(plan, registry, lambda call: modal.FunctionCall.from_id(call).cancel(terminate_containers=True), read)
     if args.command in ('status', 'collect'):
