@@ -6,15 +6,21 @@ Read [AGENTS.md](../AGENTS.md), then the [project plan](PROJECT_PLAN.md). This f
 
 ## Resume here
 
+### Recover a failed status query
+
+[PR #61](https://github.com/amulyaparthasarathy/agent-lightning-grpo-ppo/pull/61) on `workshop/status-recovery-diagnostics` builds on `a5bff7b`. [Implementation `722a150`](https://github.com/amulyaparthasarathy/agent-lightning-grpo-ppo/commit/722a150b014bc23d2e68c7baf86033e9d589596e) distinguishes a failed read from a possible reservation. [Unit 6](workshop/07-launch-and-monitor.md#step-3-check-progress) explains a quiet snapshot. [Unit 8](workshop/09-recover-and-retain.md#when-a-status-query-fails) covers a first launch after a failed query. A new `preflight_status after` checks the original CPU call. Readiness still rejects conflicting history, an attempt or a training receipt. No status result can release a reservation.
+
+**Offline review.** Independent review caught a mismatch in the calculator and package checks and an unclear message for pending preflight. Progress now shares the detailed checks with readiness. On `722a150`, the network-blocked client reproduced the two-line authentication error without writing an attempt. Synthetic checks rejected 24 conflicting records and blocked a second launch after a lost acknowledgment. All six local plans validated, all 72 packaged files matched and both lessons retained their 31 previous anchors. See the PR for the offline suite results. No hosted work, spending, credential access, reservation or retention changes.
+
+**Next action.** Review #61 and wait for explicit owner approval before merging. After the merge, run the [first-time reader evaluation](#modal-planning-and-first-launch) before revisiting Tinker. PRs #14 and #30 remain deferred.
+
 ### Modal workshop consistency
 
 [PR #60](https://github.com/amulyaparthasarathy/agent-lightning-grpo-ppo/pull/60) follows the [PR #59 merge](https://github.com/amulyaparthasarathy/agent-lightning-grpo-ppo/commit/65ca4db057509091df2caf6a947799a7a1fe2834). The [itinerary](READER_TRAINING.md#itinerary) pairs all eight lesson titles with questions. [Learn without an account](READER_TRAINING.md#learn-without-an-account) groups the local exercises and distinguishes the examples from checks that require saved run files. Units 2, 3 and 8 share the time, cost and account format. The [Unit 6 preview](workshop/07-launch-and-monitor.md#step-1-confirm-what-will-run) follows the Unit 3 example through six W&B runs. [Unit 8](workshop/09-recover-and-retain.md#when-a-reservation-blocks-another-run) explains how a solo owner can finish offline or budget for fresh resources after confirming inactivity.
 
 **Review.** On [`8eb4076`](https://github.com/amulyaparthasarathy/agent-lightning-grpo-ppo/commit/8eb40762651f59dc47ec3b4c3ea8b0f71b2649e6), 76 focused offline tests passed. All six synthetic plans validated, the printed preview matched the fictitious profile, and all 93 previous anchors on the five pages still worked. The five learner pages rendered on GitHub at desktop width. Independent review clarified the six W&B runs and GPU startup costs. See the PR for final checks. No hosted experiments, spending, credential access or changes to reservations or retention. First-time usability remains untested.
 
-**Overview follow-up.** The owner authorized merging #60 after verification. The itinerary distinguishes 128 planned training attempts from 256 evaluation attempts. A training batch can still give the actor zero gradient. Keep the two historical waits separate when discussing total time. The build and the six-stage run came from different allocations.
-
-**Next action.** Scope the proposed status and recovery fixes separately. An empty report from a failed query can still block a first launch after a later successful check. Preserve uncertain launch evidence. Address diagnostics and failed queries before the [first-time reader evaluation](#modal-planning-and-first-launch), then revisit Tinker. PRs #14 and #30 remain deferred.
+**Overview follow-up.** The [PR #60 merge](https://github.com/amulyaparthasarathy/agent-lightning-grpo-ppo/commit/a5bff7b7fa201ef6f4d89351f062e4f6c13bacb2) preserved the reviewed tree. The itinerary distinguishes 128 planned training attempts from 256 evaluation attempts. A training batch can still give the actor zero gradient. Keep the two historical waits separate when discussing total time. The build and the six-stage run came from different allocations.
 
 ### Modal planning and first launch
 
