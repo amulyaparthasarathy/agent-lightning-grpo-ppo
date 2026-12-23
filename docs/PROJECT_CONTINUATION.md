@@ -12,7 +12,9 @@ Read [AGENTS.md](../AGENTS.md), then the [project plan](PROJECT_PLAN.md). This f
 
 **Offline review.** Independent review caught a mismatch in the calculator and package checks and an unclear message for pending preflight. Progress now shares the detailed checks with readiness. On `722a150`, the network-blocked client reproduced the two-line authentication error without writing an attempt. Synthetic checks rejected 24 conflicting records and blocked a second launch after a lost acknowledgment. All six local plans validated, all 72 packaged files matched and both lessons retained their 31 previous anchors. See the PR for the offline suite results. No hosted work, spending, credential access, reservation or retention changes.
 
-**Next action.** Review #61 and wait for explicit owner approval before merging. After the merge, run the [first-time reader evaluation](#modal-planning-and-first-launch) before revisiting Tinker. PRs #14 and #30 remain deferred.
+**Merge review.** The owner approved integration after review. The reviewer reported 326 offline tests passing on `2552726`. The follow-up names the missing local attempt file and gives connection failures a separate hint. Provider error text stays private. A damaged nonempty report still blocks launch because it may contain evidence of an earlier request.
+
+**Next action.** After #61 merges, run the [first-time reader evaluation](#modal-planning-and-first-launch) before revisiting Tinker. PRs #14 and #30 remain deferred.
 
 ### Modal workshop consistency
 
@@ -30,7 +32,7 @@ Read [AGENTS.md](../AGENTS.md), then the [project plan](PROJECT_PLAN.md). This f
 
 **Launch recovery review.** At `91eee4c`, a standalone readiness check or failed workspace lookup could consume the first launch. The check is now read-only. The workshop client creates `launch-attempt.json` exclusively just before the first reservation request. [Unit 8](workshop/09-recover-and-retain.md#before-or-after-the-reservation) separates a confirmed early failure from an uncertain request. A consistent progress snapshot no longer blocks a known first launch. A quiet report cannot release a reservation. Six concurrent offline trials each produced one mocked reservation and one mocked spawn. Unit 3 reports JSON syntax errors by filename, line and column.
 
-**First-time reader evaluation.** Record time to the first command and where readers hesitate, especially around recovery instructions and in Units 6 to 8. Separate reading and setup time from provider waits. Include these [PR #58 checks](#rollout-scheduling-and-step-time) before the Tinker redesign.
+**First-time reader evaluation.** For each unit, record time to the first command, where readers stall and whether they open Unit 8 when no recovery is needed. Ask what prompted the detour. Separate reading and setup time from provider waits. Include these [PR #58 checks](#rollout-scheduling-and-step-time) before the Tinker redesign.
 
 1. When can a GRPO group with a pending calculator call contribute to an update? How does a missing outcome differ from a verified zero?
 2. How can the actor ratio start at 1 while the ratio against the sampling policy is 1.6 for the same token?

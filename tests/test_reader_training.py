@@ -312,6 +312,25 @@ class OwnershipTests(unittest.TestCase):
         client.put.assert_not_called()
         client.spawn.assert_not_called()
 
+    def test_network_failures_before_reservation_keep_provider_details_private(self):
+        client = self.workshop_launch()
+        lookup = client.cloud.Workspace.from_context.return_value.hydrate
+        # The SDK's ConnectionError is independent of Python's built-in error.
+        sdk_error = type('ConnectionError', (Exception,), {})
+        for error in (ConnectionRefusedError, TimeoutError, sdk_error):
+            with self.subTest(error=error):
+                lookup.side_effect = error('private provider details')
+                with self.assertRaises(ValueError) as stopped:
+                    client.launch()
+                self.assertEqual(str(stopped.exception).splitlines(), [
+                    f'Check your network connection and Modal availability ({error.__name__}).',
+                    'This command stopped before requesting a reservation. See Unit 8.',
+                ])
+                self.assertFalse(client.marker.exists())
+                self.assertFalse(client.out.exists())
+                client.put.assert_not_called()
+                client.spawn.assert_not_called()
+
     def test_read_only_launch_failures_leave_first_submission_available(self):
         client = self.workshop_launch()
         for check, hint in [(client.cloud.Workspace.from_context.return_value.hydrate, 'workspace'),

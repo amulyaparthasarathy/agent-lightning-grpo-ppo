@@ -211,8 +211,12 @@ def online(args, plan, profile):
     except Exception as exc:
         if attempt is None:
             raise
-        # The CLI prints this once. Raw provider messages may contain private details.
-        raise ValueError(f'{check} ({type(exc).__name__}).\n'
+        # Modal also defines its own connection and timeout errors. Use their
+        # names only for the hint. Raw provider messages can contain private details.
+        kind = type(exc).__name__
+        if isinstance(exc, (ConnectionError, TimeoutError)) or kind in ('ConnectionError', 'TimeoutError'):
+            check = 'Check your network connection and Modal availability'
+        raise ValueError(f'{check} ({kind}).\n'
                          'This command stopped before requesting a reservation. See Unit 8.') from None
     if args.command == 'stop-owned':
         return cancel_owned(plan, registry, lambda call: modal.FunctionCall.from_id(call).cancel(terminate_containers=True), read)

@@ -256,6 +256,8 @@ preflight_report="$reader_dir/preflight-status-123456"
         out = self.exercise(self.launch_state(), PROGRESS, 'check_launch_ready', calls=('status',))
         example = re.search(r'^```text\n(No training submission.*?)^```', SIX, re.M | re.S)[1]
         self.assertIn(example, out)
+        self.assertIn('No local launch-attempt.json was found.', out)
+        self.assertIn('Status cannot rule out a reservation.', out)
         self.assertIn('Local checks passed.', out)
         self.assertNotIn('Work may be running', out)
         self.assertFalse((self.d/'launch-attempt.json').exists())

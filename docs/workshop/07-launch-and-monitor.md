@@ -167,10 +167,12 @@ The report's `plan_sha256` identifies your **query**. Plans with different W&B p
 
 **Simulated examples** · What distinguishes these two snapshots? Both have exit `2` and no supervisor index.
 
-With matching CPU records and no sign of a training submission, you might see this.
+Here the CPU records match, but the inspector finds no training receipt.
 
 ```text
-No training submission appears in these records. Status cannot rule out a reservation.
+No training submission appears in these records.
+No local launch-attempt.json was found.
+Status cannot rule out a reservation.
 For a known first launch, return to Unit 6 Step 1.
 If a reservation was possible, do not relaunch. Investigate in Unit 8.
 ```

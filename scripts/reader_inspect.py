@@ -447,7 +447,9 @@ def before_launch_progress(session, prep, plan, data):
         if action == 'prepare':
             require(c.digest(done['result']) == c.digest(plan['assets']))
     checked_preflight_result(ops['preflight']['result']['result'], plan)
-    lines = ['No training submission appears in these records. Status cannot rule out a reservation.']
+    lines = ['No training submission appears in these records.',
+             'No local launch-attempt.json was found.',
+             'Status cannot rule out a reservation.']
     if gaps:
         lines.append('Before a first launch, check readiness. Unit 8 explains how to recheck a failed query.')
     else:
