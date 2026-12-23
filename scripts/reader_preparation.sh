@@ -1,5 +1,5 @@
 # Source from the repository root in interactive Bash. Loading defines functions only.
-# Keep setup, preparation and preflight submissions visible in the lessons.
+# Keep billable commands visible in the lessons.
 _inputs_check() {
     if ! declare -F reader >/dev/null ||
        [[ -z ${reader_dir:-} || ${reader_profile:-} != "$reader_dir/profile.json" ||
@@ -104,6 +104,7 @@ bind_inputs() {
     fi
     reader validate --plan "$train_plan" || return 1
     sha=$(_inputs_check bind --folder="$prepared_dir") || return 1
+    unset preflight_report preflight_sha || return 1
     bound_sha=$sha
     printf 'Verified training plan: %s\n' "$bound_sha"
 }
@@ -120,6 +121,17 @@ preflight_status() {
         preflight_report=$status_file
         preflight_sha=$bound_sha
     fi
+}
+
+# Read-only. Only the launch client records intent at the reservation boundary.
+check_launch_ready() {
+    if [[ -z ${reader_dir:-} || ${train_plan:-} != "$reader_dir/training-plan.json" ||
+          -z ${prepared_dir:-} || -z ${bound_sha:-} || ${preflight_sha:-} != "$bound_sha" ||
+          -z ${preflight_report:-} ]]; then
+        echo 'No launch. Check your return point in Unit 8. Never retry an uncertain launch.' >&2
+        return 1
+    fi
+    _inputs_check launch --folder="$prepared_dir" --bound="$bound_sha" --report="$preflight_report"
 }
 
 # Reopening a saved report must never bind a plan or authorize another operation.

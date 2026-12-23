@@ -130,11 +130,11 @@ reader() {
 '''
 
 
-def bash(folder, body, stdin='', code=0):
+def bash(folder, body, stdin='', code=0, *, timeout=20):
     env = dict(PATH='/usr/bin:/bin', HOME=str(folder.parent), MODAL_CONFIG_PATH='/dev/null',
                PYTHONDONTWRITEBYTECODE='1', PYTHONPATH=str(ROOT/'tests/offline_guard'), code=str(code))
     return subprocess.run(['bash', '--noprofile', '--norc', '-c', body, 'test', str(folder)],
-                          text=True, input=stdin, capture_output=True, cwd=ROOT, env=env, timeout=20)
+                          text=True, input=stdin, capture_output=True, cwd=ROOT, env=env, timeout=timeout)
 
 
 PUBLIC, PRACTICE, CHANGE_ANSWER, FRESH, REOPEN, ARCHIVE, UPDATES, CASES = blocks((ROOT/UNIT).read_text())

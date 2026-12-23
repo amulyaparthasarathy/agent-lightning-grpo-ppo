@@ -2,7 +2,7 @@
 import ast
 import builtins
 import copy
-from contextlib import redirect_stdout, nullcontext
+from contextlib import redirect_stderr, redirect_stdout, nullcontext
 import io
 import json
 import os
@@ -238,6 +238,114 @@ class OwnershipTests(unittest.TestCase):
                 cli.online(setup, plan, reader)
             cloud.Dict.objects.create.assert_not_called()
 
+    def test_launch_refuses_missing_or_occupied_receipt_before_provider_contact(self):
+        p = plan()
+        p['profile']['fixture'] = False
+        with tempfile.TemporaryDirectory() as tmp, patch.object(c, 'validate_current'), \
+             patch.dict(sys.modules, {'modal': None}):  # Even importing the provider fails.
+            receipt = Path(tmp)/'training-submission.json'
+            receipt.write_text('unknown')
+            link = Path(tmp)/'dangling'
+            link.symlink_to('absent')
+            for out in (None, receipt, link, Path(tmp)):
+                with self.subTest(out=out), self.assertRaisesRegex(ValueError, 'new --out'):
+                    cli.online(SimpleNamespace(command='launch', out=out), p, p['profile'])
+            self.assertEqual(receipt.read_text(), 'unknown')
+            self.assertTrue(link.is_symlink())
+
+    def workshop_launch(self):
+        """Run the real client against a synthetic plan, in-memory registry and fake Volume."""
+        from test_reader_inspect import calculator
+        folder = Path(self.enterContext(tempfile.TemporaryDirectory()))/'my session'
+        folder.mkdir()
+        args = SimpleNamespace(command='launch', out=folder/'training-submission.json')
+        self.enterContext(patch.object(c, 'source_identity', return_value=source()))
+        p = calculator(source(), 'demo-launch')
+        binding = p['profile']['modal']
+        cloud, app = Mock(), Mock()
+        self.enterContext(patch.dict(sys.modules, {'modal': cloud, 'reader_app': app}))
+        self.enterContext(patch.dict(os.environ, {'MODAL_PROFILE': binding['profile']}))
+        cloud.Workspace.from_context.return_value.hydrate.return_value.name = binding['workspace']
+        cloud.enable_output.side_effect = nullcontext
+        receipt = dict(status='completed', plan_sha256=c.digest(p), result={'status': 'passed'})
+        registry = Registry({'result:preflight:'+p['root']: receipt})
+        registry.put = Mock(wraps=registry.put)
+        cloud.Dict.from_name.return_value.hydrate.return_value = registry
+        volume = cloud.Volume.from_name.return_value.hydrate.return_value
+        volume.object_id = 'vo-synthetic'
+        volume._get_metadata.return_value.version = 2
+        volume.iterdir.return_value = []
+        volume.read_file.return_value = [json.dumps(receipt).encode()]
+        app.app.run.side_effect = lambda **kwargs: nullcontext()
+        app.image.object_id = 'im-synthetic'
+        app.app.app_id = 'ap-synthetic'
+        spawn = app.supervise.with_options.return_value.spawn
+        spawn.return_value.object_id = 'fc-mocked'
+        return SimpleNamespace(launch=lambda: cli.online(args, p, p['profile']), out=args.out,
+                               marker=folder/'launch-attempt.json', sha=c.digest(p), cloud=cloud,
+                               volume=volume, put=registry.put, spawn=spawn)
+
+    def test_read_only_launch_failures_leave_first_submission_available(self):
+        client = self.workshop_launch()
+        for check in (client.cloud.Workspace.from_context.return_value.hydrate,
+                      client.cloud.Secret.from_name.return_value.hydrate, client.volume.read_file):
+            check.side_effect = PermissionError('synthetic read failure')
+            with redirect_stderr(io.StringIO()) as log, self.assertRaises(PermissionError):
+                client.launch()
+            check.side_effect = None
+            check.assert_called_once()
+            self.assertIn('stopped before requesting a reservation', log.getvalue())
+            self.assertFalse(client.marker.exists())
+            self.assertFalse(client.out.exists())
+            client.put.assert_not_called()
+        original = client.volume.read_file.return_value
+        client.volume.read_file.return_value = [b'{}']
+        with redirect_stderr(io.StringIO()) as log, self.assertRaisesRegex(ValueError, 'preflight'):
+            client.launch()
+        client.volume.read_file.return_value = original
+        self.assertIn('stopped before requesting a reservation', log.getvalue())
+        self.assertFalse(client.marker.exists())
+        client.put.assert_not_called()
+        self.assertEqual(client.launch()['status'], 'submitted')
+        self.assertEqual(assets.read(client.marker)['plan_sha256'], client.sha)
+        client.spawn.assert_called_once()
+
+    def test_ambiguous_first_reservation_blocks_another_launch_before_provider_contact(self):
+        client = self.workshop_launch()
+
+        def lose_acknowledgment(key, value, skip_if_exists):
+            self.assertEqual(key, 'qualification-allocation')
+            self.assertTrue(skip_if_exists)
+            self.assertEqual(assets.read(client.marker)['plan_sha256'], client.sha)
+            raise TimeoutError('reservation outcome unknown')
+
+        client.put.side_effect = lose_acknowledgment
+        with self.assertRaises(TimeoutError):
+            client.launch()
+        self.assertFalse(client.out.exists())
+        prior = client.marker.read_bytes()
+        client.cloud.reset_mock()
+        with self.assertRaises((ValueError, FileExistsError)):
+            client.launch()
+        self.assertEqual(client.cloud.mock_calls, [])
+        self.assertEqual(client.marker.read_bytes(), prior)
+        client.put.assert_called_once()
+        client.spawn.assert_not_called()
+
+    def test_concurrent_attempt_during_preflight_read_cannot_be_overwritten(self):
+        client = self.workshop_launch()
+
+        def competing_launch(path):
+            assets.write_new(client.marker, {'plan_sha256': 'a'*64})
+            return client.volume.read_file.return_value
+
+        client.volume.read_file.side_effect = competing_launch
+        with self.assertRaises((ValueError, FileExistsError)):
+            client.launch()
+        self.assertEqual(assets.read(client.marker), {'plan_sha256': 'a'*64})
+        client.put.assert_not_called()
+        client.spawn.assert_not_called()
+
     def test_first_qualification_mocked_dispatch_requires_preflight_not_itself(self):
         p = plan(); p['profile']['fixture'] = False
         p = c.make_plan(p['profile'], source())
@@ -259,6 +367,7 @@ class OwnershipTests(unittest.TestCase):
             args = SimpleNamespace(command='launch', out=Path(tmp)/'receipt.json')
             result = cli.online(args, p, p['profile'])
             self.assertEqual(result['call_id'], 'fc-mocked')
+            self.assertFalse((Path(tmp)/'launch-attempt.json').exists())
             self.assertEqual(assets.read(args.out)['ownership']['volume_backend_version'], 2)
             self.assertEqual(json.loads(os.environ['AGL_READER_PROFILE']), p['profile'])
             app.supervise.with_options.return_value.spawn.assert_called_once_with(p, image_id='im-synthetic')

@@ -1,6 +1,7 @@
-"""Local checks for the calculator preparation and preflight lessons. No provider calls."""
+"""Local checks for calculator preparation, preflight and first launch. No provider calls."""
 import argparse
 from contextlib import redirect_stdout
+from io import StringIO
 import os
 import re
 from pathlib import Path
@@ -62,6 +63,39 @@ def empty(op):
     return op['submission'] is None and op['result'] is None
 
 
+def check_prior_reports(session, prep, train, passed):
+    """A launch or supervisor can appear in an earlier query even without a local receipt."""
+    for path in session.iterdir():
+        if not re.fullmatch(r'(?:status|prepare-status|preflight-status|diagnosis)-[A-Za-z0-9]{6}', path.name):
+            continue
+        if not path.is_symlink() and path.is_dir():  # Unit 4 allows similarly named downloads.
+            continue
+        try:
+            data = read(path)
+            # A diagnostic can query either plan. Earlier CPU operations may still
+            # be pending in those snapshots. Require an empty launch and no index.
+            if path.name.startswith('prepare-status-'):
+                plan = prep
+            elif path.name.startswith('diagnosis-') and data['plan_sha256'] == c.digest(prep):
+                plan = prep
+            else:
+                plan = train
+            earlier = operations(data, plan)
+            if path.name.startswith('status-'):
+                # A pre-launch progress query must match both completed CPU
+                # operations. No report can establish that a reservation is free.
+                require(c.digest(earlier) == c.digest(passed))
+            # A pending query may lack a result. Records it does contain must
+            # agree with the submission and result verified in Unit 5.
+            for action in ('prepare', 'preflight'):
+                for key, value in earlier[action].items():
+                    if value is not None:
+                        require(c.digest(value) == c.digest(passed[action][key]))
+        except (OSError, ValueError, TypeError, KeyError, AttributeError):
+            sys.exit(f'No launch. {path.name} is unreadable, conflicts with your plans or shows possible '
+                     'training. Preserve the report and reconcile the operation in Unit 8.')
+
+
 def preparation(session, prep, data, *, download=False):
     ops = operations(data, prep, download=download)
     require(empty(ops['preflight']))
@@ -89,15 +123,17 @@ def child(session, folder, *, report=False):
     require(folder.name and not folder.name.startswith('.') and folder.name.isprintable())
 
 
-def selected(session, prep, folder, *, fresh=False):
+def selected(session, prep, folder, *, fresh=False, launching=False):
     child(session, folder)
     if not folder.is_dir():
         sys.exit('Collection folder not found. Check the path you recorded in Unit 4.')
     checks.check_tree(folder)
     data = read(folder/'collection.json')
     # Reserve stdout for a fingerprint during binding. Older collections have no transfer log.
-    with redirect_stdout(sys.stderr):
+    with redirect_stdout(StringIO() if launching else sys.stderr) as output:
         checks.check_transfer(folder, data, fresh)
+    if launching and output.getvalue():
+        print('Checking saved preparation files. The original transfer outcome is unverified.', file=sys.stderr)
     require(data['collection_errors'] == [])
     size = data['collected_bytes']
     require(type(size) is int and 0 < size <= prep['profile']['bounds']['collection_gib'] * 1024**3)
@@ -173,7 +209,7 @@ def preflight(session, prep, train, data, mode, saved):
             reply = row['observed']
             print(row['request']['expression'], '->', reply['result'][0]['content'])
             print('Tool error:', reply['is_error'], 'Check passed:', row['valid'])
-    else:
+    elif mode != 'launch':
         print('Preflight: completed and passed for', c.digest(train))
 
 
@@ -191,13 +227,16 @@ def check(args):
     # Only local exercises may revisit a launched run. Keep the guard on both
     # binding modes, transfers and every path that can reach a provider.
     replay = mode in ('inputs', 'count', 'probe') and present(launch)
-    train = read(training) if replay or mode in ('bind', 'before', 'after', 'probe') else None
+    train = read(training) if replay or mode in ('bind', 'before', 'after', 'probe', 'launch') else None
     checks.validate_plans(profile, prep, train)
     modal = profile['modal']
     if mode == 'environment':
         print(modal['environment'])
         return
-    if mode in ('first', 'prepare', 'destination', 'before', 'after'):
+    attempt = session/'launch-attempt.json'
+    if not replay:
+        no_file(attempt)
+    if mode in ('first', 'prepare', 'destination', 'before', 'after', 'launch'):
         if not os.environ.get('MODAL_PROFILE'):
             sys.exit('No Modal profile selected. Select your existing login and check the workspace in Unit 2.')
         if os.environ['MODAL_PROFILE'] != modal['profile']:
@@ -235,7 +274,7 @@ def check(args):
             print('Preparation: completed', done['call_id'], c.digest(prep))
         return
 
-    saved = selected(session, prep, args.folder, fresh=mode == 'fresh')
+    saved = selected(session, prep, args.folder, fresh=mode == 'fresh', launching=mode == 'launch')
     assets = saved['result']
     if train is not None:
         require(c.digest(assets) == c.digest(train['assets']))
@@ -252,7 +291,7 @@ def check(args):
         if mode == 'bind':
             print(sha)
             return
-        if mode == 'probe':
+        if mode in ('probe', 'launch'):
             child(session, args.report, report=True)
             if not re.fullmatch(r'preflight-status-[A-Za-z0-9]{6}', args.report.name) or not args.report.is_file():
                 sys.exit('Enter the original preflight-status file path saved in Unit 5.')
@@ -261,15 +300,19 @@ def check(args):
         if mode != 'before':
             submission(session, 'preflight', train)
         if args.report is not None:
-            preflight(session, prep, train, read(args.report), mode, saved)
+            report = read(args.report)
+            preflight(session, prep, train, report, mode, saved)
         else:
             require(mode in ('before', 'after'))
+        if mode == 'launch':
+            check_prior_reports(session, prep, train, report['operations'])
+            print('Local checks passed. No reservation requested or launch submitted by this check.')
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__, allow_abbrev=False)
     parser.add_argument('mode', choices=('environment', 'first', 'prepare', 'destination', 'fresh',
-                                         'inputs', 'count', 'create', 'bind', 'before', 'after', 'probe'))
+                                         'inputs', 'count', 'create', 'bind', 'before', 'after', 'probe', 'launch'))
     parser.add_argument('--session', required=True)
     parser.add_argument('--folder', type=Path)
     parser.add_argument('--report', type=Path)

@@ -6,6 +6,20 @@ Read [AGENTS.md](../AGENTS.md), then the [project plan](PROJECT_PLAN.md). This f
 
 ## Resume here
 
+### Modal planning and first launch
+
+[PR #59](https://github.com/amulyaparthasarathy/agent-lightning-grpo-ppo/pull/59) builds on the [PR #58 merge](https://github.com/amulyaparthasarathy/agent-lightning-grpo-ppo/commit/455749446abcef55ee60f07c8efbf1bb61e377e8). [Learner commit `78436c1`](https://github.com/amulyaparthasarathy/agent-lightning-grpo-ppo/commit/78436c1fcc4c1605913862162d38b763a52c9e18) reduces [Unit 3](workshop/04-profile-and-allocation.md) to two Bash lines while keeping the destination review, funding calculation and episode exercise visible. A larger allowance leaves the update schedule unchanged. [Unit 6](workshop/07-launch-and-monitor.md#step-2-launch-once) checks the selected inputs and passing preflight before the explicit launch. Remote checks remain authoritative.
+
+**Offline review.** On a clean review copy of the learner tree, all 45 profile, preparation and ownership tests passed. Independent review caught incomplete sessions and conflicting earlier reports. Regression tests cover both. Two concurrent attempts produced one mocked launch. All 32 previous lesson targets remain, six synthetic plans validated and all 72 packaged files matched. See the PR for final-head checks. No hosted work, credential access, spending, reservation changes or retention changes. Live behavior and first-time usability remain untested.
+
+**Launch recovery review.** At `91eee4c`, a standalone readiness check or failed workspace lookup could consume the first launch. The check is now read-only. The workshop client creates `launch-attempt.json` exclusively just before the first reservation request. [Unit 8](workshop/09-recover-and-retain.md#before-or-after-the-reservation) separates a confirmed early failure from an uncertain request. A consistent progress snapshot no longer blocks a known first launch. A quiet report cannot release a reservation. Six concurrent offline trials each produced one mocked reservation and one mocked spawn. Unit 3 reports JSON syntax errors by filename, line and column.
+
+**Next action.** The owner authorized correction and merge of #59 after verification. See the PR for final checks. Leave PRs #14 and #30 deferred. Keep the documentation consistency pass separate. Before the Tinker redesign, include these [PR #58 checks](#rollout-scheduling-and-step-time) in the first-time reader evaluation.
+
+1. When can a GRPO group with a pending calculator call contribute to an update? How does a missing outcome differ from a verified zero?
+2. How can the actor ratio start at 1 while the ratio against the sampling policy is 1.6 for the same token?
+3. How can collection take less time but a larger share of a step? Why can't per-attempt means and a runner limit alone explain the change?
+
 <a name="rollout-scheduling-and-step-time-awaiting-review"></a>
 
 ### Rollout scheduling and step time

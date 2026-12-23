@@ -111,7 +111,7 @@ fi
 - **Preparation submitted** · [Run preparation_status with prep_plan](05-prepare-assets.md#3-wait-for-preparation-and-collect-its-manifest). If the worker failed, preserve the report. If preparation completed but the download failed, fix the cause and repeat only the download into a new folder.
 - **Prepared inputs available** · [Run check_inputs](05-prepare-assets.md#4-inspect-the-inputs-you-prepared) with your exact `prepared_dir`, including any alternate folder. **Before launch only** · [Run bind_inputs](06-bind-and-preflight.md#1-make-a-plan-for-these-exact-inputs) and choose `resume` for an existing training plan. This restores `bound_sha`.
 - **Preflight submitted, training not yet launched** · Run the two shortcuts above to select your folder and resume the binding. [Review the status checks](06-bind-and-preflight.md#save-and-interpret-status), skip **Submit once**, then run [preflight_status after](06-bind-and-preflight.md#check-the-workers-receipt). Expect a matching result, a pending call or a reason to investigate. Never repeat preflight to recover the terminal.
-- **Launch attempted** · Skip binding and launch. [Check progress in Unit 6](07-launch-and-monitor.md#2-follow-one-job-through-its-three-workers). One method can fail while the other runs. After completion or confirmed inactive failure, [collect results in Unit 7](08-collect-and-verify.md#1-bring-the-evidence-home).
+- **Reservation attempted or uncertain** · [Check where the command stopped](#before-or-after-the-reservation). Skip binding and launch. [Check progress in Unit 6](07-launch-and-monitor.md#2-follow-one-job-through-its-three-workers). One method can fail while the other runs. After completion or confirmed inactive failure, [collect results in Unit 7](08-collect-and-verify.md#1-bring-the-evidence-home).
 - **Revisit the exercises offline** · After a confirmed launch, [select your preparation download](05-prepare-assets.md#4-inspect-the-inputs-you-prepared). [Count the cases](05-prepare-assets.md#optional-exercise) or [reopen the saved calculator check](06-bind-and-preflight.md#reopen-the-saved-calculator-check-offline). Neither requires a new status query.
 - **Results downloaded** · [Select the exact evidence_dir](08-collect-and-verify.md#select-your-collection) and run the local analyses. Even if the collector exited 0, a failed local check blocks analysis. Keep both the download and its `.collect-*` folder. Resolve contradictory reports with the owner before continuing.
 
@@ -129,6 +129,14 @@ A reservation records intent. The worker may have started before its acknowledgm
 | Existing output or reservation | Keep it. Changing the attempt cannot release `asset-allocation` or `qualification-allocation`. A normal preparation reservation alone permits checking for first preflight. |
 | Collector exit 0, local check failed | Keep the download and its `.collect-*` folder. Compare the session, fingerprints and reports with the owner before analysis. No new transfer or online query is needed to inspect the mismatch. |
 | Partial download | Review `collection_errors`. Preserve the folder. Diagnose the transfer before considering another download. |
+
+### Before or after the reservation?
+
+**Only ran `check_launch_ready`?** It reads local files. You can run it again without using your first launch.
+
+**The client said `This command stopped before requesting a reservation`** · That invocation made no reservation request. For example, the workspace lookup may have failed. If this was your only attempt, the error is resolved, and there is no `launch-attempt.json`, submission receipt for training or conflicting history, return to [Unit 6 Step 1](07-launch-and-monitor.md#1-submit-the-workflow-once). In a fresh shell, first follow [Preflight submitted](#choose-your-return-point). Keep the same session and skip setup, preparation and CPU submission.
+
+**A request may have gone out** · The client creates `launch-attempt.json` just before requesting the reservation. Keep it even if `training-submission.json` never appeared. Skip launch and [check the original operation](#match-a-submission-to-a-call) with the owner. A progress report can show no launch while a reservation exists. Neither a quiet report nor missing files authorize another attempt.
 
 ### Match a submission to a call
 
