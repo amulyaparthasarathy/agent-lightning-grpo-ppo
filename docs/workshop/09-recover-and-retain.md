@@ -14,7 +14,7 @@ Closing Bash loses local names such as `reader_dir`. The remote worker can keep 
 | [Restore a terminal](#restore-the-local-session), 2 minutes | Free locally | No login needed |
 | [Investigate an uncertain call](#if-a-check-or-submission-fails), varies | Workers and storage may still incur charges | Original Modal workspace |
 
-These are planning estimates. If you finished Unit 7, go straight to [retention and cleanup](#retain-the-evidence).
+These times are estimates. If you control the allocation, you're the owner. Finished Unit 7? Go straight to [retention and cleanup](#retain-the-evidence).
 
 ```mermaid
 flowchart TD
@@ -121,7 +121,7 @@ fi
 
 A reservation records intent. The worker may have started before its acknowledgment reached you. Preserve the session, CLI errors, app and call IDs. A second submission cannot resolve that uncertainty.
 
-**Working on your own?** If you control the allocation, you're the owner. [Match the submission to a call](#match-a-submission-to-a-call) and check activity in Modal. If you can't account for the work, keep the records and pause new submissions.
+**Working on your own?** [Match the submission to a call](#match-a-submission-to-a-call) and check activity in Modal. If you can't account for the work, keep the records and pause new submissions.
 
 | Symptom | First check |
 |---|---|

@@ -6,6 +6,14 @@ Read [AGENTS.md](../AGENTS.md), then the [project plan](PROJECT_PLAN.md). This f
 
 ## Resume here
 
+### Modal workshop consistency
+
+[PR #60](https://github.com/amulyaparthasarathy/agent-lightning-grpo-ppo/pull/60) follows the [PR #59 merge](https://github.com/amulyaparthasarathy/agent-lightning-grpo-ppo/commit/65ca4db057509091df2caf6a947799a7a1fe2834). The [itinerary](READER_TRAINING.md#itinerary) uses the eight lesson titles and a concrete check for each. Units 2, 3 and 8 share the time, cost and account format. The [Unit 6 preview](workshop/07-launch-and-monitor.md#step-1-confirm-what-will-run) follows the Unit 3 example through six W&B runs. [Unit 8](workshop/09-recover-and-retain.md#when-a-reservation-blocks-another-run) explains how a solo owner can finish offline or budget for fresh resources after confirming inactivity.
+
+**Review.** On [`8eb4076`](https://github.com/amulyaparthasarathy/agent-lightning-grpo-ppo/commit/8eb40762651f59dc47ec3b4c3ea8b0f71b2649e6), 76 focused offline tests passed. All six synthetic plans validated, the printed preview matched the fictitious profile, and all 93 previous anchors on the five pages still worked. The five learner pages rendered on GitHub at desktop width. Independent review clarified the six W&B runs and GPU startup costs. See the PR for final checks. No hosted experiments, spending, credential access or changes to reservations or retention. First-time usability remains untested.
+
+**Next action.** Review #60 and wait for explicit owner approval before merging. Keep the proposed status and recovery code changes separate. An empty report from a failed query can still block a first launch after a later successful check. Preserve uncertain launch evidence. Address diagnostics and failed queries before the [first-time reader evaluation](#modal-planning-and-first-launch), then revisit Tinker. PRs #14 and #30 remain deferred.
+
 ### Modal planning and first launch
 
 [PR #59](https://github.com/amulyaparthasarathy/agent-lightning-grpo-ppo/pull/59) builds on the [PR #58 merge](https://github.com/amulyaparthasarathy/agent-lightning-grpo-ppo/commit/455749446abcef55ee60f07c8efbf1bb61e377e8). [Learner commit `78436c1`](https://github.com/amulyaparthasarathy/agent-lightning-grpo-ppo/commit/78436c1fcc4c1605913862162d38b763a52c9e18) reduces [Unit 3](workshop/04-profile-and-allocation.md) to two Bash lines while keeping the destination review, funding calculation and episode exercise visible. A larger allowance leaves the update schedule unchanged. [Unit 6](workshop/07-launch-and-monitor.md#step-2-launch-once) checks the selected inputs and passing preflight before the explicit launch. Remote checks remain authoritative.
@@ -14,7 +22,7 @@ Read [AGENTS.md](../AGENTS.md), then the [project plan](PROJECT_PLAN.md). This f
 
 **Launch recovery review.** At `91eee4c`, a standalone readiness check or failed workspace lookup could consume the first launch. The check is now read-only. The workshop client creates `launch-attempt.json` exclusively just before the first reservation request. [Unit 8](workshop/09-recover-and-retain.md#before-or-after-the-reservation) separates a confirmed early failure from an uncertain request. A consistent progress snapshot no longer blocks a known first launch. A quiet report cannot release a reservation. Six concurrent offline trials each produced one mocked reservation and one mocked spawn. Unit 3 reports JSON syntax errors by filename, line and column.
 
-**Next action.** The owner authorized correction and merge of #59 after verification. See the PR for final checks. Leave PRs #14 and #30 deferred. Keep the documentation consistency pass separate. Before the Tinker redesign, include these [PR #58 checks](#rollout-scheduling-and-step-time) in the first-time reader evaluation.
+**First-time reader evaluation.** Include these [PR #58 checks](#rollout-scheduling-and-step-time) before the Tinker redesign.
 
 1. When can a GRPO group with a pending calculator call contribute to an update? How does a missing outcome differ from a verified zero?
 2. How can the actor ratio start at 1 while the ratio against the sampling policy is 1.6 for the same token?
