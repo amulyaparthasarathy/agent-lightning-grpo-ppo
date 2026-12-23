@@ -8,7 +8,11 @@ If you can open the model in your browser, can a computer on Modal download it?
 
 You'll identify the workspace that pays for the run, give remote workers access to the model and choose where to watch their progress. You'll leave with six names for Unit 3.
 
-**Before you begin** · Use a browser and the Bash terminal at the repository root from [Unit 1](01-local-workspace.md). Keep your session folder. Optional practice is separate. You'll need accounts on all three services. You'll work online, but won't start any billable workers here. Model approval can take time.
+| Time | Cost | Accounts |
+|---|---|---|
+| Setup time varies. Allow extra time for model approval. | No billable workers start here | Modal, Hugging Face and W&B |
+
+**Before you begin** · Use a browser and the Bash terminal at the repository root from [Unit 1](01-local-workspace.md). Keep your session folder. You can skip optional practice.
 
 ## How the accounts work together
 

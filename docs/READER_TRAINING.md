@@ -4,7 +4,7 @@
 
 You'll train two copies of **Llama 3.2 3B Instruct** on math word problems. Trace a calculator call, learn how two reinforcement learning methods use the final reward and investigate which answers changed.
 
-**[Start Unit 1 · Preview the run](workshop/01-local-workspace.md)**
+**[Start Unit 1 · Set up your workspace and preview the run](workshop/01-local-workspace.md)**
 
 Allow about five minutes for Unit 1 commands, plus reading time. Start without a cloud account. No local GPU is required.
 
@@ -12,20 +12,20 @@ Allow about five minutes for Unit 1 commands, plus reading time. Start without a
 
 ## Itinerary
 
-Use one session folder for all eight units.
+Use one session folder for all eight units of a run.
 
-| Unit | Learn to | Check your work |
-|---|---|---|
-| <a name="client-and-source"></a>[1 · Preview the run](workshop/01-local-workspace.md) | Estimate the work | Matching plan hashes and six stages |
-| <a name="configure-a-reader-owned-allocation"></a>[2 · Link accounts](workshop/03-provider-accounts.md) | Check access | Right workspace, visible Secret, model access and project name |
-| <a name="5-fill-in-the-reader-json"></a>[3 · Set a budget](workshop/04-profile-and-allocation.md) | Budget for all stages | Plan checks pass, inputs still missing |
-| <a name="create-storage-and-prepare-the-model-and-data"></a>[4 · Prepare inputs](workshop/05-prepare-assets.md) | Identify the data | Llama and four data sets listed |
-| <a name="bind-actual-inputs-preflight-then-launch"></a>[5 · Run preflight](workshop/06-bind-and-preflight.md) | Verify files on Modal | Status shows `completed` and `passed` |
-| [6 · Launch once](workshop/07-launch-and-monitor.md) | Track progress | Six stages complete or failure recorded |
-| <a name="find-your-outputs-and-interpret-the-result"></a>[7 · Read results](workshop/08-collect-and-verify.md) | Verify a reload | Same checkpoint hash, distinct worker IDs |
-| <a name="stop-and-recover-within-ownership"></a>[8 · Recover and retain results](workshop/09-recover-and-retain.md) | Separate compute and storage | Worker states and a storage review date |
+| Unit | Check your work |
+|---|---|
+| <a name="client-and-source"></a>[1 · Set up your workspace and preview the run](workshop/01-local-workspace.md) | Match the plan fingerprints and count 384 planned attempts across six stages. |
+| <a name="configure-a-reader-owned-allocation"></a>[2 · Connect your Modal, Hugging Face and W&B accounts](workshop/03-provider-accounts.md) | Verify model access and record the six names for your run. |
+| <a name="5-fill-in-the-reader-json"></a>[3 · Describe your run and set a budget](workshop/04-profile-and-allocation.md) | Check the destinations and funding. Your plan still needs the model and questions. |
+| <a name="create-storage-and-prepare-the-model-and-data"></a>[4 · Prepare the model and questions](workshop/05-prepare-assets.md) | Find the model revision and four sets of questions across six files. |
+| <a name="bind-actual-inputs-preflight-then-launch"></a>[5 · Check that everything is ready](workshop/06-bind-and-preflight.md) | Match the training plan to a `completed` CPU preflight with a `passed` result. |
+| [6 · Launch training and watch it](workshop/07-launch-and-monitor.md) | Follow one supervisor through six stages or identify where the run stopped. |
+| <a name="find-your-outputs-and-interpret-the-result"></a>[7 · Read your results](workshop/08-collect-and-verify.md) | Verify that a fresh worker loaded the same checkpoint. Compare answers question by question. |
+| <a name="stop-and-recover-within-ownership"></a>[8 · Recover, stop and clean up](workshop/09-recover-and-retain.md) | Account for active workers and set a review date for stored checkpoints. |
 
-**If the Unit 6 run fails**, continue to Unit 7 for partial evidence. If submission is uncertain, [check existing work](workshop/09-recover-and-retain.md#if-a-check-or-submission-fails). Never relaunch to check progress.
+**Unsure whether the run started?** [Check existing work](workshop/09-recover-and-retain.md#if-a-check-or-submission-fails). Never relaunch to check progress. After a confirmed failure, check that all workers have stopped before collecting partial evidence in Unit 7.
 
 ### Optional local rehearsal
 
@@ -76,7 +76,7 @@ Check current rates. The [sample configuration](workshop/reader-profile.md#alloc
 | 1 to 3 | Local planning and online account setup start no workers. |
 | 4 | Storage, software builds and CPU preparation can cost money even on failure. |
 | 5 | Preflight checks files and access on a billable CPU worker without running the model. |
-| 6 | Launch starts the CPU supervisor. GPU work starts with baseline evaluation, before training. |
+| 6 | Launch starts a CPU supervisor. The first GPU worker can incur charges before it scores a single baseline question. |
 | 7 and 8 | Downloads may incur transfer charges. Storage charges can continue after workers stop. Nothing expires automatically on the review date. |
 
 ### December 13, 2026 example
@@ -145,17 +145,20 @@ Unit 8 restores your terminal session. Checkpoint evaluation reloads weights for
 
 ## Configuration and evidence references
 
-- <a name="read-the-effective-recipe"></a>[Training settings](workshop/training-settings.md) · [All 41 profile fields](workshop/reader-profile.md)
-- <a name="what-the-reference-workflow-qualifies"></a>[Evidence and build limits](workshop/evidence-reference.md) · [Choose how to inspect an experiment](OBSERVABILITY.md)
-- [Concept guide](learning/README.md) · [Local tool exercise](TASK_ADAPTATION.md#run-the-local-checks) · [Behavior analysis](learning/labs/behavior-analysis.md) · [Docent pilot with synthetic traces](workshop/docent-pilot-record.md)
+<a name="section-shortcuts"></a>
+
+| What do you need? | Go to |
+|---|---|
+| Connect accounts | <a name="1-select-a-modal-workspace-and-environment"></a>[Modal](workshop/03-provider-accounts.md#1-select-a-modal-workspace-and-environment) · <a name="2-obtain-hugging-face-access-to-the-pinned-model"></a>[Hugging Face](workshop/03-provider-accounts.md#2-obtain-hugging-face-access-to-the-pinned-model) · <a name="3-select-a-wb-project-and-create-a-wb-api-key"></a>[W&B](workshop/03-provider-accounts.md#3-select-a-wb-project-and-create-a-wb-api-key) · <a name="4-create-the-secret-in-the-exact-modal-environment"></a>[Secret](workshop/03-provider-accounts.md#4-create-the-secret-in-the-exact-modal-environment) |
+| Plan a run | [All 41 profile fields](workshop/reader-profile.md) · <a name="6-review-the-allocation-before-the-first-submission"></a>[budget](workshop/04-profile-and-allocation.md#2-check-what-you-can-fund) · <a name="make-the-real-preparation-plan-locally"></a>[preparation plan](workshop/04-profile-and-allocation.md#3-bind-those-choices-to-the-clean-source) |
+| Predict the workload | <a name="model-episodes-and-updates"></a>[Model, seeds and episodes](workshop/training-settings.md#model-episodes-and-updates) · <a name="predict-the-work-without-a-model"></a>[workload exercise](workshop/02-practice-plan.md#3-predict-the-work-without-a-model) |
+| Understand training | <a name="read-the-effective-recipe"></a>[Training settings](workshop/training-settings.md) · <a name="how-a-collection-changes-the-weights"></a>[weight updates](workshop/training-settings.md#how-a-collection-changes-the-weights) · <a name="where-the-recipe-runs"></a>[worker and serving settings](workshop/training-settings.md#where-the-recipe-runs) |
+| Return to a run | <a name="resume-from-another-terminal"></a>[Restore a terminal](workshop/09-recover-and-retain.md#restore-the-local-session) · <a name="if-a-check-or-submission-fails"></a>[investigate a failure](workshop/09-recover-and-retain.md#if-a-check-or-submission-fails) |
+| Verify the run | <a name="what-the-reference-workflow-qualifies"></a>[Evidence guide](workshop/evidence-reference.md) · <a name="prepared-inputs-and-worker-identities"></a>[prepared inputs and worker identities](workshop/evidence-reference.md#prepared-inputs-and-worker-identities) · <a name="reading-the-collected-metrics"></a>[collected metrics](workshop/evidence-reference.md#reading-the-collected-metrics) · <a name="historical-matching-build-limits-and-next-seams"></a>[build limits](workshop/evidence-reference.md#historical-matching-build-limits-and-next-seams) |
+| Inspect agent behavior | [Inspection tools](OBSERVABILITY.md) · [behavior analysis](learning/labs/behavior-analysis.md) · [Docent pilot with synthetic traces](workshop/docent-pilot-record.md) |
+
+- [Concept guide](learning/README.md) · [Local tool exercise](TASK_ADAPTATION.md#run-the-local-checks)
 - Earlier runs · [Calculator](READER_QUALIFICATION_2026-11-19.md) · [Asset status](PHASE3_QUALIFICATION_2026-11-24.md)
 - [Compare Modal and Tinker](workshop/choose-your-route.md) · [Run on Tinker](workshop/tinker-calculator.md) · [Tinker itinerary](workshop/tinker-calculator.md#itinerary)
-
-### Section shortcuts
-
-- Training · <a name="model-episodes-and-updates"></a>[model, seeds and episodes](workshop/training-settings.md#model-episodes-and-updates) · <a name="how-a-collection-changes-the-weights"></a>[weight updates](workshop/training-settings.md#how-a-collection-changes-the-weights) · <a name="where-the-recipe-runs"></a>[worker and serving settings](workshop/training-settings.md#where-the-recipe-runs) · <a name="predict-the-work-without-a-model"></a>[workload exercise](workshop/02-practice-plan.md#3-predict-the-work-without-a-model)
-- Accounts · <a name="1-select-a-modal-workspace-and-environment"></a>[Modal](workshop/03-provider-accounts.md#1-select-a-modal-workspace-and-environment) · <a name="2-obtain-hugging-face-access-to-the-pinned-model"></a>[Hugging Face](workshop/03-provider-accounts.md#2-obtain-hugging-face-access-to-the-pinned-model) · <a name="3-select-a-wb-project-and-create-a-wb-api-key"></a>[W&B](workshop/03-provider-accounts.md#3-select-a-wb-project-and-create-a-wb-api-key) · <a name="4-create-the-secret-in-the-exact-modal-environment"></a>[Secret](workshop/03-provider-accounts.md#4-create-the-secret-in-the-exact-modal-environment)
-- Run · <a name="6-review-the-allocation-before-the-first-submission"></a>[budget](workshop/04-profile-and-allocation.md#2-check-what-you-can-fund) · <a name="make-the-real-preparation-plan-locally"></a>[preparation plan](workshop/04-profile-and-allocation.md#3-bind-those-choices-to-the-clean-source) · <a name="if-a-check-or-submission-fails"></a>[failure diagnosis](workshop/09-recover-and-retain.md#if-a-check-or-submission-fails) · <a name="resume-from-another-terminal"></a>[terminal recovery](workshop/09-recover-and-retain.md#restore-the-local-session)
-- Evidence · <a name="prepared-inputs-and-worker-identities"></a>[prepared inputs and worker identities](workshop/evidence-reference.md#prepared-inputs-and-worker-identities) · <a name="reading-the-collected-metrics"></a>[collected metrics](workshop/evidence-reference.md#reading-the-collected-metrics) · <a name="historical-matching-build-limits-and-next-seams"></a>[historical matching and build limits](workshop/evidence-reference.md#historical-matching-build-limits-and-next-seams)
 
 **[Start Unit 1](workshop/01-local-workspace.md)**

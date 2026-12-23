@@ -8,13 +8,13 @@
 
 Closing Bash loses local names such as `reader_dir`. The remote worker can keep running. Even after the last worker stops, the saved checkpoints can still cost money.
 
-| What you need | Time and cost |
-|---|---|
-| [Try the storage exercise](#retain-the-evidence) | 2 min, free, no account |
-| [Restore a terminal](#restore-the-local-session) | 2 min, free, offline |
-| [Resolve an uncertain call](#if-a-check-or-submission-fails) | Varies, needs Modal access |
+| Time | Cost | Accounts |
+|---|---|---|
+| [Storage exercise](#retain-the-evidence), 2 minutes | Free | None |
+| [Restore a terminal](#restore-the-local-session), 2 minutes | Free locally | No login needed |
+| [Investigate an uncertain call](#if-a-check-or-submission-fails), varies | Workers and storage may still incur charges | Original Modal workspace |
 
-These are estimates. Remote charges can continue while you investigate. If you finished Unit 7, go straight to [retention and cleanup](#retain-the-evidence).
+These are planning estimates. If you finished Unit 7, go straight to [retention and cleanup](#retain-the-evidence).
 
 ```mermaid
 flowchart TD
@@ -121,12 +121,14 @@ fi
 
 A reservation records intent. The worker may have started before its acknowledgment reached you. Preserve the session, CLI errors, app and call IDs. A second submission cannot resolve that uncertainty.
 
+**Working on your own?** If you control the allocation, you're the owner. [Match the submission to a call](#match-a-submission-to-a-call) and check activity in Modal. If you can't account for the work, keep the records and pause new submissions.
+
 | Symptom | First check |
 |---|---|
 | Only the Volume exists | Confirm both resource names and the environment with the owner. Setup refuses existing names. |
 | Access denied | Verify workspace, environment, Secret keys, model approval and project membership. Read access doesn't prove write access. |
 | Build failed or `unknown` | Let the original command finish. Keep build and package logs. Check costs even if no GPU started. |
-| Existing output or reservation | Keep it. Changing the attempt cannot release `asset-allocation` or `qualification-allocation`. A normal preparation reservation alone permits checking for first preflight. |
+| Existing output or reservation | Keep it. Changing the attempt cannot release `asset-allocation` or `qualification-allocation`. Normal preparation still allows a first preflight check. [If a reservation blocks another run](#when-a-reservation-blocks-another-run) |
 | Collector exit 0, local check failed | Keep the download and its `.collect-*` folder. Compare the session, fingerprints and reports with the owner before analysis. No new transfer or online query is needed to inspect the mismatch. |
 | Partial download | Review `collection_errors`. Preserve the folder. Diagnose the transfer before considering another download. |
 
@@ -166,7 +168,7 @@ Matching submission fc-prepare. Check activity independently.
 | What you see | Next action |
 |---|---|
 | Matching submission | Check the call, tasks and containers in Modal. Monitor active work. |
-| No stop selection | Keep the report. Check the receipt and any error with the owner. |
+| No stop selection | Keep the report. Compare the receipt and any error with the activity in Modal. |
 | No query or missing output | Verify the original folder, checkout, plan and profile. No decision is available. |
 
 `Status exit` belongs to the client. Exit 2 can mean an incomplete report or a command error. Exit 0 means the client reported complete operational evidence. Neither proves inactivity. The shortcut returns success only for a matching submission eligible for a separate stop decision.
@@ -181,7 +183,17 @@ Matching submission fc-prepare. Check activity independently.
 
 </details>
 
-For most active runs, [return to monitoring](#choose-your-return-point). Only if you decide to interrupt work, read [Stop an owned operation](#stop-an-owned-operation).
+For active runs, [return to monitoring](#choose-your-return-point). Only if you decide to interrupt work, read [Stop an owned operation](#stop-an-owned-operation).
+
+### When a reservation blocks another run
+
+The workshop has no command to release a reservation. A reservation alone cannot tell you whether a GPU ran or what you owe. Keep the original records. If any call, task or container is unaccounted for, pause here.
+
+Once you confirm all work has stopped, review [charges and retained storage](#retain-the-evidence). If the reservation prevents a new run, you can finish with the [offline exercise](08-collect-and-verify.md#change-one-answer-without-an-account) or plan a fresh allocation.
+
+For a new allocation, [check the remaining budget](04-profile-and-allocation.md#2-check-what-you-can-fund) first. The $148 example is a planning allowance. New builds, CPU time and storage can add to ongoing charges for the original Volume.
+
+Start a [separate session](01-local-workspace.md#3-create-the-local-reader-session) and [make a new plan](04-profile-and-allocation.md#1-fill-in-the-allocation) with unused app, Volume and registry names. Choose a new experiment label to distinguish the runs in W&B. The new allocation needs its own setup, preparation and CPU preflight.
 
 ## Stop an owned operation
 

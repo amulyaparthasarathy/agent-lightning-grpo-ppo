@@ -14,7 +14,7 @@ You'll launch both methods once, follow their progress and use a completed run t
 
 | Time | Cost | Accounts |
 |---|---|---|
-| About 50 minutes, mostly waiting | GPU spending starts at launch | Modal and Weights & Biases (W&B) |
+| About 50 minutes, mostly waiting | CPU supervisor and GPU workers, including startup | Modal and Weights & Biases (W&B) |
 
 The supervisor ran for 45.80 minutes in the [December 13 qualification](../READER_QUALIFICATION_2026-12-13.md). The six-stage app posted $4.96 before credits. Your costs and times can differ.
 
@@ -65,21 +65,21 @@ print("W&B project:", first["entity"] + "/" + first["project"])
 PY
 ```
 
-**Expected output** from the sample configuration. Yours shows your own experiment name and W&B project.
+**Expected output** for the [Unit 3 example](04-profile-and-allocation.md#inspect-the-saved-plan). Look for your own experiment and attempt at the start of every name. Here `reader-calc-001-a01` is the shared prefix for six separate W&B runs, one per stage.
 
 ```text
 grpo-matched-v2
-    baseline | W&B run: reader-reference-001-a01-grpo-matched-v2-baseline
-    training | W&B run: reader-reference-001-a01-grpo-matched-v2-training
-    checkpoint-eval | W&B run: reader-reference-001-a01-grpo-matched-v2-checkpoint-eval
+    baseline | W&B run: reader-calc-001-a01-grpo-matched-v2-baseline
+    training | W&B run: reader-calc-001-a01-grpo-matched-v2-training
+    checkpoint-eval | W&B run: reader-calc-001-a01-grpo-matched-v2-checkpoint-eval
 ppo-mc-matched-v2
-    baseline | W&B run: reader-reference-001-a01-ppo-mc-matched-v2-baseline
-    training | W&B run: reader-reference-001-a01-ppo-mc-matched-v2-training
-    checkpoint-eval | W&B run: reader-reference-001-a01-ppo-mc-matched-v2-checkpoint-eval
-W&B project: example-reader-team/reader-reference
+    baseline | W&B run: reader-calc-001-a01-ppo-mc-matched-v2-baseline
+    training | W&B run: reader-calc-001-a01-ppo-mc-matched-v2-training
+    checkpoint-eval | W&B run: reader-calc-001-a01-ppo-mc-matched-v2-checkpoint-eval
+W&B project: my-wandb-team/agent-rl-lab
 ```
 
-Check the project and all six names before launch. Keep them handy for [Watch your run in W&B](watch-your-run-in-wandb.md).
+Check the last line against your [Unit 2 worksheet](03-provider-accounts.md#your-six-name-worksheet). Keep the project and all six names handy for [Watch your run in W&B](watch-your-run-in-wandb.md).
 
 ## Step 2: Launch once
 
@@ -202,7 +202,7 @@ A started worker sent a heartbeat. That tells you it was active then. It may hav
 <details>
 <summary>December 13, 2026 · Historical completion excerpt</summary>
 
-The earlier Python summary read the author's final `collection.json`. The two job names use the sample experiment and attempt from Step 1. This excerpt predates the inspector.
+The earlier summary read the author's final `collection.json`. The job names shown here use the practice template's prefix, `reader-reference-001-a01`. For your own run, use the names printed in Step 1.
 
 ```text
 results complete: True
