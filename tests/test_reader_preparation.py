@@ -140,10 +140,10 @@ class PreparationTests(unittest.TestCase):
         if state not in ('new', 'prepared'):
             shutil.copytree(self.home/'copy', self.folder)
 
-    def exercise(self, *commands, inputs=(), calls=(), failed=False, initial=START):
+    def exercise(self, *commands, inputs=(), calls=(), failed=False, initial=START, timeout=20):
         before = stamp(self.d)
         body = '\n'.join(('set -e', initial, MOCK, *commands))
-        run = bash(self.d, body, ''.join(str(i)+'\n' for i in inputs))
+        run = bash(self.d, body, ''.join(str(i)+'\n' for i in inputs), timeout=timeout)
         self.assertEqual(run.returncode, int(failed), run)
         log = self.home/'commands'
         self.assertEqual(log.read_text().splitlines() if log.exists() else [], list(calls), run)
@@ -170,8 +170,11 @@ class PreparationTests(unittest.TestCase):
     def test_first_launch_skips_optional_exercises_and_blocks_repeats(self):
         self.session('new')
         (self.d/'preparation-plan.json').unlink()  # Start with only the edited Unit 3 draft.
+        # A full session rechecks the source at each step and can exceed the
+        # single-exercise deadline on slower checkouts. Only the test waits longer.
         out = self.exercise(INITIALIZE, PLAN, CHECK, SETUP, PREPARE, POLL, COLLECT, SELECT, BIND, SUBMIT,
-                            AFTER, PREVIEW, LAUNCH, LAUNCH, initial='reader_dir=$1', inputs=(self.folder, self.folder, 'create'), failed=True,
+                            AFTER, PREVIEW, LAUNCH, LAUNCH, initial='reader_dir=$1',
+                            inputs=(self.folder, self.folder, 'create'), failed=True, timeout=60,
                             calls=('setup', 'prepare', 'status', 'collect', 'status', 'preflight', 'status', 'launch'))
         self.assertEqual(out.count('| W&B run:'), 6)
         self.assertIn('Existing launch-attempt.json', out)
