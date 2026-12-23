@@ -14,24 +14,33 @@ Allow about five minutes for Unit 1 commands, plus reading time. Start without a
 
 Use one session folder for all eight units of a run.
 
-| Unit | Check your work |
+| Unit | Question you'll answer |
 |---|---|
-| <a name="client-and-source"></a>[1 · Set up your workspace and preview the run](workshop/01-local-workspace.md) | Match the plan fingerprints and count 384 planned attempts across six stages. |
-| <a name="configure-a-reader-owned-allocation"></a>[2 · Connect your Modal, Hugging Face and W&B accounts](workshop/03-provider-accounts.md) | Verify model access and record the six names for your run. |
-| <a name="5-fill-in-the-reader-json"></a>[3 · Describe your run and set a budget](workshop/04-profile-and-allocation.md) | Check the destinations and funding. Your plan still needs the model and questions. |
-| <a name="create-storage-and-prepare-the-model-and-data"></a>[4 · Prepare the model and questions](workshop/05-prepare-assets.md) | Find the model revision and four sets of questions across six files. |
-| <a name="bind-actual-inputs-preflight-then-launch"></a>[5 · Check that everything is ready](workshop/06-bind-and-preflight.md) | Match the training plan to a `completed` CPU preflight with a `passed` result. |
-| [6 · Launch training and watch it](workshop/07-launch-and-monitor.md) | Follow one supervisor through six stages or identify where the run stopped. |
-| <a name="find-your-outputs-and-interpret-the-result"></a>[7 · Read your results](workshop/08-collect-and-verify.md) | Verify that a fresh worker loaded the same checkpoint. Compare answers question by question. |
-| <a name="stop-and-recover-within-ownership"></a>[8 · Recover, stop and clean up](workshop/09-recover-and-retain.md) | Account for active workers and set a review date for stored checkpoints. |
+| <a name="client-and-source"></a>[1 · Set up your workspace and preview the run](workshop/01-local-workspace.md) | Of 384 planned attempts, how many supply training data and how many only measure performance? |
+| <a name="configure-a-reader-owned-allocation"></a>[2 · Connect your Modal, Hugging Face and W&B accounts](workshop/03-provider-accounts.md) | If you can open the model in your browser, can a worker on Modal download it? |
+| <a name="5-fill-in-the-reader-json"></a>[3 · Describe your run and set a budget](workshop/04-profile-and-allocation.md) | Two plans pass local checks. How can you tell which one describes your run? |
+| <a name="create-storage-and-prepare-the-model-and-data"></a>[4 · Prepare the model and questions](workshop/05-prepare-assets.md) | If one agent scores higher, could it simply have had easier questions? |
+| <a name="bind-actual-inputs-preflight-then-launch"></a>[5 · Check that everything is ready](workshop/06-bind-and-preflight.md) | What can you learn from a calculator test before the model takes a turn? |
+| [6 · Launch training and watch it](workshop/07-launch-and-monitor.md) | Both methods scored 0/32 in the recorded first update. Why did only PPO-MC have a nonzero actor gradient? |
+| <a name="find-your-outputs-and-interpret-the-result"></a>[7 · Read your results](workshop/08-collect-and-verify.md) | PPO-MC went from 27 to 30 correct out of 64. How many questions switched between right and wrong? |
+| <a name="stop-and-recover-within-ownership"></a>[8 · Recover, stop and clean up](workshop/09-recover-and-retain.md) | You closed the terminal during a build. How can you tell whether the worker is still running? |
 
 **Unsure whether the run started?** [Check existing work](workshop/09-recover-and-retain.md#if-a-check-or-submission-fails). Never relaunch to check progress. After a confirmed failure, check that all workers have stopped before collecting partial evidence in Unit 7.
 
-### Optional local rehearsal
+<a name="optional-local-rehearsal"></a>
 
-<a name="try-a-plan-without-an-account"></a>[Practice without an account](workshop/02-practice-plan.md) reuses your Unit 1 plan to predict the workload and try another task. Or go straight to Unit 2.
+### Learn without an account
 
-**Want to see how an answer earns a reward?** After Unit 1, [change one answer in Unit 7](workshop/08-collect-and-verify.md#change-one-answer-without-an-account). Follow a simulated calculator result through two attempts and explain why the score can stay flat.
+After Unit 1, continue to Unit 2 for the cloud workshop or pick a local exercise below. The times are estimates. None of these exercises starts a cloud worker.
+
+- [Unit 1 · Preview the six stages](workshop/01-local-workspace.md) (about 5 minutes for the commands).
+- <a name="try-a-plan-without-an-account"></a>[Practice · Predict the workload and change one setting](workshop/02-practice-plan.md) (5 minutes).
+- [Unit 3 · Can you predict GPU costs by counting attempts?](workshop/04-profile-and-allocation.md#connect-this-to-reinforcement-learning) Use the table.
+- [Unit 4 · Count questions and attempts on paper](workshop/05-prepare-assets.md#connect-this-to-reinforcement-learning) (3 minutes). Use the table and skip `count_cases`.
+- [Unit 5 · Predict whether a calculator error should pass the check](workshop/06-bind-and-preflight.md#optional-exercise) (2 minutes). Read the simulated replies and skip `show_probe`.
+- [Unit 6 · Compare the recorded gradients](workshop/07-launch-and-monitor.md#connect-this-to-reinforcement-learning) using the public run data.
+- [Unit 7 · Count gains and losses](workshop/08-collect-and-verify.md) (5 minutes) or [change one simulated answer](workshop/08-collect-and-verify.md#change-one-answer-without-an-account) (5 minutes).
+- [Unit 8 · Estimate a week of storage costs](workshop/09-recover-and-retain.md#retain-the-evidence) (2 minutes).
 
 <a name="what-a-completed-workshop-gives-you"></a>
 
@@ -59,7 +68,7 @@ Both methods start from the same pretrained model. Each stage covers 64 attempts
 | Training | For each of two updates, the trainer schedules eight questions from a pool of 256. The agent tries each four times. |
 | Checkpoint evaluation | A fresh worker loads the saved model state (the **checkpoint**) and scores the same 64 questions. |
 
-That's 192 attempts per method and **384 attempts across six stages**.
+That's 192 attempts per method and **384 attempts across six stages**. Of those, **128 supply training data** (2 methods × 2 updates × 8 questions × 4 attempts). The other **256** score the starting and saved policies. Even a training batch can give the actor a [zero gradient](workshop/07-launch-and-monitor.md#connect-this-to-reinforcement-learning).
 
 ## What you need
 
